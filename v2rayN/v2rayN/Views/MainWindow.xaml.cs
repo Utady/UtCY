@@ -308,6 +308,30 @@ public partial class MainWindow
             this?.Hide();
         }
         AppManager.Instance.ShowInTaskbar = bl;
+
+        if (!bl)
+        {
+            _ = ReleaseMemoryWhenHidden();
+        }
+    }
+
+    /// <summary>
+    /// The app spends most of its life in the tray. Shortly after it is hidden, compact the heap once
+    /// and hand the unused part back to Windows. Skipped if the window was opened again meanwhile.
+    /// </summary>
+    private static async Task ReleaseMemoryWhenHidden()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(3));
+        if (AppManager.Instance.ShowInTaskbar)
+        {
+            return;
+        }
+        await Task.Run(() =>
+        {
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+            GC.WaitForPendingFinalizers();
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+        });
     }
 
     protected override void OnLoaded(object? sender, RoutedEventArgs e)

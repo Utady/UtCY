@@ -509,7 +509,8 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public async Task UpdateStatistics(ServerSpeedItem update)
     {
-        if (!_config.GuiItem.DisplayRealTimeSpeed)
+        // Nobody sees the numbers while the window is in the tray
+        if (!_config.GuiItem.DisplayRealTimeSpeed || !AppManager.Instance.ShowInTaskbar)
         {
             return;
         }
