@@ -24,7 +24,7 @@
         Identifier="SubDialog"
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
         <DockPanel>
-            <ToolBarTray DockPanel.Dock="Top">
+            <ToolBarTray IsLocked="True" DockPanel.Dock="Top">
                 <ToolBar
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
@@ -84,12 +84,10 @@
             <DataGrid
                 x:Name="lstSubscription"
                 AutoGenerateColumns="False"
-                BorderThickness="1"
                 CanUserAddRows="False"
                 CanUserResizeRows="False"
                 CanUserSortColumns="False"
                 EnableRowVirtualization="True"
-                GridLinesVisibility="All"
                 HeadersVisibility="Column"
                 IsReadOnly="True"
                 Style="{StaticResource DefDataGrid}">

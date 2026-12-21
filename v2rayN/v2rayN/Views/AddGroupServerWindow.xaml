@@ -135,6 +135,7 @@
         </Grid>
 
         <TabControl
+            Style="{StaticResource UtTabControl}"
             x:Name="tabControl"
             Margin="{StaticResource Margin8}"
             HorizontalContentAlignment="Left"
@@ -199,12 +200,10 @@
                 <DataGrid
                     x:Name="lstChild"
                     AutoGenerateColumns="False"
-                    BorderThickness="1"
                     CanUserAddRows="False"
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
                     Style="{StaticResource DefDataGrid}">
@@ -278,12 +277,10 @@
                 <DataGrid
                     x:Name="lstPreviewChild"
                     AutoGenerateColumns="False"
-                    BorderThickness="1"
                     CanUserAddRows="False"
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
                     Style="{StaticResource DefDataGrid}">

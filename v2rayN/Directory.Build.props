@@ -1,7 +1,7 @@
 <Project>
 
     <PropertyGroup>
-        <Version>7.25.6</Version>
+        <Version>1.0.0</Version>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -10,9 +10,12 @@
         <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
         <Nullable>annotations</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
-        <Authors>2dust</Authors>
+        <Authors>Utady</Authors>
+        <Company>Utady</Company>
+        <Product>UtCY</Product>
         <PackageLicenseExpression>GPL-3.0</PackageLicenseExpression>
-        <Copyright>Copyright © 2017-$([System.DateTime]::UtcNow.Year) $(Authors)</Copyright>
+        <Copyright>Copyright © 2026 Utady. Based on v2rayN, Copyright © 2017-2026 2dust and contributors. GPL-3.0</Copyright>
+        <PathMap>$(MSBuildThisFileDirectory)=/UtCY/</PathMap>
         <InvariantGlobalization>false</InvariantGlobalization>
     </PropertyGroup>
 

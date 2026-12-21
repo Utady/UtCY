@@ -24,7 +24,7 @@
         </ResourceDictionary>
     </Window.Resources>
     <DockPanel>
-        <ToolBarTray DockPanel.Dock="Top">
+        <ToolBarTray IsLocked="True" DockPanel.Dock="Top">
             <ToolBar
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
@@ -101,17 +101,15 @@
                 Style="{StaticResource DefComboBox}" />
         </Grid>
 
-        <TabControl x:Name="tabAdvanced">
+        <TabControl x:Name="tabAdvanced" Style="{StaticResource UtTabControl}">
             <TabItem HorizontalAlignment="Left" Header="{x:Static resx:ResUI.TbRoutingTabRuleList}">
                 <DataGrid
                     x:Name="lstRoutings"
                     AutoGenerateColumns="False"
-                    BorderThickness="1"
                     CanUserAddRows="False"
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
                     Style="{StaticResource DefDataGrid}">
@@ -143,17 +141,16 @@
                                 Header="{x:Static resx:ResUI.menuRoutingAdvancedImportRules}" />
                         </ContextMenu>
                     </DataGrid.ContextMenu>
-                    <DataGrid.Resources>
-                        <Style BasedOn="{StaticResource MaterialDesignDataGridCell}" TargetType="DataGridCell">
+                    <DataGrid.CellStyle>
+                        <Style BasedOn="{StaticResource UtDataGridCell}" TargetType="DataGridCell">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                    <Setter Property="Foreground" Value="Black" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </DataGrid.Resources>
+                    </DataGrid.CellStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn
                             Width="*"

@@ -1,5 +1,5 @@
 using MaterialDesignColors;
-using MaterialDesignColors.ColorManipulation;
+using v2rayN.Common;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
 
@@ -34,14 +34,6 @@ public partial class ThemeSettingViewModel : MyReactiveObject
     {
         ModifyTheme();
         ModifyFontSize();
-        if (!_config.UiItem.ColorPrimaryName.IsNullOrEmpty())
-        {
-            var swatch = new SwatchesProvider().Swatches.FirstOrDefault(t => t.Name == _config.UiItem.ColorPrimaryName);
-            if (swatch?.ExemplarHue?.Color is not null)
-            {
-                ChangePrimaryColor(swatch.ExemplarHue.Color);
-            }
-        }
     }
 
     private void BindingUI()
@@ -81,7 +73,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
                  if (_config.UiItem.ColorPrimaryName != SelectedSwatch?.Name)
                  {
                      _config.UiItem.ColorPrimaryName = SelectedSwatch?.Name;
-                     ChangePrimaryColor(SelectedSwatch.ExemplarHue.Color);
+                     ModifyTheme();
                      await ConfigHandler.SaveConfig(_config);
                  }
              });
@@ -123,7 +115,9 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
         var theme = _paletteHelper.GetTheme();
         theme.SetBaseTheme(baseTheme);
+        UtPalette.Apply(theme, WindowsUtils.IsDark(CurrentTheme), CustomAccent());
         _paletteHelper.SetTheme(theme);
+        UtPalette.ApplyControlBrushes();
 
         WindowsUtils.SetDarkBorder(Application.Current.MainWindow, CurrentTheme);
     }
@@ -139,17 +133,14 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         Application.Current.Resources["StdFontSize"] = size;
         Application.Current.Resources["StdFontSize1"] = size + 1;
         Application.Current.Resources["StdFontSize-1"] = size - 1;
+        Application.Current.Resources["Ut.TitleSize"] = size + 4;
     }
 
-    public void ChangePrimaryColor(System.Windows.Media.Color color)
+    private System.Windows.Media.Color? CustomAccent()
     {
-        var theme = _paletteHelper.GetTheme();
-
-        theme.PrimaryLight = new ColorPair(color.Lighten());
-        theme.PrimaryMid = new ColorPair(color);
-        theme.PrimaryDark = new ColorPair(color.Darken());
-
-        _paletteHelper.SetTheme(theme);
+        return _config.UiItem.ColorPrimaryName.IsNullOrEmpty()
+            ? null
+            : Swatches.FirstOrDefault(t => t.Name == _config.UiItem.ColorPrimaryName)?.ExemplarHue?.Color;
     }
 
     public static void RegisterSystemColorSet(Config config, Action updateFunc)

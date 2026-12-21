@@ -10,5 +10,6 @@ public partial class CheckUpdateModel : ReactiveObject
     public string? FileName { get; set; }
     public bool? IsFinished { get; set; }
     public bool IsGeoFile { get; set; }
+    public string DisplayName => CoreType == ECoreType.v2rayN ? Global.AppName : CoreTypeForStorage;
     public string CoreTypeForStorage => IsGeoFile ? "GeoFiles" : (CoreType?.ToString() ?? "");
 }

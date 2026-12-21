@@ -38,7 +38,7 @@
                 Style="{StaticResource DefButton}" />
         </StackPanel>
 
-        <TabControl HorizontalContentAlignment="Left">
+        <TabControl HorizontalContentAlignment="Left" Style="{StaticResource UtTabControl}">
             <TabItem Header="{x:Static resx:ResUI.ThBasicDNSSettings}">
                 <ScrollViewer VerticalScrollBarVisibility="Visible">
                     <Grid x:Name="gridBasicDNSSettings" Margin="{StaticResource Margin8}">
@@ -446,6 +446,7 @@
                             materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbDNSHostsConfig}"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
@@ -546,6 +547,7 @@
                             materialDesign:HintAssist.Hint="HTTP/SOCKS"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
@@ -559,6 +561,7 @@
                             materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbSettingsTunMode}"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
@@ -647,6 +650,7 @@
                             materialDesign:HintAssist.Hint="HTTP/SOCKS"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
@@ -660,6 +664,7 @@
                             materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbSettingsTunMode}"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />

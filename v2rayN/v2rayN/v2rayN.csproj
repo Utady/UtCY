@@ -2,10 +2,14 @@
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
+		<AssemblyName>UtCY</AssemblyName>
+		<!-- Kept so resource names, x:Class values and upstream merges stay valid -->
+		<RootNamespace>v2rayN</RootNamespace>
+		<AssemblyTitle>UtCY</AssemblyTitle>
 		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
 		<GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
 		<UseWPF>true</UseWPF>
-		<ApplicationIcon>Resources\v2rayN.ico</ApplicationIcon>
+		<ApplicationIcon>Resources\UtCY.ico</ApplicationIcon>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 		<SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
@@ -25,14 +29,15 @@
 
 	<ItemGroup>
 		<AdditionalFiles Include="app.manifest" />
-		<EmbeddedResource Include="Resources\v2rayN.ico">
+		<EmbeddedResource Include="Resources\UtCY.ico">
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</EmbeddedResource>
 		<Resource Include="Resources\NotifyIcon1.ico" />
 		<Resource Include="Resources\NotifyIcon2.ico" />
 		<Resource Include="Resources\NotifyIcon3.ico" />
 		<Resource Include="Resources\NotifyIcon4.ico" />
-		<Resource Include="Resources\v2rayN.ico" />
+		<Resource Include="Resources\UtCY.ico" />
+		<Resource Include="Resources\Logo.png" />
 	</ItemGroup>
 
 	<ItemGroup>

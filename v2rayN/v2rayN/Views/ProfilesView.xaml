@@ -21,94 +21,102 @@
     </UserControl.Resources>
     <Grid>
         <DockPanel>
-            <WrapPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top">
-                <ListBox
-                    x:Name="lstGroup"
-                    MaxHeight="200"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
-                    FontSize="{DynamicResource StdFontSize}"
-                    ItemContainerStyle="{StaticResource MyChipListBoxItem}"
-                    Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Remarks}" />
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-
-                <Button
-                    x:Name="btnEditSub"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuSubEdit}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Edit" />
-                </Button>
-                <Button
-                    x:Name="btnAddSub"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuSubAdd}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Plus" />
-                </Button>
-
-                <TextBox
-                    x:Name="txtServerFilter"
-                    Width="200"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalContentAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
-                    materialDesign:TextFieldAssist.HasClearButton="True"
-                    AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
-                    Style="{StaticResource DefTextBox}"
-                    ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
-
-                <Button
-                    x:Name="btnAutofitColumnWidth"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
-                </Button>
-
-                <Button
-                    x:Name="btnFastRealPing"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
-                </Button>
-                <Button
-                    x:Name="menuMixedTestServer"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
-                </Button>
-            </WrapPanel>
+            <DockPanel Margin="12,10,10,8" DockPanel.Dock="Top">
+                <StackPanel
+                    VerticalAlignment="Top"
+                    DockPanel.Dock="Right"
+                    Orientation="Horizontal">
+                    <TextBox
+                        x:Name="txtServerFilter"
+                        FlowDirection="{x:Static conv:MaterialDesignFonts.UiDirection}"
+                        Width="190"
+                        Height="34"
+                        Margin="12,0,6,0"
+                        VerticalContentAlignment="Center"
+                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
+                        materialDesign:TextFieldAssist.HasClearButton="True"
+                        AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
+                        Style="{StaticResource DefTextBox}"
+                        ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
+                    <Button
+                        x:Name="btnFastRealPing"
+                        Width="32"
+                        Height="32"
+                        Margin="2,0"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuFastRealPing}"
+                        Style="{StaticResource UtIconButton}"
+                        ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="LightningBolt" />
+                    </Button>
+                    <Button
+                        x:Name="menuMixedTestServer"
+                        Width="32"
+                        Height="32"
+                        Margin="2,0"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuMixedTestServer}"
+                        Style="{StaticResource UtIconButton}"
+                        ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="Speedometer" />
+                    </Button>
+                    <Button
+                        x:Name="btnAutofitColumnWidth"
+                        Width="32"
+                        Height="32"
+                        Margin="2,0"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
+                        Style="{StaticResource UtIconButton}"
+                        ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ArrowSplitVertical" />
+                    </Button>
+                </StackPanel>
+                <WrapPanel VerticalAlignment="Center">
+                    <ListBox
+                        x:Name="lstGroup"
+                        MaxHeight="110"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
+                        FontSize="{DynamicResource StdFontSize}"
+                        ItemContainerStyle="{StaticResource UtChipItem}"
+                        Style="{StaticResource UtChipList}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Remarks}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Button
+                        x:Name="btnEditSub"
+                        Width="32"
+                        Height="32"
+                        Margin="2,0"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}"
+                        Style="{StaticResource UtIconButton}"
+                        ToolTip="{x:Static resx:ResUI.menuSubEdit}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="PencilOutline" />
+                    </Button>
+                    <Button
+                        x:Name="btnAddSub"
+                        Width="32"
+                        Height="32"
+                        Margin="2,0"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}"
+                        Style="{StaticResource UtIconButton}"
+                        ToolTip="{x:Static resx:ResUI.menuSubAdd}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="Plus" />
+                    </Button>
+                </WrapPanel>
+            </DockPanel>
             <DataGrid
                 x:Name="lstProfiles"
-                materialDesign:DataGridAssist.CellPadding="2,2"
+                Margin="6,0,6,6"
+                materialDesign:DataGridAssist.CellPadding="6,7"
+                materialDesign:DataGridAssist.ColumnHeaderPadding="6,7"
                 AutoGenerateColumns="False"
-                BorderThickness="1"
                 CanUserAddRows="False"
                 CanUserResizeRows="False"
                 CanUserSortColumns="False"
+                EnableColumnVirtualization="True"
                 EnableRowVirtualization="True"
                 Focusable="True"
-                GridLinesVisibility="All"
                 HeadersVisibility="All"
                 IsReadOnly="True"
                 RowHeaderWidth="40"
@@ -261,24 +269,26 @@
                         </MenuItem>
                     </ContextMenu>
                 </DataGrid.ContextMenu>
-                <DataGrid.Resources>
-                    <Style BasedOn="{StaticResource MaterialDesignDataGridRow}" TargetType="DataGridRow">
+                <DataGrid.RowStyle>
+                    <Style BasedOn="{StaticResource UtDataGridRow}" TargetType="DataGridRow">
                         <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick" />
                     </Style>
-                    <Style BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}" TargetType="DataGridColumnHeader">
+                </DataGrid.RowStyle>
+                <DataGrid.ColumnHeaderStyle>
+                    <Style BasedOn="{StaticResource UtDataGridColumnHeader}" TargetType="DataGridColumnHeader">
                         <EventSetter Event="Click" Handler="LstProfiles_ColumnHeader_Click" />
                     </Style>
-
-                    <Style BasedOn="{StaticResource MaterialDesignDataGridCell}" TargetType="DataGridCell">
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.CellStyle>
+                    <Style BasedOn="{StaticResource UtDataGridCell}" TargetType="DataGridCell">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                <Setter Property="Foreground" Value="Black" />
-                                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </DataGrid.Resources>
+                </DataGrid.CellStyle>
                 <DataGrid.Columns>
                     <base:MyDGTextColumn
                         Width="80"
@@ -286,7 +296,7 @@
                         ExName="ConfigType"
                         Header="{x:Static resx:ResUI.LvServiceType}" />
                     <base:MyDGTextColumn
-                        Width="150"
+                        Width="220"
                         Binding="{Binding Remarks}"
                         ExName="Remarks"
                         Header="{x:Static resx:ResUI.LvRemarks}" />

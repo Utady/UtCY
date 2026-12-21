@@ -32,23 +32,23 @@
                 ToolTip="{x:Static resx:ResUI.MsgFilterTitle}" />
             <Button
                 x:Name="btnCopy"
-                Width="24"
-                Height="24"
+                Width="32"
+                Height="32"
                 Margin="{StaticResource MarginLeftRight8}"
                 AutomationProperties.Name="{x:Static resx:ResUI.menuMsgViewCopyAll}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource UtIconButton}"
                 ToolTip="{x:Static resx:ResUI.menuMsgViewCopyAll}">
                 <materialDesign:PackIcon VerticalAlignment="Center" Kind="ContentCopy" />
             </Button>
             <Button
                 x:Name="btnClear"
-                Width="24"
-                Height="24"
+                Width="32"
+                Height="32"
                 Margin="{StaticResource MarginLeftRight8}"
                 AutomationProperties.Name="{x:Static resx:ResUI.menuMsgViewClear}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource UtIconButton}"
                 ToolTip="{x:Static resx:ResUI.menuMsgViewClear}">
-                <materialDesign:PackIcon VerticalAlignment="Center" Kind="Delete" />
+                <materialDesign:PackIcon VerticalAlignment="Center" Kind="DeleteOutline" />
             </Button>
             <TextBlock
                 Margin="{StaticResource MarginLeftRight8}"
@@ -78,7 +78,12 @@
             VerticalAlignment="Stretch"
             AcceptsReturn="True"
             BorderThickness="0"
+            Margin="8,0,4,4"
+            materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+            FlowDirection="LeftToRight"
+            FontFamily="Cascadia Mono, Consolas, Segoe UI"
             FontSize="{DynamicResource StdFontSize-1}"
+            Foreground="{DynamicResource Ut.TextMuted}"
             HorizontalScrollBarVisibility="Auto"
             IsReadOnly="True"
             IsReadOnlyCaretVisible="True"
@@ -86,7 +91,7 @@
             TextAlignment="Left"
             TextWrapping="Wrap"
             UndoLimit="0"
-            VerticalScrollBarVisibility="Visible">
+            VerticalScrollBarVisibility="Auto">
             <TextBox.ContextMenu>
                 <ContextMenu Style="{StaticResource DefContextMenu}">
                     <MenuItem

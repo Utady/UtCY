@@ -107,9 +107,10 @@ public static class ConfigHandler
 
         if (config.UiItem.CurrentLanguage.IsNullOrEmpty())
         {
-            config.UiItem.CurrentLanguage = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.CurrentCultureIgnoreCase)
+            var systemLanguage = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName;
+            config.UiItem.CurrentLanguage = systemLanguage.Equals("zh", StringComparison.OrdinalIgnoreCase)
                 ? Global.Languages.First()
-                : Global.Languages[2];
+                : Global.Languages.FirstOrDefault(t => t.Equals(systemLanguage, StringComparison.OrdinalIgnoreCase)) ?? "en";
         }
 
         config.ConstItem ??= new ConstItem();

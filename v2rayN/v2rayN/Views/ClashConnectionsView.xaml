@@ -35,7 +35,7 @@
                 Width="24"
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource UtIconButton}"
                 ToolTip="{x:Static resx:ResUI.menuConnectionCloseAll}">
                 <materialDesign:PackIcon VerticalAlignment="Center" Kind="Close" />
             </Button>
@@ -45,7 +45,7 @@
                 Width="24"
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource UtIconButton}"
                 ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
                 <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
             </Button>
@@ -64,11 +64,9 @@
         <DataGrid
             x:Name="lstConnections"
             AutoGenerateColumns="False"
-            BorderThickness="1"
             CanUserAddRows="False"
             CanUserResizeRows="False"
             EnableRowVirtualization="True"
-            GridLinesVisibility="All"
             HeadersVisibility="Column"
             IsReadOnly="True"
             Style="{StaticResource DefDataGrid}">

@@ -210,11 +210,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                     await UpdateView(_v2rayN, ResUI.MsgNotSupport);
                     continue;
                 }
-                // Custom build: the stock updater would replace this exe and drop the custom changes.
-                // Updates go through custom\update-custom.ps1, which re-applies them on the new version.
-                await UpdateView(_v2rayN, @"Custom build: self-update is disabled. To update v2rayN, exit it and run custom\update-custom.cmd (cores and geo files still update here).");
-                UpdatedPlusPlus(_v2rayN, "");
-                continue;
+                await CheckUpdateN(item.IsCheckPreRelease);
             }
             else if (item.CoreType.HasValue)
             {
@@ -335,6 +331,11 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             {
                 return;
             }
+            if (Utils.IsWindows())
+            {
+                await RunInstaller(fileName);
+                return;
+            }
             if (!Utils.UpgradeAppExists(out var upgradeFileName))
             {
                 await UpdateView(_v2rayN, ResUI.UpgradeAppNotExistTip);
@@ -352,6 +353,28 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         catch (Exception ex)
         {
             await UpdateView(_v2rayN, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// UtCY ships as an installer. It upgrades the existing folder in place, keeps the
+    /// configuration, and starts the app again.
+    /// </summary>
+    private static async Task RunInstaller(string downloadedFile)
+    {
+        var source = File.Exists(downloadedFile) ? downloadedFile : Uri.UnescapeDataString(downloadedFile);
+        var installer = Utils.GetTempPath($"{Global.AppName}-Setup.exe");
+        File.Move(source, installer, true);
+
+        var target = Utils.GetBaseDirectory().TrimEnd('\\', '/');
+        // ProcUtils.ProcessStart quotes the whole argument string, which the installer cannot parse
+        using var process = Process.Start(new ProcessStartInfo(installer, $"/SILENT /NORESTART /DIR=\"{target}\"")
+        {
+            UseShellExecute = true,
+        });
+        if (process != null)
+        {
+            await AppManager.Instance.AppExitAsync(true);
         }
     }
 

@@ -13,11 +13,12 @@
                     PrimaryColor="Blue"
                     SecondaryColor="Lime" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
+                <ResourceDictionary Source="Themes/UtCY.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <system:Double x:Key="MenuItemHeight">32</system:Double>
-            <system:Double x:Key="StdFontSize">12</system:Double>
-            <system:Double x:Key="StdFontSize1">13</system:Double>
-            <system:Double x:Key="StdFontSize-1">11</system:Double>
+            <system:Double x:Key="StdFontSize">13</system:Double>
+            <system:Double x:Key="StdFontSize1">14</system:Double>
+            <system:Double x:Key="StdFontSize-1">12</system:Double>
 
             <conv:InverseBooleanConverter x:Key="InverseBooleanConverter" />
             <Thickness
@@ -81,6 +82,13 @@
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="Padding" Value="0" />
             </Style>
+            <!--  Icons keep their shape in a right to left window  -->
+            <Style TargetType="{x:Type materialDesign:PackIcon}">
+                <Setter Property="FlowDirection" Value="LeftToRight" />
+            </Style>
+            <Style BasedOn="{StaticResource UtSwitch}" TargetType="{x:Type ToggleButton}" />
+            <Style BasedOn="{StaticResource UtScrollBar}" TargetType="{x:Type ScrollBar}" />
+            <Style BasedOn="{StaticResource UtScrollViewer}" TargetType="{x:Type ScrollViewer}" />
             <Style TargetType="{x:Type TextElement}">
                 <Setter Property="FontWeight" Value="Regular" />
             </Style>
@@ -116,14 +124,25 @@
             </Style>
             <Style
                 x:Key="DefButton"
-                BasedOn="{StaticResource MaterialDesignRaisedButton}"
+                BasedOn="{StaticResource MaterialDesignOutlinedButton}"
                 TargetType="{x:Type ButtonBase}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
+                <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ut.Border}" />
+                <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="8" />
+                <Style.Triggers>
+                    <Trigger Property="Button.IsDefault" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource Ut.Accent}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
             <Style
                 x:Key="DefContextMenu"
                 BasedOn="{StaticResource MaterialDesignContextMenu}"
                 TargetType="{x:Type ContextMenu}">
+                <Setter Property="FlowDirection" Value="{x:Static conv:MaterialDesignFonts.UiDirection}" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
             </Style>
@@ -138,8 +157,11 @@
 
             <Style
                 x:Key="DefComboBox"
-                BasedOn="{StaticResource MaterialDesignComboBox}"
+                BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"
                 TargetType="{x:Type ComboBox}">
+                <Setter Property="Padding" Value="10,7" />
+                <Setter Property="materialDesign:HintAssist.IsFloating" Value="False" />
+                <Setter Property="materialDesign:TextFieldAssist.TextFieldCornerRadius" Value="8" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
             </Style>
@@ -147,18 +169,32 @@
                 x:Key="DefDataGrid"
                 BasedOn="{StaticResource MaterialDesignDataGrid}"
                 TargetType="{x:Type DataGrid}">
+                <Setter Property="GridLinesVisibility" Value="None" />
+                <Setter Property="RowStyle" Value="{StaticResource UtDataGridRow}" />
+                <Setter Property="CellStyle" Value="{StaticResource UtDataGridCell}" />
+                <Setter Property="RowHeaderStyle" Value="{StaticResource UtDataGridRowHeader}" />
+                <Setter Property="ColumnHeaderStyle" Value="{StaticResource UtDataGridColumnHeader}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="DefTextBox"
-                BasedOn="{StaticResource MaterialDesignTextBox}"
+                BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"
                 TargetType="{x:Type TextBox}">
+                <!--  Values are addresses, ports, paths and JSON, also in a right to left window  -->
+                <Setter Property="FlowDirection" Value="LeftToRight" />
+                <Setter Property="Padding" Value="10,7" />
+                <Setter Property="materialDesign:HintAssist.IsFloating" Value="False" />
+                <Setter Property="materialDesign:TextFieldAssist.TextFieldCornerRadius" Value="8" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="MyOutlinedTextBox"
                 BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"
                 TargetType="{x:Type TextBox}">
+                <!--  Values are addresses, ports, paths and JSON, also in a right to left window  -->
+                <Setter Property="FlowDirection" Value="LeftToRight" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="Padding" Value="{StaticResource OutlinedTextBoxDefaultPadding}" />
             </Style>
@@ -215,6 +251,7 @@
                 <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="ResizeMode" Value="CanResize" />
+                <Setter Property="FlowDirection" Value="{x:Static conv:MaterialDesignFonts.UiDirection}" />
             </Style>
             <Style
                 x:Key="ViewGlobal"
@@ -224,7 +261,7 @@
                 <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
                 <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesignBody}" />
-                <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+                <Setter Property="Background" Value="Transparent" />
                 <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
             </Style>

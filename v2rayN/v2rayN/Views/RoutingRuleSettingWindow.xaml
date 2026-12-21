@@ -19,7 +19,7 @@
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <DockPanel>
-        <ToolBarTray DockPanel.Dock="Top">
+        <ToolBarTray IsLocked="True" DockPanel.Dock="Top">
             <ToolBar
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
@@ -240,17 +240,15 @@
                 Style="{StaticResource DefButton}" />
         </Grid>
 
-        <TabControl x:Name="tabAdvanced">
+        <TabControl x:Name="tabAdvanced" Style="{StaticResource UtTabControl}">
             <TabItem HorizontalAlignment="Left" Header="{x:Static resx:ResUI.menuRuleList}">
                 <DataGrid
                     x:Name="lstRules"
                     AutoGenerateColumns="False"
-                    BorderThickness="1"
                     CanUserAddRows="False"
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
                     Style="{StaticResource DefDataGrid}">

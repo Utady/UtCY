@@ -276,7 +276,7 @@ public class DownloadService
 
             if (userAgent.IsNullOrEmpty())
             {
-                userAgent = Utils.GetVersion(false);
+                userAgent = Global.SubscriptionUserAgent;
             }
             client.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent);
             if (AcceptHeader.IsNotEmpty())
@@ -323,7 +323,7 @@ public class DownloadService
         {
             if (userAgent.IsNullOrEmpty())
             {
-                userAgent = Utils.GetVersion(false);
+                userAgent = Global.SubscriptionUserAgent;
             }
             var result = await DownloaderHelper.Instance.DownloadStringAsync(webProxy, url, userAgent, RequestHeaders, AcceptHeader, cancellationToken);
             return result;

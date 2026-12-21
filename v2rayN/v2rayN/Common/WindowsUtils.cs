@@ -52,14 +52,17 @@ internal static partial class WindowsUtils
 
     public static void SetDarkBorder(Window window, string? theme)
     {
-        var isDark = theme switch
+        SetDarkBorder(window, IsDark(theme));
+    }
+
+    public static bool IsDark(string? theme)
+    {
+        return theme switch
         {
             nameof(ETheme.Dark) => true,
             nameof(ETheme.Light) => false,
             _ => IsDarkTheme(),
         };
-
-        SetDarkBorder(window, isDark);
     }
 
     private static void SetDarkBorder(Window window, bool dark)
@@ -70,6 +73,11 @@ internal static partial class WindowsUtils
         var attributeSize = (uint)Marshal.SizeOf(attribute);
         DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ref attribute, attributeSize);
         DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_USE_IMMERSIVE_DARK_MODE, ref attribute, attributeSize);
+
+        // Windows 11 only, ignored by older versions
+        var color = UtPalette.TitleBar(dark);
+        var caption = color.R | (color.G << 8) | (color.B << 16);
+        DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_CAPTION_COLOR, ref caption, attributeSize);
     }
 
     private static bool IsDarkTheme()
@@ -87,6 +95,7 @@ internal static partial class WindowsUtils
     {
         DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19,
         DWMWA_USE_IMMERSIVE_DARK_MODE = 20,
+        DWMWA_CAPTION_COLOR = 35,
     }
 
     #endregion Windows API

@@ -38,7 +38,7 @@
                 Style="{StaticResource DefButton}" />
         </StackPanel>
 
-        <TabControl HorizontalContentAlignment="Left">
+        <TabControl HorizontalContentAlignment="Left" Style="{StaticResource UtTabControl}">
             <TabItem HorizontalAlignment="Left" Header="{x:Static resx:ResUI.TbRayFullConfigTemplate}">
                 <DockPanel Margin="{StaticResource Margin8}">
                     <Grid DockPanel.Dock="Top">
@@ -121,6 +121,7 @@
                             materialDesign:HintAssist.Hint="xray config template json"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
@@ -134,6 +135,7 @@
                             materialDesign:HintAssist.Hint="xray tun config template json"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
@@ -222,6 +224,7 @@
                             materialDesign:HintAssist.Hint="sing-box config template json"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
@@ -235,6 +238,7 @@
                             materialDesign:HintAssist.Hint="sing-box tun config template json"
                             AcceptsReturn="True"
                             BorderThickness="1"
+                            FlowDirection="LeftToRight"
                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
