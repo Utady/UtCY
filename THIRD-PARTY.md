@@ -10,7 +10,7 @@ The installer also contains these programs and files, unmodified, from the
 | Component | License | Source code |
 | --- | --- | --- |
 | Xray-core | MPL-2.0 (`licenses/Xray-core-MPL-2.0.txt`) | https://github.com/XTLS/Xray-core |
-| sing-box | GPL-3.0-or-later (`LICENSE`) | https://github.com/SagerNet/sing-box |
+| sing-box | GPL-3.0-or-later with a naming clause (`licenses/sing-box.txt`) | https://github.com/SagerNet/sing-box |
 | mihomo | GPL-3.0 (`LICENSE`) | https://github.com/MetaCubeX/mihomo |
 | Wintun | Prebuilt binaries license (`licenses/Wintun.txt`) | https://www.wintun.net |
 | cronet (`libcronet.dll`) | BSD-3-Clause and others | https://github.com/SagerNet/cronet-go |

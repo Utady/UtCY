@@ -385,5 +385,42 @@
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
+
+        <!--  Shown instead of an empty table, but not when the filter simply has no result  -->
+        <StackPanel
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsHitTestVisible="False">
+            <StackPanel.Style>
+                <Style TargetType="{x:Type StackPanel}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding ElementName=lstProfiles, Path=Items.Count}" Value="0" />
+                                <Condition Binding="{Binding ElementName=txtServerFilter, Path=Text}" Value="" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <materialDesign:PackIcon
+                Width="40"
+                Height="40"
+                Margin="0,24,0,12"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource Ut.Accent}"
+                Kind="ClipboardArrowDownOutline" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                FontSize="{DynamicResource StdFontSize1}"
+                Text="{x:Static resx:ResUI.menuAddServerViaClipboard}" />
+            <TextBlock
+                Margin="0,6,0,0"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource Ut.TextMuted}"
+                Text="Ctrl+V" />
+        </StackPanel>
     </Grid>
 </reactiveui:ReactiveUserControl>

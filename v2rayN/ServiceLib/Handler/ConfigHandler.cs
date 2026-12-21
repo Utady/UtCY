@@ -1,4 +1,5 @@
-using System.Data;
+﻿using System.Data;
+using System.Globalization;
 
 namespace ServiceLib.Handler;
 
@@ -107,10 +108,7 @@ public static class ConfigHandler
 
         if (config.UiItem.CurrentLanguage.IsNullOrEmpty())
         {
-            var systemLanguage = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName;
-            config.UiItem.CurrentLanguage = systemLanguage.Equals("zh", StringComparison.OrdinalIgnoreCase)
-                ? Global.Languages.First()
-                : Global.Languages.FirstOrDefault(t => t.Equals(systemLanguage, StringComparison.OrdinalIgnoreCase)) ?? "en";
+            config.UiItem.CurrentLanguage = GetDefaultLanguage(Thread.CurrentThread.CurrentCulture);
         }
 
         config.ConstItem ??= new ConstItem();
@@ -2513,6 +2511,17 @@ public static class ConfigHandler
         await SQLiteHelper.Instance.UpdateAllAsync(items);
 
         return 0;
+    }
+
+    /// <summary>
+    /// The language for the first start: the one of the regional format in Windows, or English
+    /// </summary>
+    public static string GetDefaultLanguage(CultureInfo culture)
+    {
+        var language = culture.TwoLetterISOLanguageName;
+        return language.Equals("zh", StringComparison.OrdinalIgnoreCase)
+            ? Global.Languages.First()
+            : Global.Languages.FirstOrDefault(t => t.Equals(language, StringComparison.OrdinalIgnoreCase)) ?? "en";
     }
 
     /// <summary>

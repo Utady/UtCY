@@ -45,8 +45,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "\bin\*"; Flags: ignoreversion recursesubdirs createallsubdirs
-; Cores and rule files can be updated from inside the app. Never put an older one back.
-Source: "{#Stage}\bin\*"; DestDir: "{app}\bin"; Flags: comparetimestamp recursesubdirs createallsubdirs
+; Cores and rule files are updated from inside the app, so an upgrade leaves the existing ones alone.
+Source: "{#Stage}\bin\*"; DestDir: "{app}\bin"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\UtCY"; Filename: "{app}\UtCY.exe"; WorkingDir: "{app}"
@@ -142,7 +142,10 @@ begin
   // Same name as AutoStartupHandler.GetAutoRunNameWindows: hash of the folder with its trailing backslash
   Name := 'UtCYAutoRun_' + GetMD5OfString(Utf8Encode(ExpandConstant('{app}\')));
   RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', Name);
-  Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "' + Name + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  // UtCY creates a task instead when it runs as administrator. Deleting that one needs the same rights.
+  if Exec(ExpandConstant('{sys}\schtasks.exe'), '/Query /TN "' + Name + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
+    if Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "' + Name + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code <> 0) and not UninstallSilent then
+      ShellExec('runas', ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "' + Name + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

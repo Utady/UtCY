@@ -13,7 +13,8 @@ here and not to them.
 
 - **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
   the top. There is a dark and a light theme.
-- **Right-to-left layout in Persian.** On the first start UtCY uses the language of Windows if it is available.
+- **Right-to-left layout in Persian.** On the first start UtCY uses the language of your Windows regional
+  format if it is available. You can change it under Theme.
 - **Direct apps.** Pick apps or whole game folders that should skip TUN and use your normal connection:
   Settings → Tun Mode settings.
 - **Less memory in the tray.** See the numbers below.
