@@ -2527,7 +2527,11 @@ public static class ConfigHandler
         if (item is null)
         {
             var item2 = await SQLiteHelper.Instance.TableAsync<RoutingItem>().FirstOrDefaultAsync();
-            await SetDefaultRouting(config, item2);
+            // Nothing to select yet on the very first start, before the built-in routing is created
+            if (item2 is not null)
+            {
+                await SetDefaultRouting(config, item2);
+            }
             return item2;
         }
 
@@ -2627,6 +2631,7 @@ public static class ConfigHandler
     public static async Task<int> InitBuiltinRouting(Config config, bool blImportAdvancedRules = false)
     {
         var ver = "V4-";
+        var isChinese = config.UiItem.CurrentLanguage?.StartsWith("zh") == true;
         var items = await AppManager.Instance.RoutingItems();
 
         //TODO Temporary code to be removed later
@@ -2658,7 +2663,7 @@ public static class ConfigHandler
         //Bypass the mainland
         var item2 = new RoutingItem()
         {
-            Remarks = $"{ver}绕过大陆(Whitelist)",
+            Remarks = isChinese ? $"{ver}绕过大陆(Whitelist)" : $"{ver}Bypass China",
             Url = string.Empty,
             Sort = maxSort + 1,
         };
@@ -2667,7 +2672,7 @@ public static class ConfigHandler
         //Blacklist
         var item3 = new RoutingItem()
         {
-            Remarks = $"{ver}黑名单(Blacklist)",
+            Remarks = isChinese ? $"{ver}黑名单(Blacklist)" : $"{ver}Blacklist",
             Url = string.Empty,
             Sort = maxSort + 2,
         };
@@ -2676,7 +2681,7 @@ public static class ConfigHandler
         //Global
         var item1 = new RoutingItem()
         {
-            Remarks = $"{ver}全局(Global)",
+            Remarks = isChinese ? $"{ver}全局(Global)" : $"{ver}Global",
             Url = string.Empty,
             Sort = maxSort + 3,
         };

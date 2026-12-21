@@ -368,7 +368,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 
         var target = Utils.GetBaseDirectory().TrimEnd('\\', '/');
         // ProcUtils.ProcessStart quotes the whole argument string, which the installer cannot parse
-        using var process = Process.Start(new ProcessStartInfo(installer, $"/SILENT /NORESTART /DIR=\"{target}\"")
+        using var process = Process.Start(new ProcessStartInfo(installer, $"/SILENT /NORESTART /RELAUNCH=1 /DIR=\"{target}\"")
         {
             UseShellExecute = true,
         });

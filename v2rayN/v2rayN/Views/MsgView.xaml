@@ -15,14 +15,14 @@
     mc:Ignorable="d">
     <DockPanel Margin="{StaticResource Margin4}">
         <WrapPanel
-            Margin="{StaticResource Margin8}"
+            Margin="8,4"
             VerticalAlignment="Center"
             DockPanel.Dock="Top"
             Orientation="Horizontal">
 
             <ComboBox
                 x:Name="cmbMsgFilter"
-                Width="200"
+                Width="166"
                 Margin="{StaticResource MarginLeftRight8}"
                 materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgFilterTitle}"
                 materialDesign:TextFieldAssist.HasClearButton="True"

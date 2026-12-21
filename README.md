@@ -1,80 +1,94 @@
-# v2rayN
+<p align="center"><img src="v2rayN/v2rayN/Resources/Logo.png" width="96" alt="UtCY logo"></p>
+<h1 align="center">UtCY</h1>
+<p align="center">A Windows client for Xray, sing-box and mihomo, with everything v2rayN does and a new interface.</p>
+<p align="center"><a href="https://github.com/Utady/UtCY/releases/latest"><b>Download the installer</b></a> · <a href="#فارسی">فارسی</a></p>
 
-### A GUI client for Windows, Linux and macOS. Support [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) and [others](https://github.com/2dust/v2rayN/wiki/List-of-supported-cores)
+![UtCY, dark theme](docs/dark.png)
 
-[![CodeFactor](https://www.codefactor.io/repository/github/2dust/v2rayn/badge)](https://www.codefactor.io/repository/github/2dust/v2rayn)
-[![Release](https://img.shields.io/github/v/release/2dust/v2rayN?logo=github&label=Release)](https://github.com/2dust/v2rayN/releases)
-[![Downloads](https://img.shields.io/github/downloads/2dust/v2rayN/latest/total?logo=github&label=Downloads)](https://github.com/2dust/v2rayN/releases)
-[![Telegram](https://img.shields.io/badge/Telegram-Chat-26A5E4?logo=telegram)](https://t.me/v2rayn)
- 
-[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](https://github.com/2dust/v2rayN) 
-[![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=000)](https://github.com/2dust/v2rayN) 
-[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](https://github.com/2dust/v2rayN) 
-[![GPG Signed](https://img.shields.io/badge/GPG-signed-4B32C3?logo=gnuprivacyguard)](https://github.com/2dust/v2rayN)
+UtCY is a modified version of [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 by 2dust and its contributors. It is a
+separate project, and the v2rayN authors do not maintain or endorse it. If something is wrong in UtCY, please report it
+here and not to them.
 
+## What is different from v2rayN
 
----
+- **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
+  the top. There is a dark and a light theme.
+- **Right-to-left layout in Persian.** On the first start UtCY uses the language of Windows if it is available.
+- **Direct apps.** Pick apps or whole game folders that should skip TUN and use your normal connection:
+  Settings → Tun Mode settings.
+- **Less memory in the tray.** See the numbers below.
+- **One installer.** Cores and rule files are included. Updates from inside the app keep your servers and settings.
 
-## Download / 下载
+The protocols, subscriptions, routing, DNS, policy groups, speed tests, hotkeys and backups are the ones from v2rayN.
+Only the promotion link was removed from the menu.
 
-Download the latest release here:
+| | |
+| --- | --- |
+| ![Light theme](docs/light.png) | ![Persian](docs/farsi.png) |
 
-在这里下载最新版本：
+![Direct apps in the Tun Mode settings](docs/tun.png)
 
-[https://github.com/2dust/v2rayN/releases](https://github.com/2dust/v2rayN/releases)
+## Install
 
+1. Download `UtCY-Setup-x64.exe` from [Releases](https://github.com/Utady/UtCY/releases/latest).
+2. Run it. It installs for your user account and does not need administrator rights.
 
-> [!TIP]
-> v2rayN is the desktop version. For the mobile version, please visit the v2rayNG \
-> v2rayN 是电脑版，手机版请访问 v2rayNG
->
-> https://github.com/2dust/v2rayNG
+You need 64-bit Windows 10 (1809) or later. TUN asks for administrator rights when you turn it on.
 
----
+**Windows may show "Windows protected your PC".** The installer is not signed, because a signing certificate costs money.
+You can compare its SHA-256 with the one on the release page, or build it yourself. To continue, choose
+*More info → Run anyway*.
 
-## Documentation / 使用文档
+### Moving from v2rayN
 
-Read the Wiki for usage guides and configuration details.
+1. In v2rayN: Settings → Backup and Restore → Backup to local.
+2. Exit v2rayN from its tray icon. The two apps use the same ports and TUN adapter, so do not run them together.
+3. In UtCY: Settings → Backup and Restore → Restore from local.
 
-请阅读 Wiki 获取使用说明和配置教程。
+## Memory
 
-[https://github.com/2dust/v2rayN/wiki](https://github.com/2dust/v2rayN/wiki)
+Measured with the same 500 servers and settings, hardware acceleration off (the default), and Xray running. Private
+memory of the app itself, without the cores:
 
----
+| | v2rayN 7.25.6 | UtCY 1.0.0 |
+| --- | --- | --- |
+| Window open | 120 MB | 120 MB |
+| Hidden in the tray | 115 MB | 88 MB |
 
-## Supported Platforms / 支持平台
+Processor use while idle is close to zero in both. Connection speed depends on the cores, which are the same programs in
+both apps.
 
-| Platform / 平台 | x64 | x86 | arm64 | riscv64 | loong64 |
-| --- | --- | --- | --- | --- | --- |
-| Windows | ✅ | ✅ | ✅ | - | - |
-| Linux | ✅ | - | ✅ | ✅ | ✅ |
-| macOS | ✅ | - | ✅ | - | - |
+## Build
 
-Minimum OS requirements: [Release files introduction](https://github.com/2dust/v2rayN/wiki/Release-files-introduction) / 最低系统要求：[发布文件介绍](https://github.com/2dust/v2rayN/wiki/Release-files-introduction)
+You need the .NET 10 SDK, [Inno Setup](https://github.com/jrsoftware/issrc/releases) and `v2rayN-windows-64.zip` from the
+[core bundle](https://github.com/2dust/v2rayN-core-bin).
 
----
-
-## GPG Verification / GPG 签名校验
-
-Release files are signed with GPG to verify authenticity and integrity, helping prevent mirror, ISP, or CDN hijacking.
-
-发布文件已使用 GPG 签名，可用于校验文件真实性与完整性，预防镜像站、运营商或 CDN 劫持。
-
-### Fingerprint / 公钥指纹
-
-```text
-7694 5E9F 3E9A 168F 8070 F195 805D 661C
-134D FAF6 8903 C199 463C 31E5 AE90 3AE0
+```powershell
+git clone --recursive https://github.com/Utady/UtCY
+cd UtCY
+./tools/build-installer.ps1 -CoreBundle C:\path\to\v2rayN-windows-64.zip -Iscc "C:\path\to\ISCC.exe"
 ```
 
+The Linux and macOS project of v2rayN is still in the source tree, but UtCY does not build or test it.
+
+## License
+
+[GPL-3.0](LICENSE), like v2rayN. Included programs are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+
 ---
 
-## Community / 社区
+<div dir="rtl">
 
-Telegram Group / Telegram 群组：
+## فارسی
 
-[https://t.me/v2rayN](https://t.me/v2rayN)
+UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. همهٔ قابلیت‌های v2rayN را دارد و رابط کاربری آن از نو طراحی شده است.
 
-Telegram Channel / Telegram 频道：
+این برنامه نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
-[https://t.me/github_2dust](https://t.me/github_2dust)
+**تفاوت‌ها:** رابط جدید با تم تیره و روشن، چیدمان راست‌به‌چپ برای فارسی، بخش «Direct apps» برای برنامه‌ها و بازی‌هایی که نباید از TUN رد شوند، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
+
+**نصب:** فایل `UtCY-Setup-x64.exe` را از [صفحهٔ انتشار](https://github.com/Utady/UtCY/releases/latest) بگیرید و اجرا کنید. چون فایل امضای دیجیتال پولی ندارد، ممکن است ویندوز هشدار بدهد. در این صورت *More info* و بعد *Run anyway* را بزنید.
+
+**انتقال از v2rayN:** در v2rayN از بخش پشتیبان‌گیری یک نسخهٔ محلی بگیرید، از v2rayN کاملاً خارج شوید و همان فایل را در UtCY بازیابی کنید. این دو برنامه را همزمان اجرا نکنید.
+
+</div>

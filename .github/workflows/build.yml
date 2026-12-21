@@ -1,95 +1,52 @@
 name: build
 
 on:
-  workflow_call:
-    inputs:
-      target: # windows linux macos
-        required: true
-        type: string
-      project:
-        required: false
-        type: string
-        default: './v2rayN.Desktop/v2rayN.Desktop.csproj'
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    name: build x64 arm64
-    strategy:
-      matrix:
-        arch: [ x64, arm64 ]
-    runs-on: |-
-      ${{
-        case(
-          inputs.target == 'macos', 'macos-latest',
-          inputs.target == 'linux', 'ubuntu-24.04',
-          inputs.target == 'windows', 'windows-latest',
-          'ubuntu-latest'
-        )
-      }}
-    env:
-      Output: "${{ github.workspace }}/${{ matrix.arch }}"
-      RID: |-
-        ${{
-          case(
-            inputs.target == 'macos', format('osx-{0}', matrix.arch),
-            inputs.target == 'windows', format('win-{0}', matrix.arch),
-            format('{0}-{1}', inputs.target, matrix.arch)
-          )
-        }}
-      Project: ${{ inputs.project }}
-      ExtOpt: |-
-        ${{
-          case(
-            inputs.target == 'windows', '-p:EnableWindowsTargeting=true',
-            ''
-          )
-        }}
-
+  test:
+    runs-on: windows-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v7
-      with:
-        submodules: 'recursive'
-        fetch-depth: '0'
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test v2rayN/ServiceLib.Tests/ServiceLib.Tests.csproj
 
-    - name: Purge SDKs
-      shell: pwsh
-      run: |
-        echo "Before:"
-        dotnet --list-sdks
-        
-        dotnet --list-sdks | % {
-          $_ -match '^\S+\s+\[(.+)\]$' > $null
-          $d = Join-Path $Matches[1] $_.Split()[0]
-          Write-Host "Removing $d"
-          if ($IsWindows) { rm $d -r -fo } else { sudo rm -rf "$d" }
-        }
-        
-        echo "After:"
-        dotnet --list-sdks 2>$null; $LASTEXITCODE=0
-
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: 10.0.1xx
-        
-    - name: Build v2rayN
-      shell: bash
-      working-directory: ./v2rayN
-      run: dotnet publish $Project -c Release -r $RID -p:SelfContained=true $ExtOpt -o $Output
-
-    - name: Build AmazTool
-      shell: bash
-      working-directory: ./v2rayN
-      run: dotnet publish ./AmazTool/AmazTool.csproj -c Release -r $RID -p:SelfContained=true -p:PublishTrimmed=true $ExtOpt -o $Output
-
-    - name: Remove Debug Symbols
-      shell: bash
-      run: |
-        find ${{ matrix.arch }} -type f -name '*.pdb' -delete
-
-    - name: Upload build artifacts
-      uses: actions/upload-artifact@v7
-      with:
-        name: ${{ matrix.arch }}
-        path: ${{ matrix.arch }}
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Get Inno Setup and the core bundle
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download is-7_1_1 -R jrsoftware/issrc -p innosetup-7.1.1-x64.exe -D $env:RUNNER_TEMP
+          $setup = "$env:RUNNER_TEMP\innosetup-7.1.1-x64.exe"
+          if ((Get-FileHash $setup).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Unexpected Inno Setup file' }
+          Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=$env:RUNNER_TEMP\inno" -Wait
+          Invoke-WebRequest https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip -OutFile $env:RUNNER_TEMP\cores.zip
+      - name: Build the installer
+        shell: pwsh
+        run: ./tools/build-installer.ps1 -CoreBundle $env:RUNNER_TEMP\cores.zip -Iscc $env:RUNNER_TEMP\inno\ISCC.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UtCY-Setup-x64
+          path: |
+            artifacts/UtCY-Setup-x64.exe
+            artifacts/UtCY-Setup-x64.exe.sha256
+          if-no-files-found: error

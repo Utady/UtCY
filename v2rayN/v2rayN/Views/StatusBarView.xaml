@@ -89,6 +89,23 @@
                     </StackPanel>
                 </DockPanel>
 
+                <DockPanel>
+                    <StackPanel
+                        Margin="0,0,0,12"
+                        VerticalAlignment="Bottom"
+                        DockPanel.Dock="Right">
+                        <TextBlock
+                            x:Name="txtInboundDisplay"
+                            HorizontalAlignment="Right"
+                            Foreground="{DynamicResource Ut.TextMuted}"
+                            Style="{StaticResource ListItemSubTitle2}" />
+                        <TextBlock
+                            x:Name="txtInboundLanDisplay"
+                            Margin="0,3,0,0"
+                            HorizontalAlignment="Right"
+                            Foreground="{DynamicResource Ut.TextMuted}"
+                            Style="{StaticResource ListItemSubTitle2}" />
+                    </StackPanel>
                 <WrapPanel>
                     <StackPanel x:Name="spEnableTun" Margin="0,0,24,8">
                         <TextBlock
@@ -114,7 +131,7 @@
                             Text="{x:Static resx:ResUI.menuSystemproxy}" />
                         <ComboBox
                             x:Name="cmbSystemProxy"
-                            Width="236"
+                            Width="216"
                             AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}"
                             Style="{StaticResource DefComboBox}">
                             <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
@@ -134,24 +151,14 @@
                         <ComboBox
                             x:Name="cmbRoutings2"
                             FlowDirection="LeftToRight"
-                            Width="200"
+                            Width="190"
                             AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}"
                             DisplayMemberPath="Remarks"
                             Style="{StaticResource DefComboBox}" />
                     </StackPanel>
 
-                    <StackPanel Margin="0,0,0,8" VerticalAlignment="Bottom">
-                        <TextBlock
-                            x:Name="txtInboundDisplay"
-                            Foreground="{DynamicResource Ut.TextMuted}"
-                            Style="{StaticResource ListItemSubTitle2}" />
-                        <TextBlock
-                            x:Name="txtInboundLanDisplay"
-                            Margin="0,3,0,0"
-                            Foreground="{DynamicResource Ut.TextMuted}"
-                            Style="{StaticResource ListItemSubTitle2}" />
-                    </StackPanel>
                 </WrapPanel>
+                </DockPanel>
             </StackPanel>
         </Border>
 
