@@ -210,7 +210,11 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                     await UpdateView(_v2rayN, ResUI.MsgNotSupport);
                     continue;
                 }
-                await CheckUpdateN(item.IsCheckPreRelease);
+                // Custom build: the stock updater would replace this exe and drop the custom changes.
+                // Updates go through custom\update-custom.ps1, which re-applies them on the new version.
+                await UpdateView(_v2rayN, @"Custom build: self-update is disabled. To update v2rayN, exit it and run custom\update-custom.cmd (cores and geo files still update here).");
+                UpdatedPlusPlus(_v2rayN, "");
+                continue;
             }
             else if (item.CoreType.HasValue)
             {

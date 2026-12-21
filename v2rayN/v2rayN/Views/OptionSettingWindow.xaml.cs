@@ -9,6 +9,7 @@ public partial class OptionSettingWindow
     public OptionSettingWindow()
     {
         InitializeComponent();
+        InitTunDirectAppsSection(); // Custom: direct apps (bypass TUN)
 
         _config = AppManager.Instance.Config;
 

@@ -151,6 +151,9 @@ public class TunModeItem
     public List<string>? RouteExcludeAddress { get; set; }
     public string IPv4Address { get; set; }
     public string IPv6Address { get; set; }
+
+    // Custom: apps (exe name, exe path or folder) that skip the proxy and go out directly while TUN is on
+    public List<string>? DirectProcesses { get; set; }
 }
 
 [Serializable]
