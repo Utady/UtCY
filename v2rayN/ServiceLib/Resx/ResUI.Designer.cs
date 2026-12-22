@@ -5417,5 +5417,212 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("UpgradeAppNotExistTip", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   查找类似 ByPass 的本地化字符串。
+        /// </summary>
+        public static string menuAppRules {
+            get {
+                return ResourceManager.GetString("menuAppRules", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Selected apps skip the VPN 的本地化字符串。
+        /// </summary>
+        public static string AppRulesBypass {
+            get {
+                return ResourceManager.GetString("AppRulesBypass", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 They connect directly. Everything else uses the VPN. 的本地化字符串。
+        /// </summary>
+        public static string AppRulesBypassTip {
+            get {
+                return ResourceManager.GetString("AppRulesBypassTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Only selected apps use the VPN 的本地化字符串。
+        /// </summary>
+        public static string AppRulesOnly {
+            get {
+                return ResourceManager.GetString("AppRulesOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Everything else connects directly. 的本地化字符串。
+        /// </summary>
+        public static string AppRulesOnlyTip {
+            get {
+                return ResourceManager.GetString("AppRulesOnlyTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Installed apps 的本地化字符串。
+        /// </summary>
+        public static string AppRulesInstalled {
+            get {
+                return ResourceManager.GetString("AppRulesInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Running apps 的本地化字符串。
+        /// </summary>
+        public static string AppRulesRunning {
+            get {
+                return ResourceManager.GetString("AppRulesRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Program file 的本地化字符串。
+        /// </summary>
+        public static string AppRulesFile {
+            get {
+                return ResourceManager.GetString("AppRulesFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Folder 的本地化字符串。
+        /// </summary>
+        public static string AppRulesFolder {
+            get {
+                return ResourceManager.GetString("AppRulesFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Program name, for example game.exe 的本地化字符串。
+        /// </summary>
+        public static string AppRulesNameHint {
+            get {
+                return ResourceManager.GetString("AppRulesNameHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Add 的本地化字符串。
+        /// </summary>
+        public static string AppRulesAdd {
+            get {
+                return ResourceManager.GetString("AppRulesAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Remove 的本地化字符串。
+        /// </summary>
+        public static string AppRulesRemove {
+            get {
+                return ResourceManager.GetString("AppRulesRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No apps selected yet, so everything uses the VPN. 的本地化字符串。
+        /// </summary>
+        public static string AppRulesEmpty {
+            get {
+                return ResourceManager.GetString("AppRulesEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list. 的本地化字符串。
+        /// </summary>
+        public static string AppRulesTip {
+            get {
+                return ResourceManager.GetString("AppRulesTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Every program in this folder 的本地化字符串。
+        /// </summary>
+        public static string AppRulesWholeFolder {
+            get {
+                return ResourceManager.GetString("AppRulesWholeFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Any program with this name 的本地化字符串。
+        /// </summary>
+        public static string AppRulesByName {
+            get {
+                return ResourceManager.GetString("AppRulesByName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Search 的本地化字符串。
+        /// </summary>
+        public static string AppPickerSearch {
+            get {
+                return ResourceManager.GetString("AppPickerSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Loading... 的本地化字符串。
+        /// </summary>
+        public static string AppPickerLoading {
+            get {
+                return ResourceManager.GetString("AppPickerLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} of {1} shown, {2} selected 的本地化字符串。
+        /// </summary>
+        public static string AppPickerStatus {
+            get {
+                return ResourceManager.GetString("AppPickerStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Add selected 的本地化字符串。
+        /// </summary>
+        public static string AppPickerAdd {
+            get {
+                return ResourceManager.GetString("AppPickerAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No Sub 的本地化字符串。
+        /// </summary>
+        public static string GroupNoSub {
+            get {
+                return ResourceManager.GetString("GroupNoSub", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Move group up 的本地化字符串。
+        /// </summary>
+        public static string GroupMoveUp {
+            get {
+                return ResourceManager.GetString("GroupMoveUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Move group down 的本地化字符串。
+        /// </summary>
+        public static string GroupMoveDown {
+            get {
+                return ResourceManager.GetString("GroupMoveDown", resourceCulture);
+            }
+        }
     }
 }

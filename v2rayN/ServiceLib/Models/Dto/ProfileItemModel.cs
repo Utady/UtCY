@@ -15,6 +15,17 @@ public partial class ProfileItemModel : ReactiveObject
     public string SubRemarks { get; set; }
     public int Sort { get; set; }
 
+    /// <summary>
+    /// Number shown in front of the row, counted per group
+    /// </summary>
+    [JsonIgnore]
+    [Ignore]
+    public int RowNumber { get; set; }
+
+    [JsonIgnore]
+    [Ignore]
+    public ServerGroupModel? Group { get; set; }
+
     [Reactive]
     public partial int Delay { get; set; }
 

@@ -120,7 +120,68 @@
                 HeadersVisibility="All"
                 IsReadOnly="True"
                 RowHeaderWidth="40"
-                Style="{StaticResource DefDataGrid}">
+                Style="{StaticResource DefDataGrid}"
+                VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+                <DataGrid.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type GroupItem}">
+                                            <!--  The expander makes the header reachable for screen readers  -->
+                                            <Expander IsExpanded="{Binding Name.IsExpanded}" Style="{StaticResource UtGroupExpander}">
+                                                <Expander.Header>
+                                                    <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
+                                                        <ToggleButton
+                                                            AutomationProperties.Name="{Binding Name.Name}"
+                                                            IsChecked="{Binding Name.IsExpanded}"
+                                                            Style="{StaticResource UtGroupHeader}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock
+                                                                    FontSize="{DynamicResource StdFontSize}"
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{Binding Name.Name}" />
+                                                                <TextBlock
+                                                                    Margin="8,0,0,0"
+                                                                    FontSize="{DynamicResource StdFontSize}"
+                                                                    Foreground="{DynamicResource Ut.TextMuted}"
+                                                                    Text="{Binding ItemCount}" />
+                                                            </StackPanel>
+                                                        </ToggleButton>
+                                                        <Button
+                                                            Width="26"
+                                                            Height="26"
+                                                            AutomationProperties.Name="{x:Static resx:ResUI.GroupMoveUp}"
+                                                            Click="GroupMoveUp_Click"
+                                                            IsEnabled="{Binding Name.CanMoveUp}"
+                                                            Style="{StaticResource UtIconButton}"
+                                                            Tag="{Binding Name}"
+                                                            ToolTip="{x:Static resx:ResUI.GroupMoveUp}">
+                                                            <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowUp" />
+                                                        </Button>
+                                                        <Button
+                                                            Width="26"
+                                                            Height="26"
+                                                            AutomationProperties.Name="{x:Static resx:ResUI.GroupMoveDown}"
+                                                            Click="GroupMoveDown_Click"
+                                                            IsEnabled="{Binding Name.CanMoveDown}"
+                                                            Style="{StaticResource UtIconButton}"
+                                                            Tag="{Binding Name}"
+                                                            ToolTip="{x:Static resx:ResUI.GroupMoveDown}">
+                                                            <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowDown" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </DataGrid.GroupStyle>
                 <DataGrid.InputBindings>
                     <KeyBinding Command="ApplicationCommands.NotACommand" Gesture="Ctrl+C" />
                     <KeyBinding Command="ApplicationCommands.NotACommand" Gesture="Ctrl+V" />
@@ -220,6 +281,14 @@
                                 Height="{StaticResource MenuItemHeight}"
                                 Header="{x:Static resx:ResUI.menuMoveBottom}"
                                 InputGestureText="B" />
+                            <MenuItem
+                                x:Name="menuMoveGroupUp"
+                                Height="{StaticResource MenuItemHeight}"
+                                Header="{x:Static resx:ResUI.GroupMoveUp}" />
+                            <MenuItem
+                                x:Name="menuMoveGroupDown"
+                                Height="{StaticResource MenuItemHeight}"
+                                Header="{x:Static resx:ResUI.GroupMoveDown}" />
                         </MenuItem>
                         <MenuItem
                             x:Name="menuSelectAll"

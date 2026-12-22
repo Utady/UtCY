@@ -169,7 +169,8 @@ public partial class CoreConfigSingboxService
         // Custom: DNS queries sent by user-selected direct apps use the direct DNS server
         if (context.IsTunEnabled)
         {
-            var directProcessRegex = TunDirectProcessUtils.ToSingboxRegex(_config.TunModeItem.DirectProcesses);
+            var directProcessRegex = TunDirectProcessUtils.ToSingboxRegex(
+                TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.Bypass));
             if (directProcessRegex.Count > 0)
             {
                 _coreConfig.dns.rules.Add(new()
@@ -616,7 +617,8 @@ public partial class CoreConfigSingboxService
         // Custom: DNS queries sent by user-selected direct apps use the local DNS server
         if (context.IsTunEnabled)
         {
-            var directProcessRegex = TunDirectProcessUtils.ToSingboxRegex(_config.TunModeItem.DirectProcesses);
+            var directProcessRegex = TunDirectProcessUtils.ToSingboxRegex(
+                TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.Bypass));
             if (directProcessRegex.Count > 0)
             {
                 dns4Sbox.rules.Insert(0, new()

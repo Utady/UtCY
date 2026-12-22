@@ -104,6 +104,11 @@ public class UIItem
     public List<ColumnItem> MainColumnItem { get; set; }
     public List<WindowSizeItem> WindowSizeItem { get; set; }
     public bool HideColumnIpInfo { get; set; }
+
+    // Groups of the "All" list. The order is SubItem.Sort, this is the place of "No Sub" in it (null = last)
+    public int? NoSubGroupSort { get; set; }
+
+    public List<string>? CollapsedGroups { get; set; }
 }
 
 [Serializable]
@@ -152,8 +157,11 @@ public class TunModeItem
     public string IPv4Address { get; set; }
     public string IPv6Address { get; set; }
 
-    // Custom: apps (exe name, exe path or folder) that skip the proxy and go out directly while TUN is on
+    // Per-app rules. An entry is an exe name, an exe path or a folder. Each mode keeps its own list.
+    public EAppRuleMode AppRuleMode { get; set; }
+
     public List<string>? DirectProcesses { get; set; }
+    public List<string>? ProxyProcesses { get; set; }
 }
 
 [Serializable]

@@ -34,21 +34,23 @@ public partial class CoreConfigV2rayService
                     port = "53",
                     outboundTag = Global.DnsOutboundTag,
                 });
-                // Custom: user-selected apps go out directly (exe names and full exe paths), after the DNS rule above
-                var directProcesses = TunDirectProcessUtils.Normalize(_config.TunModeItem.DirectProcesses)
-                    .Where(p => !TunDirectProcessUtils.IsFolder(p))
-                    .ToList();
+            }
+            if (_coreConfig.routing?.rules != null)
+            {
+                // Per-app rules, after the DNS rule above. They also cover apps that use the system proxy.
+                var directProcesses = TunDirectProcessUtils.ToXrayProcess(
+                    TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.Bypass));
                 if (directProcesses.Count > 0)
                 {
                     _coreConfig.routing.rules.Add(new()
                     {
+                        type = "field",
                         process = directProcesses,
                         outboundTag = Global.DirectTag,
                     });
                 }
-            }
-            if (_coreConfig.routing?.rules != null)
-            {
+                var userRulesStart = _coreConfig.routing.rules.Count;
+
                 _coreConfig.routing.domainStrategy = _config.RoutingBasicItem.DomainStrategy;
 
                 var routing = context.RoutingItem;
@@ -75,6 +77,7 @@ public partial class CoreConfigV2rayService
                         GenRoutingUserRule(item2);
                     }
                 }
+                ApplyOnlySelectedApps(userRulesStart);
                 var balancerTagList = _coreConfig.routing.balancers
                     ?.Select(p => p.tag)
                     .ToList() ?? [];
@@ -91,6 +94,57 @@ public partial class CoreConfigV2rayService
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
+        }
+    }
+
+    /// <summary>
+    /// "Only selected apps": Xray cannot negate a process, so the user's rules are limited to the
+    /// selected apps, and the rest of this computer gets a direct rule after them. Devices on the
+    /// LAN have no process and keep the original rules.
+    /// </summary>
+    private void ApplyOnlySelectedApps(int userRulesStart)
+    {
+        var isBehindTunCore = _config.TunModeItem.EnableTun && !context.IsTunEnabled;
+        var processes = TunDirectProcessUtils.ToXrayProcess(
+            TunDirectProcessUtils.GetOnlySelectedItems(_config.TunModeItem, isBehindTunCore));
+        if (processes.Count == 0)
+        {
+            return;
+        }
+
+        var rules = _coreConfig.routing.rules;
+        var userRules = rules.Skip(userRulesStart).ToList();
+        rules.RemoveRange(userRulesStart, userRules.Count);
+
+        foreach (var userRule in userRules)
+        {
+            // A rule that names a process itself is more specific, it stays as it is
+            var rule = JsonUtils.DeepCopy(userRule);
+            rule.process ??= processes;
+            rules.Add(rule);
+        }
+
+        // Same conditions as the final rule, so that IPIfNonMatch still gets its second round
+        var final = BuildFinalRule();
+        final.process = processes;
+        rules.Add(final);
+
+        var direct = BuildFinalRule();
+        direct.balancerTag = null;
+        direct.outboundTag = Global.DirectTag;
+        direct.source = ["127.0.0.1", "::1"];
+        rules.Add(direct);
+        if (context.IsTunEnabled)
+        {
+            var directTun = JsonUtils.DeepCopy(direct);
+            directTun.source = null;
+            directTun.inboundTag = ["tun"];
+            rules.Add(directTun);
+        }
+
+        if (_config.Inbound.First().AllowLANConn)
+        {
+            rules.AddRange(userRules.Where(t => t.process == null));
         }
     }
 

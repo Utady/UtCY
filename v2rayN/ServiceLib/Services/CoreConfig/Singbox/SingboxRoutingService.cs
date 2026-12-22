@@ -82,25 +82,7 @@ public partial class CoreConfigSingboxService
                     });
                 }
 
-                // Custom: user-selected apps skip the proxy and leave directly via the physical interface.
-                // Placed before sniff / clash_mode / UDP 443 reject so it wins in every routing mode.
-                var directProcessRegex = TunDirectProcessUtils.ToSingboxRegex(_config.TunModeItem.DirectProcesses);
-                if (directProcessRegex.Count > 0)
-                {
-                    // Their own DNS packets are answered by sing-box (see GenDnsRules, direct DNS server),
-                    // instead of being sent "direct" to the TUN-side DNS address where nothing answers.
-                    _coreConfig.route.rules.Add(new()
-                    {
-                        port = [53],
-                        action = "hijack-dns",
-                        process_path_regex = directProcessRegex,
-                    });
-                    _coreConfig.route.rules.Add(new()
-                    {
-                        outbound = Global.DirectTag,
-                        process_path_regex = directProcessRegex,
-                    });
-                }
+                GenAppRules();
 
                 // ICMP Routing
                 var icmpRouting = _config.TunModeItem.IcmpRouting ?? "";
@@ -131,6 +113,10 @@ public partial class CoreConfigSingboxService
                         method = rejectMethod,
                     });
                 }
+            }
+            else
+            {
+                GenAppRules();
             }
 
             if (_config.Inbound.First().SniffingEnabled)
@@ -307,6 +293,68 @@ public partial class CoreConfigSingboxService
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
+        }
+    }
+
+    /// <summary>
+    /// Per-app rules. Placed before sniff / clash_mode / UDP 443 reject so they win in every routing mode.
+    /// They also cover apps that reach the local port through the system proxy.
+    /// </summary>
+    private void GenAppRules()
+    {
+        var rules = _coreConfig.route.rules;
+        var directRegex = TunDirectProcessUtils.ToSingboxRegex(
+            TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.Bypass));
+        if (directRegex.Count > 0)
+        {
+            if (context.IsTunEnabled)
+            {
+                // Their own DNS packets are answered by sing-box (see GenDnsRules, direct DNS server),
+                // instead of being sent "direct" to the TUN-side DNS address where nothing answers.
+                rules.Add(new()
+                {
+                    port = [53],
+                    action = "hijack-dns",
+                    process_path_regex = directRegex,
+                });
+            }
+            rules.Add(new()
+            {
+                outbound = Global.DirectTag,
+                process_path_regex = directRegex,
+            });
+        }
+
+        var isBehindTunCore = _config.TunModeItem.EnableTun && !context.IsTunEnabled;
+        var onlyRegex = TunDirectProcessUtils.ToSingboxRegex(
+            TunDirectProcessUtils.GetOnlySelectedItems(_config.TunModeItem, isBehindTunCore));
+        if (onlyRegex.Count == 0)
+        {
+            return;
+        }
+        // Everything that is not in the list goes out directly. Devices on the LAN have no process and
+        // are not affected.
+        var sources = new List<Rule4Sbox> { new() { source_ip_cidr = ["127.0.0.0/8", "::1/128"] } };
+        if (context.IsTunEnabled)
+        {
+            // Windows asks for names through a system service, so a query cannot be tied to an app.
+            // All of them keep the normal DNS rules, or the selected apps would get direct answers.
+            rules.Add(new()
+            {
+                port = [53],
+                action = "hijack-dns",
+            });
+            sources.Add(new() { inbound = ["tun"] });
+        }
+        foreach (var source in sources)
+        {
+            rules.Add(new()
+            {
+                type = "logical",
+                mode = "and",
+                rules = [source, new() { process_path_regex = onlyRegex, invert = true }],
+                outbound = Global.DirectTag,
+            });
         }
     }
 

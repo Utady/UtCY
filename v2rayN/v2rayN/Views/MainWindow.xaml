@@ -229,6 +229,15 @@
                                 Header="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}" />
                         </MenuItem>
                         <MenuItem
+                            x:Name="menuAppRules"
+                            AutomationProperties.Name="{x:Static resx:ResUI.menuAppRules}"
+                            Header="{x:Static resx:ResUI.menuAppRules}"
+                            Style="{StaticResource UtNavItem}">
+                            <MenuItem.Icon>
+                                <materialDesign:PackIcon Width="20" Height="20" Kind="CallSplit" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem
                             AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}"
                             Header="{x:Static resx:ResUI.menuSetting}"
                             Style="{StaticResource UtNavItem}">

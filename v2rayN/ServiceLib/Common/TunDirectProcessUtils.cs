@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace ServiceLib.Common;
 
 /// <summary>
-/// Custom: helpers for the "Direct apps (bypass TUN)" list.
+/// Helpers for the per-app rules (ByPass).
 /// An entry can be an exe name (game.exe / game), a full exe path, or a folder (every exe inside it).
 /// </summary>
 public static class TunDirectProcessUtils
@@ -117,6 +117,63 @@ public static class TunDirectProcessUtils
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Entries for the "process" field of an Xray rule. Xray compares with the exact case, so the
+    /// lower case form is added as well. A folder has to end with a slash.
+    /// </summary>
+    public static List<string> ToXrayProcess(IEnumerable<string>? items)
+    {
+        var result = new List<string>();
+        foreach (var item in Normalize(items))
+        {
+            var entry = item.Replace('\\', '/');
+            if (IsFolder(item))
+            {
+                entry = entry.TrimEnd('/') + "/";
+            }
+            result.Add(entry);
+            result.Add(entry.ToLowerInvariant());
+        }
+        return result.Distinct().ToList();
+    }
+
+    /// <summary>
+    /// The list of the active mode. Empty when there is nothing to do. "Only selected apps" without any
+    /// app also counts as nothing to do, so that a forgotten list never takes everything off the proxy.
+    /// </summary>
+    public static List<string> GetActiveItems(TunModeItem item, EAppRuleMode mode)
+    {
+        if (item.AppRuleMode != mode)
+        {
+            return [];
+        }
+        return Normalize(mode == EAppRuleMode.OnlySelected ? item.ProxyProcesses : item.DirectProcesses);
+    }
+
+    /// <summary>
+    /// "Only selected apps": this program must keep reaching its own local port (delay test,
+    /// subscriptions through the proxy), and so must the core that owns the TUN when it
+    /// forwards to another core.
+    /// </summary>
+    public static List<string> GetOnlySelectedItems(TunModeItem item, bool isBehindTunCore)
+    {
+        var items = GetActiveItems(item, EAppRuleMode.OnlySelected);
+        if (items.Count == 0)
+        {
+            return items;
+        }
+        var self = Path.GetFileName(Utils.GetExePath());
+        if (self.IsNotEmpty())
+        {
+            items.Add(self);
+        }
+        if (isBehindTunCore)
+        {
+            items.Add(Utils.GetExeName("sing-box"));
+        }
+        return Normalize(items);
     }
 
     private static string Escape(string text)

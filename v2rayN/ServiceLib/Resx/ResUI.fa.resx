@@ -1773,4 +1773,73 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuNewUpdate" xml:space="preserve">
     <value>New Update</value>
   </data>
+  <data name="menuAppRules" xml:space="preserve">
+    <value>ByPass</value>
+  </data>
+  <data name="AppRulesBypass" xml:space="preserve">
+    <value>برنامه‌های انتخابی از VPN رد نشوند</value>
+  </data>
+  <data name="AppRulesBypassTip" xml:space="preserve">
+    <value>مستقیم وصل می‌شوند و بقیه از VPN استفاده می‌کنند.</value>
+  </data>
+  <data name="AppRulesOnly" xml:space="preserve">
+    <value>فقط برنامه‌های انتخابی از VPN استفاده کنند</value>
+  </data>
+  <data name="AppRulesOnlyTip" xml:space="preserve">
+    <value>بقیه مستقیم وصل می‌شوند.</value>
+  </data>
+  <data name="AppRulesInstalled" xml:space="preserve">
+    <value>برنامه‌های نصب‌شده</value>
+  </data>
+  <data name="AppRulesRunning" xml:space="preserve">
+    <value>برنامه‌های در حال اجرا</value>
+  </data>
+  <data name="AppRulesFile" xml:space="preserve">
+    <value>فایل برنامه</value>
+  </data>
+  <data name="AppRulesFolder" xml:space="preserve">
+    <value>پوشه</value>
+  </data>
+  <data name="AppRulesNameHint" xml:space="preserve">
+    <value>نام برنامه، مثلاً game.exe</value>
+  </data>
+  <data name="AppRulesAdd" xml:space="preserve">
+    <value>افزودن</value>
+  </data>
+  <data name="AppRulesRemove" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="AppRulesEmpty" xml:space="preserve">
+    <value>هنوز برنامه‌ای انتخاب نشده، پس همه از VPN استفاده می‌کنند.</value>
+  </data>
+  <data name="AppRulesTip" xml:space="preserve">
+    <value>در حالت TUN و برای برنامه‌هایی که از پروکسی سیستم استفاده می‌کنند کار می‌کند. هر حالت فهرست خودش را دارد.</value>
+  </data>
+  <data name="AppRulesWholeFolder" xml:space="preserve">
+    <value>همهٔ برنامه‌های داخل این پوشه</value>
+  </data>
+  <data name="AppRulesByName" xml:space="preserve">
+    <value>هر برنامه‌ای با این نام</value>
+  </data>
+  <data name="AppPickerSearch" xml:space="preserve">
+    <value>جستجو</value>
+  </data>
+  <data name="AppPickerLoading" xml:space="preserve">
+    <value>در حال بارگذاری...</value>
+  </data>
+  <data name="AppPickerStatus" xml:space="preserve">
+    <value>{0} از {1} نمایش داده شده، {2} انتخاب شده</value>
+  </data>
+  <data name="AppPickerAdd" xml:space="preserve">
+    <value>افزودن انتخاب‌شده‌ها</value>
+  </data>
+  <data name="GroupNoSub" xml:space="preserve">
+    <value>No Sub</value>
+  </data>
+  <data name="GroupMoveUp" xml:space="preserve">
+    <value>انتقال گروه به بالا</value>
+  </data>
+  <data name="GroupMoveDown" xml:space="preserve">
+    <value>انتقال گروه به پایین</value>
+  </data>
 </root>

@@ -1897,4 +1897,73 @@
   <data name="menuAddMasqueServer" xml:space="preserve">
     <value>添加 [MASQUE]</value>
   </data>
+  <data name="menuAppRules" xml:space="preserve">
+    <value>ByPass</value>
+  </data>
+  <data name="AppRulesBypass" xml:space="preserve">
+    <value>所选应用不走 VPN</value>
+  </data>
+  <data name="AppRulesBypassTip" xml:space="preserve">
+    <value>它们直接连接，其余全部走 VPN。</value>
+  </data>
+  <data name="AppRulesOnly" xml:space="preserve">
+    <value>仅所选应用走 VPN</value>
+  </data>
+  <data name="AppRulesOnlyTip" xml:space="preserve">
+    <value>其余全部直接连接。</value>
+  </data>
+  <data name="AppRulesInstalled" xml:space="preserve">
+    <value>已安装的应用</value>
+  </data>
+  <data name="AppRulesRunning" xml:space="preserve">
+    <value>正在运行的应用</value>
+  </data>
+  <data name="AppRulesFile" xml:space="preserve">
+    <value>程序文件</value>
+  </data>
+  <data name="AppRulesFolder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="AppRulesNameHint" xml:space="preserve">
+    <value>程序名，例如 game.exe</value>
+  </data>
+  <data name="AppRulesAdd" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="AppRulesRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="AppRulesEmpty" xml:space="preserve">
+    <value>尚未选择应用，因此全部走 VPN。</value>
+  </data>
+  <data name="AppRulesTip" xml:space="preserve">
+    <value>适用于 TUN 模式以及使用系统代理的应用。每种模式有各自的列表。</value>
+  </data>
+  <data name="AppRulesWholeFolder" xml:space="preserve">
+    <value>此文件夹中的所有程序</value>
+  </data>
+  <data name="AppRulesByName" xml:space="preserve">
+    <value>任何同名程序</value>
+  </data>
+  <data name="AppPickerSearch" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="AppPickerLoading" xml:space="preserve">
+    <value>正在加载...</value>
+  </data>
+  <data name="AppPickerStatus" xml:space="preserve">
+    <value>显示 {0} / {1}，已选择 {2}</value>
+  </data>
+  <data name="AppPickerAdd" xml:space="preserve">
+    <value>添加所选</value>
+  </data>
+  <data name="GroupNoSub" xml:space="preserve">
+    <value>No Sub</value>
+  </data>
+  <data name="GroupMoveUp" xml:space="preserve">
+    <value>上移分组</value>
+  </data>
+  <data name="GroupMoveDown" xml:space="preserve">
+    <value>下移分组</value>
+  </data>
 </root>

@@ -53,6 +53,7 @@ public partial class MainWindowViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> OptionSettingCmd { get; }
 
     public ReactiveCommand<RxVoid, RxVoid> RoutingSettingCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AppRulesCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> DNSSettingCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> FullConfigTemplateCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> GlobalHotkeySettingCmd { get; }
@@ -205,6 +206,10 @@ public partial class MainWindowViewModel : MyReactiveObject
         RoutingSettingCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await RoutingSettingAsync();
+        });
+        AppRulesCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AppRulesAsync();
         });
         DNSSettingCmd = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -611,6 +616,14 @@ public partial class MainWindowViewModel : MyReactiveObject
             {
                 await StatusBarViewModel.RefreshRoutingsMenu();
             });
+            await Reload();
+        }
+    }
+
+    private async Task AppRulesAsync()
+    {
+        if (await AppManager.Instance.WindowDialog.ShowDialogAsync(new AppRulesViewModel()) == true)
+        {
             await Reload();
         }
     }

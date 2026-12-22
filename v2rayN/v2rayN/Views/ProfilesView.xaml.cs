@@ -1,5 +1,6 @@
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
 using v2rayN.Base;
@@ -38,6 +39,7 @@ public partial class ProfilesView
         this.WhenActivated(disposables =>
         {
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
+            this.WhenAnyValue(v => v.ViewModel.IsGrouped).Subscribe(SetGrouped).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
 
             this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.lstGroup.ItemsSource).DisposeWith(disposables);
@@ -64,6 +66,10 @@ public partial class ProfilesView
             this.BindCommand(ViewModel, vm => vm.MoveUpCmd, v => v.menuMoveUp).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveDownCmd, v => v.menuMoveDown).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveBottomCmd, v => v.menuMoveBottom).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.MoveGroupUpCmd, v => v.menuMoveGroupUp).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.MoveGroupDownCmd, v => v.menuMoveGroupDown).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.IsGrouped, v => v.menuMoveGroupUp.Visibility).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.IsGrouped, v => v.menuMoveGroupDown.Visibility).DisposeWith(disposables);
 
             //servers ping
             this.BindCommand(ViewModel, vm => vm.MixedTestServerCmd, v => v.menuMixedTestServer).DisposeWith(disposables);
@@ -184,9 +190,41 @@ public partial class ProfilesView
         }
     }
 
+    private void SetGrouped(bool grouped)
+    {
+        var descriptions = lstProfiles.Items.GroupDescriptions;
+        if (grouped == descriptions.Count > 0)
+        {
+            return;
+        }
+        descriptions.Clear();
+        if (grouped)
+        {
+            descriptions.Add(new PropertyGroupDescription(nameof(ProfileItemModel.Group)));
+        }
+    }
+
+    private void GroupMoveUp_Click(object sender, RoutedEventArgs e)
+    {
+        MoveGroup(sender, true);
+    }
+
+    private void GroupMoveDown_Click(object sender, RoutedEventArgs e)
+    {
+        MoveGroup(sender, false);
+    }
+
+    private void MoveGroup(object sender, bool up)
+    {
+        if ((sender as FrameworkElement)?.Tag is ServerGroupModel group)
+        {
+            ViewModel?.MoveGroup(group, up);
+        }
+    }
+
     private void LstProfiles_LoadingRow(object? sender, DataGridRowEventArgs e)
     {
-        e.Row.Header = $" {e.Row.GetIndex() + 1}";
+        e.Row.Header = $" {(e.Row.Item as ProfileItemModel)?.RowNumber}";
     }
 
     private void LstProfiles_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -442,7 +480,7 @@ public partial class ProfilesView
                 return;           // Abort
             }
             // Find the data behind the ListViewItem
-            var item = (ProfileItemModel)listView.ItemContainerGenerator.ItemFromContainer(listViewItem);
+            var item = listViewItem.Item as ProfileItemModel;
             if (item == null)
             {
                 return;                   // Abort
@@ -480,7 +518,7 @@ public partial class ProfilesView
                 return;
             }
             // Find the data behind the Item
-            var item = (ProfileItemModel)listView.ItemContainerGenerator.ItemFromContainer(listViewItem);
+            var item = listViewItem.Item as ProfileItemModel;
             if (item == null)
             {
                 return;

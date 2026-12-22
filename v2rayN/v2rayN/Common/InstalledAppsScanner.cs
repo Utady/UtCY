@@ -5,8 +5,9 @@ using Microsoft.Win32;
 namespace v2rayN.Common;
 
 /// <summary>
-/// Custom: lists installed apps and games for the "Direct apps (bypass TUN)" picker.
-/// Sources: Start menu shortcuts (all users + current user), Steam libraries, Epic Games manifests.
+/// Lists apps and games for the ByPass picker.
+/// Installed: Start menu shortcuts (all users + current user), Steam libraries, Epic Games manifests.
+/// Running: programs of the current session outside the Windows folder.
 /// </summary>
 internal static class InstalledAppsScanner
 {
@@ -39,6 +40,40 @@ internal static class InstalledAppsScanner
             Add(app);
         }
 
+        return byPath.Values.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    public static List<InstalledApp> ScanRunning()
+    {
+        var self = Environment.ProcessId;
+        var windowsDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var byPath = new Dictionary<string, InstalledApp>(StringComparer.OrdinalIgnoreCase);
+        foreach (var proc in Process.GetProcesses())
+        {
+            using (proc)
+            {
+                try
+                {
+                    if (proc.Id == self || proc.SessionId == 0)
+                    {
+                        continue;
+                    }
+                    var path = proc.MainModule?.FileName;
+                    if (string.IsNullOrEmpty(path)
+                        || path.StartsWith(windowsDir, StringComparison.OrdinalIgnoreCase)
+                        || byPath.ContainsKey(path))
+                    {
+                        continue;
+                    }
+                    var name = FileVersionInfo.GetVersionInfo(path).FileDescription?.Trim();
+                    byPath[path] = new(string.IsNullOrEmpty(name) ? Path.GetFileName(path) : name, path, string.Empty, false);
+                }
+                catch
+                {
+                    // Access denied (elevated or protected process), or it has just exited
+                }
+            }
+        }
         return byPath.Values.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 

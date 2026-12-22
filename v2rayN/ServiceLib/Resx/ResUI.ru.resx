@@ -1905,4 +1905,73 @@
   <data name="menuAddMasqueServer" xml:space="preserve">
     <value>Добавить сервер [MASQUE]</value>
   </data>
+  <data name="menuAppRules" xml:space="preserve">
+    <value>ByPass</value>
+  </data>
+  <data name="AppRulesBypass" xml:space="preserve">
+    <value>Выбранные приложения идут мимо VPN</value>
+  </data>
+  <data name="AppRulesBypassTip" xml:space="preserve">
+    <value>Они подключаются напрямую, остальное идёт через VPN.</value>
+  </data>
+  <data name="AppRulesOnly" xml:space="preserve">
+    <value>Через VPN идут только выбранные приложения</value>
+  </data>
+  <data name="AppRulesOnlyTip" xml:space="preserve">
+    <value>Всё остальное подключается напрямую.</value>
+  </data>
+  <data name="AppRulesInstalled" xml:space="preserve">
+    <value>Установленные</value>
+  </data>
+  <data name="AppRulesRunning" xml:space="preserve">
+    <value>Запущенные</value>
+  </data>
+  <data name="AppRulesFile" xml:space="preserve">
+    <value>Файл программы</value>
+  </data>
+  <data name="AppRulesFolder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="AppRulesNameHint" xml:space="preserve">
+    <value>Имя программы, например game.exe</value>
+  </data>
+  <data name="AppRulesAdd" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="AppRulesRemove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="AppRulesEmpty" xml:space="preserve">
+    <value>Приложения не выбраны, поэтому всё идёт через VPN.</value>
+  </data>
+  <data name="AppRulesTip" xml:space="preserve">
+    <value>Работает в режиме TUN и для приложений, использующих системный прокси. У каждого режима свой список.</value>
+  </data>
+  <data name="AppRulesWholeFolder" xml:space="preserve">
+    <value>Все программы в этой папке</value>
+  </data>
+  <data name="AppRulesByName" xml:space="preserve">
+    <value>Любая программа с этим именем</value>
+  </data>
+  <data name="AppPickerSearch" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="AppPickerLoading" xml:space="preserve">
+    <value>Загрузка...</value>
+  </data>
+  <data name="AppPickerStatus" xml:space="preserve">
+    <value>Показано {0} из {1}, выбрано {2}</value>
+  </data>
+  <data name="AppPickerAdd" xml:space="preserve">
+    <value>Добавить выбранные</value>
+  </data>
+  <data name="GroupNoSub" xml:space="preserve">
+    <value>No Sub</value>
+  </data>
+  <data name="GroupMoveUp" xml:space="preserve">
+    <value>Переместить группу выше</value>
+  </data>
+  <data name="GroupMoveDown" xml:space="preserve">
+    <value>Переместить группу ниже</value>
+  </data>
 </root>

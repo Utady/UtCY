@@ -1905,4 +1905,73 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuAddMasqueServer" xml:space="preserve">
     <value>Add [MASQUE]</value>
   </data>
+  <data name="menuAppRules" xml:space="preserve">
+    <value>ByPass</value>
+  </data>
+  <data name="AppRulesBypass" xml:space="preserve">
+    <value>Selected apps skip the VPN</value>
+  </data>
+  <data name="AppRulesBypassTip" xml:space="preserve">
+    <value>They connect directly. Everything else uses the VPN.</value>
+  </data>
+  <data name="AppRulesOnly" xml:space="preserve">
+    <value>Only selected apps use the VPN</value>
+  </data>
+  <data name="AppRulesOnlyTip" xml:space="preserve">
+    <value>Everything else connects directly.</value>
+  </data>
+  <data name="AppRulesInstalled" xml:space="preserve">
+    <value>Installed apps</value>
+  </data>
+  <data name="AppRulesRunning" xml:space="preserve">
+    <value>Running apps</value>
+  </data>
+  <data name="AppRulesFile" xml:space="preserve">
+    <value>Program file</value>
+  </data>
+  <data name="AppRulesFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="AppRulesNameHint" xml:space="preserve">
+    <value>Program name, for example game.exe</value>
+  </data>
+  <data name="AppRulesAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AppRulesRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="AppRulesEmpty" xml:space="preserve">
+    <value>No apps selected yet, so everything uses the VPN.</value>
+  </data>
+  <data name="AppRulesTip" xml:space="preserve">
+    <value>Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list.</value>
+  </data>
+  <data name="AppRulesWholeFolder" xml:space="preserve">
+    <value>Every program in this folder</value>
+  </data>
+  <data name="AppRulesByName" xml:space="preserve">
+    <value>Any program with this name</value>
+  </data>
+  <data name="AppPickerSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="AppPickerLoading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="AppPickerStatus" xml:space="preserve">
+    <value>{0} of {1} shown, {2} selected</value>
+  </data>
+  <data name="AppPickerAdd" xml:space="preserve">
+    <value>Add selected</value>
+  </data>
+  <data name="GroupNoSub" xml:space="preserve">
+    <value>No Sub</value>
+  </data>
+  <data name="GroupMoveUp" xml:space="preserve">
+    <value>Move group up</value>
+  </data>
+  <data name="GroupMoveDown" xml:space="preserve">
+    <value>Move group down</value>
+  </data>
 </root>

@@ -1903,4 +1903,73 @@
   <data name="TbSortingProcess" xml:space="preserve">
     <value>行程</value>
   </data>
+  <data name="menuAppRules" xml:space="preserve">
+    <value>ByPass</value>
+  </data>
+  <data name="AppRulesBypass" xml:space="preserve">
+    <value>所選應用程式不走 VPN</value>
+  </data>
+  <data name="AppRulesBypassTip" xml:space="preserve">
+    <value>它們直接連線，其餘全部走 VPN。</value>
+  </data>
+  <data name="AppRulesOnly" xml:space="preserve">
+    <value>僅所選應用程式走 VPN</value>
+  </data>
+  <data name="AppRulesOnlyTip" xml:space="preserve">
+    <value>其餘全部直接連線。</value>
+  </data>
+  <data name="AppRulesInstalled" xml:space="preserve">
+    <value>已安裝的應用程式</value>
+  </data>
+  <data name="AppRulesRunning" xml:space="preserve">
+    <value>執行中的應用程式</value>
+  </data>
+  <data name="AppRulesFile" xml:space="preserve">
+    <value>程式檔案</value>
+  </data>
+  <data name="AppRulesFolder" xml:space="preserve">
+    <value>資料夾</value>
+  </data>
+  <data name="AppRulesNameHint" xml:space="preserve">
+    <value>程式名稱，例如 game.exe</value>
+  </data>
+  <data name="AppRulesAdd" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="AppRulesRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="AppRulesEmpty" xml:space="preserve">
+    <value>尚未選擇應用程式，因此全部走 VPN。</value>
+  </data>
+  <data name="AppRulesTip" xml:space="preserve">
+    <value>適用於 TUN 模式以及使用系統代理的應用程式。每種模式有各自的清單。</value>
+  </data>
+  <data name="AppRulesWholeFolder" xml:space="preserve">
+    <value>此資料夾中的所有程式</value>
+  </data>
+  <data name="AppRulesByName" xml:space="preserve">
+    <value>任何同名程式</value>
+  </data>
+  <data name="AppPickerSearch" xml:space="preserve">
+    <value>搜尋</value>
+  </data>
+  <data name="AppPickerLoading" xml:space="preserve">
+    <value>載入中...</value>
+  </data>
+  <data name="AppPickerStatus" xml:space="preserve">
+    <value>顯示 {0} / {1}，已選擇 {2}</value>
+  </data>
+  <data name="AppPickerAdd" xml:space="preserve">
+    <value>新增所選</value>
+  </data>
+  <data name="GroupNoSub" xml:space="preserve">
+    <value>No Sub</value>
+  </data>
+  <data name="GroupMoveUp" xml:space="preserve">
+    <value>上移群組</value>
+  </data>
+  <data name="GroupMoveDown" xml:space="preserve">
+    <value>下移群組</value>
+  </data>
 </root>

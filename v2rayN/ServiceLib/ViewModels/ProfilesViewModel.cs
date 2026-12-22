@@ -19,6 +19,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     private readonly Dictionary<string, bool> _dicHeaderSort = new();
     private SpeedtestService? _speedtestService;
     private string? _pendingSelectIndexId;
+    private readonly Dictionary<string, ServerGroupModel> _groups = new();
 
     #endregion private prop
 
@@ -28,10 +29,24 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public BulkObservableCollection<SubItem> SubItems { get; } = [];
 
+    /// <summary>
+    /// The "All" list is shown in groups as soon as there is a subscription
+    /// </summary>
+    [Reactive]
+    public partial bool IsGrouped { get; set; }
+
     [Reactive]
     public partial ProfileItemModel SelectedProfile { get; set; }
 
-    public IList<ProfileItemModel> SelectedProfiles { get; set; }
+    /// <summary>
+    /// "Select all" also selects servers inside collapsed groups. They are not on the screen, so an
+    /// action like delete must not reach them.
+    /// </summary>
+    public IList<ProfileItemModel> SelectedProfiles
+    {
+        get => field.Where(t => t.Group?.IsExpanded != false).ToList();
+        set;
+    } = [];
 
     [Reactive]
     public partial SubItem SelectedSub { get; set; }
@@ -63,6 +78,8 @@ public partial class ProfilesViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> MoveUpCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveDownCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveBottomCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> MoveGroupUpCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> MoveGroupDownCmd { get; }
     public ReactiveCommand<SubItem, RxVoid> MoveToGroupCmd { get; }
 
     //servers ping
@@ -163,6 +180,14 @@ public partial class ProfilesViewModel : MyReactiveObject
         MoveBottomCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await MoveServer(EMove.Bottom);
+        }, canEditRemove);
+        MoveGroupUpCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await MoveGroup(SelectedProfile.Group, true);
+        }, canEditRemove);
+        MoveGroupDownCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await MoveGroup(SelectedProfile.Group, false);
         }, canEditRemove);
         MoveToGroupCmd = ReactiveCommand.CreateFromTask<SubItem>(async sub =>
         {
@@ -361,6 +386,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public async Task RefreshServersBiz()
     {
         var lstModel = await GetProfileItemsEx(_config.SubIndexId, _serverFilter);
+        lstModel = await ApplyGroups(lstModel ?? []);
 
         ProfileItems.ReplaceRange(lstModel ?? []);
         if (lstModel?.Count > 0)
@@ -376,6 +402,86 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
 
         await DispatcherRefreshServersBizInteraction.HandleSafe(RxVoid.Default);
+    }
+
+    private async Task<List<ProfileItemModel>> ApplyGroups(List<ProfileItemModel> lstModel)
+    {
+        var subItems = _config.SubIndexId.IsNullOrEmpty() ? await AppManager.Instance.SubItems() ?? [] : [];
+        IsGrouped = subItems.Count > 0;
+        if (!IsGrouped)
+        {
+            for (var i = 0; i < lstModel.Count; i++)
+            {
+                lstModel[i].RowNumber = i + 1;
+            }
+            return lstModel;
+        }
+
+        var names = subItems.ToDictionary(t => t.Id, t => t.Remarks);
+        var byGroup = lstModel.ToLookup(t =>
+            t.Subid.IsNotEmpty() && names.ContainsKey(t.Subid) ? t.Subid : ServerGroupHandler.NoSubId);
+        var visible = ServerGroupHandler.GetOrder(subItems, _config.UiItem.NoSubGroupSort)
+            .Where(byGroup.Contains)
+            .ToList();
+
+        var result = new List<ProfileItemModel>(lstModel.Count);
+        for (var i = 0; i < visible.Count; i++)
+        {
+            var id = visible[i];
+            if (!_groups.TryGetValue(id, out var group))
+            {
+                group = new() { Id = id, IsExpanded = _config.UiItem.CollapsedGroups?.Contains(id) != true };
+                _groups[id] = group;
+                group.WhenAnyValue(t => t.IsExpanded).Skip(1).SubscribeAsync(async _ => await SaveGroupState());
+            }
+            group.Name = names.GetValueOrDefault(id) ?? ResUI.GroupNoSub;
+            group.CanMoveUp = i > 0;
+            group.CanMoveDown = i < visible.Count - 1;
+
+            var number = 0;
+            foreach (var item in byGroup[id])
+            {
+                item.Group = group;
+                item.RowNumber = ++number;
+                result.Add(item);
+            }
+        }
+        return result;
+    }
+
+    public async Task MoveGroup(ServerGroupModel? group, bool up)
+    {
+        if (group == null)
+        {
+            return;
+        }
+        var order = ServerGroupHandler.GetOrder(await AppManager.Instance.SubItems() ?? [], _config.UiItem.NoSubGroupSort);
+        var visible = ProfileItems.Select(t => t.Group?.Id).OfType<string>().ToHashSet();
+        var moved = ServerGroupHandler.Move(order, visible, group.Id, up);
+        if (moved == null)
+        {
+            return;
+        }
+        await ServerGroupHandler.SaveOrder(_config, moved);
+        await RefreshSubscriptions();
+        await RefreshServers();
+    }
+
+    /// <summary>
+    /// Remembers which groups are collapsed
+    /// </summary>
+    private async Task SaveGroupState()
+    {
+        _config.UiItem.CollapsedGroups = _groups.Values.Where(t => !t.IsExpanded).Select(t => t.Id).ToList();
+        await ConfigHandler.SaveConfig(_config);
+    }
+
+    /// <summary>
+    /// The servers a server can be sorted among: its group, or the whole list when there are no groups
+    /// </summary>
+    private List<string> GetSiblings(ProfileItemModel? item)
+    {
+        return ProfileItems.Where(t => ReferenceEquals(t.Group, item?.Group)).Select(t => t.IndexId).ToList();
     }
 
     public async Task RefreshSubscriptions()
@@ -448,7 +554,9 @@ public partial class ProfilesViewModel : MyReactiveObject
             return null;
         }
 
-        var orderProfiles = SelectedProfiles?.OrderBy(t => t.Sort);
+        // In the order of the list
+        var selectedIds = SelectedProfiles.Select(t => t.IndexId).ToHashSet();
+        var orderProfiles = ProfileItems.Where(t => selectedIds.Contains(t.IndexId)).ToList();
         if (latest)
         {
             lstSelected.AddRange(await AppManager.Instance.GetProfileItemsOrderedByIndexIds(orderProfiles.Select(sp => sp?.IndexId)));
@@ -675,7 +783,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task MoveServer(EMove eMove)
     {
-        var lstProfile = ProfileItems?.Select(t => t.IndexId).ToList() ?? [];
+        var lstProfile = GetSiblings(ProfileItems.FirstOrDefault(t => t.IndexId == SelectedProfile.IndexId));
         var index = lstProfile.IndexOf(SelectedProfile.IndexId);
         if (index < 0)
         {
@@ -691,11 +799,17 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task MoveServerTo(int startIndex, ProfileItemModel targetItem)
     {
-        var targetIndex = ProfileItems.IndexOf(targetItem);
-        if (startIndex >= 0 && targetIndex >= 0 && startIndex != targetIndex)
+        if (startIndex < 0 || startIndex >= ProfileItems.Count)
         {
-            var lstProfile = ProfileItems?.Select(t => t.IndexId).ToList() ?? [];
-            if (await ConfigHandler.MoveServer(_config, lstProfile, startIndex, EMove.Position, targetIndex) == 0)
+            return;
+        }
+        // Only within its group. Moving to another subscription is a menu item of its own.
+        var lstProfile = GetSiblings(targetItem);
+        var sourceIndex = lstProfile.IndexOf(ProfileItems[startIndex].IndexId);
+        var targetIndex = lstProfile.IndexOf(targetItem.IndexId);
+        if (sourceIndex >= 0 && targetIndex >= 0 && sourceIndex != targetIndex)
+        {
+            if (await ConfigHandler.MoveServer(_config, lstProfile, sourceIndex, EMove.Position, targetIndex) == 0)
             {
                 await RefreshServers();
             }
@@ -712,7 +826,7 @@ public partial class ProfilesViewModel : MyReactiveObject
                 actionType = ESpeedActionType.Realping;
             }
 
-            lstSelected = JsonUtils.Deserialize<List<ProfileItem>>(JsonUtils.Serialize(ProfileItems?.OrderBy(t => t.Sort)));
+            lstSelected = JsonUtils.Deserialize<List<ProfileItem>>(JsonUtils.Serialize(ProfileItems));
         }
         else
         {
