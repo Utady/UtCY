@@ -1,0 +1,243 @@
+<base:WindowBase
+    x:Class="v2rayN.Views.KillSwitchWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="{x:Static resx:ResUI.menuKillSwitch}"
+    Width="720"
+    Height="640"
+    MinWidth="560"
+    MinHeight="480"
+    x:TypeArguments="vms:KillSwitchViewModel"
+    ShowInTaskbar="False"
+    Style="{StaticResource WindowGlobal}"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+    <DockPanel Margin="20,16">
+        <Border
+            Padding="18,16"
+            DockPanel.Dock="Top"
+            Style="{StaticResource UtCard}">
+            <DockPanel>
+                <ToggleButton
+                    x:Name="togEnabled"
+                    Margin="18,0,0,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{x:Static resx:ResUI.menuKillSwitch}"
+                    DockPanel.Dock="Right" />
+                <materialDesign:PackIcon
+                    x:Name="icoState"
+                    Width="34"
+                    Height="34"
+                    Margin="0,0,16,0"
+                    VerticalAlignment="Center"
+                    Kind="ShieldOffOutline" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="{DynamicResource Ut.TitleSize}"
+                        FontWeight="SemiBold"
+                        Text="{x:Static resx:ResUI.menuKillSwitch}" />
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        FontSize="{DynamicResource StdFontSize}"
+                        Text="{x:Static resx:ResUI.KillSwitchTip}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        x:Name="txtState"
+                        Margin="0,6,0,0"
+                        FontSize="{DynamicResource StdFontSize}"
+                        Foreground="{DynamicResource Ut.TextMuted}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <WrapPanel Margin="0,16,0,0" DockPanel.Dock="Top">
+            <Button
+                x:Name="btnInstalled"
+                Margin="0,0,8,8"
+                AutomationProperties.Name="{x:Static resx:ResUI.AppRulesInstalled}"
+                Style="{StaticResource DefButton}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,8,0"
+                        Kind="Apps" />
+                    <TextBlock Text="{x:Static resx:ResUI.AppRulesInstalled}" />
+                </StackPanel>
+            </Button>
+            <Button
+                x:Name="btnRunning"
+                Margin="0,0,8,8"
+                AutomationProperties.Name="{x:Static resx:ResUI.AppRulesRunning}"
+                Style="{StaticResource DefButton}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,8,0"
+                        Kind="PlayCircleOutline" />
+                    <TextBlock Text="{x:Static resx:ResUI.AppRulesRunning}" />
+                </StackPanel>
+            </Button>
+            <Button
+                x:Name="btnFile"
+                Margin="0,0,8,8"
+                AutomationProperties.Name="{x:Static resx:ResUI.AppRulesFile}"
+                Style="{StaticResource DefButton}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,8,0"
+                        Kind="FileOutline" />
+                    <TextBlock Text="{x:Static resx:ResUI.AppRulesFile}" />
+                </StackPanel>
+            </Button>
+            <Button
+                x:Name="btnFolder"
+                Margin="0,0,8,8"
+                AutomationProperties.Name="{x:Static resx:ResUI.AppRulesFolder}"
+                Style="{StaticResource DefButton}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,8,0"
+                        Kind="FolderOutline" />
+                    <TextBlock Text="{x:Static resx:ResUI.AppRulesFolder}" />
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+        <DockPanel Margin="0,14,0,0" DockPanel.Dock="Bottom">
+            <StackPanel
+                VerticalAlignment="Center"
+                DockPanel.Dock="Right"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="btnSave"
+                    MinWidth="100"
+                    Margin="16,0,0,0"
+                    Content="{x:Static resx:ResUI.TbConfirm}"
+                    IsDefault="True"
+                    Style="{StaticResource DefButton}" />
+                <Button
+                    MinWidth="100"
+                    Margin="8,0,0,0"
+                    Content="{x:Static resx:ResUI.TbCancel}"
+                    IsCancel="True"
+                    Style="{StaticResource DefButton}" />
+            </StackPanel>
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource StdFontSize-1}"
+                Foreground="{DynamicResource Ut.TextMuted}"
+                Text="{x:Static resx:ResUI.KillSwitchHow}"
+                TextWrapping="Wrap" />
+        </DockPanel>
+        <TextBlock
+            x:Name="txtMessage"
+            Margin="2,12,0,0"
+            AutomationProperties.LiveSetting="Assertive"
+            DockPanel.Dock="Bottom"
+            FontSize="{DynamicResource StdFontSize}"
+            Foreground="{DynamicResource Ut.Failed}"
+            TextWrapping="Wrap" />
+        <Border Margin="0,8,0,0" Style="{StaticResource UtCard}">
+            <Grid>
+                <ListBox
+                    x:Name="lstApps"
+                    Margin="4"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="{x:Static resx:ResUI.menuKillSwitch}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    SelectionMode="Extended">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Button
+                                    x:Name="Remove"
+                                    Width="32"
+                                    Height="32"
+                                    AutomationProperties.Name="{x:Static resx:ResUI.AppRulesRemove}"
+                                    Click="BtnRemove_Click"
+                                    DockPanel.Dock="Right"
+                                    Style="{StaticResource UtIconButton}"
+                                    ToolTip="{x:Static resx:ResUI.AppRulesRemove}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="Close" />
+                                </Button>
+                                <materialDesign:PackIcon
+                                    x:Name="Icon"
+                                    Width="22"
+                                    Height="22"
+                                    Margin="8,0,14,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource Ut.Accent}"
+                                    Kind="ApplicationOutline" />
+                                <StackPanel Margin="0,4" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Style="{StaticResource ListItemTitle}"
+                                        Text="{Binding Name, Mode=OneTime}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        HorizontalAlignment="Left"
+                                        FlowDirection="LeftToRight"
+                                        Style="{StaticResource UtListItemDetail}"
+                                        Text="{Binding Entry, Mode=OneTime}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip="{Binding Entry, Mode=OneTime}" />
+                                    <TextBlock
+                                        x:Name="Note"
+                                        Margin="0,2,0,0"
+                                        FontSize="{DynamicResource StdFontSize-1}"
+                                        Foreground="{DynamicResource Ut.Slow}"
+                                        Text="{Binding Note, Mode=OneTime}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsFolder, Mode=OneTime}" Value="True">
+                                    <Setter TargetName="Icon" Property="Kind" Value="FolderOutline" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Note, Mode=OneTime}" Value="{x:Null}">
+                                    <Setter TargetName="Note" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
+                                    <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                                    <Setter TargetName="Note" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                                    <Setter TargetName="Remove" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock
+                    Margin="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource StdFontSize}"
+                    Foreground="{DynamicResource Ut.TextMuted}"
+                    IsHitTestVisible="False"
+                    Text="{x:Static resx:ResUI.KillSwitchEmpty}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ElementName=lstApps, Path=Items.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+    </DockPanel>
+</base:WindowBase>

@@ -13,6 +13,9 @@ here and not to them.
 
 - **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
   the top. That bar is dark green while TUN is on, and the ping is a large coloured badge in it.
+- **Kill Switch.** Choose the apps that must never connect without the VPN. If it drops, they get no internet until it
+  is back. See [below](#kill-switch).
+- **Named subscriptions.** Paste a subscription link and give it a name right there, or leave the name empty.
 - **Show Log.** One tick in the sidebar hides the log, and the server list takes its place.
 - **Eight colour themes.** Navy + Orange, Dark, Light, Violet, Emerald, Sky, Ruby and Sand, or the choice of Windows.
   What is selected or switched on has the strong colour of the theme.
@@ -55,6 +58,28 @@ You can compare its SHA-256 with the one on the release page, or build it yourse
 2. Exit v2rayN from its tray icon. The two apps use the same ports and TUN adapter, so do not run them together.
 3. In UtCY: Settings → Backup and Restore → Restore from local.
 
+## Kill Switch
+
+Optional, in the sidebar. It works while TUN is on: UtCY adds one outbound rule per chosen app to Windows Firewall. The
+rule blocks every connection of that app to the internet that does not leave through the VPN, so there is no moment in
+which a drop has to be noticed first. The local network and the local proxy port keep working.
+
+![The Kill Switch page](docs/killswitch.png)
+
+- When you turn TUN off or exit UtCY, the rules are removed and the apps connect normally.
+- After a crash or a restart of Windows the rules are still there. The apps stay blocked until TUN is on again, or until
+  you press *Allow internet* in UtCY.
+- Windows Firewall has to be on. UtCY tells you if it is not.
+- It knows the address of the TUN from the settings, or from the `fake-ip-range` of a Clash config. If you use a full config
+  template with a TUN of your own, give it the address from the settings.
+- An app that ByPass sends directly does not use the VPN, so there is nothing to protect. UtCY marks such apps.
+
+To remove the rules without UtCY, run this as administrator:
+
+```
+netsh advfirewall firewall delete rule name="UtCY Kill Switch"
+```
+
 ## Memory
 
 Measured with the same 500 servers and settings, hardware acceleration off (the default), and Xray running. Private
@@ -95,7 +120,7 @@ UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. �
 
 این برنامه نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
-**تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، نمایش بزرگ و رنگی پینگ، پنهان کردن لاگ با یک تیک، آپدیت‌های کم‌حجم (حدود ۱۱ مگابایت)، و یک فایل نصب که همه‌چیز داخل آن است.
+**تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، Kill Switch (اگر VPN قطع شود، برنامه‌های انتخابی اینترنت ندارند)، نام‌گذاری اشتراک هنگام Paste، نمایش بزرگ و رنگی پینگ، پنهان کردن لاگ با یک تیک، آپدیت‌های کم‌حجم (حدود ۱۱ مگابایت)، و یک فایل نصب که همه‌چیز داخل آن است.
 
 **نصب:** فایل `UtCY-Setup-x64.exe` را از [صفحهٔ انتشار](https://github.com/Utady/UtCY/releases/latest) بگیرید و اجرا کنید. چون فایل امضای دیجیتال پولی ندارد، ممکن است ویندوز هشدار بدهد. در این صورت *More info* و بعد *Run anyway* را بزنید.
 

@@ -5734,6 +5734,177 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Add subscription 的本地化字符串。
+        /// </summary>
+        public static string SubNameTitle {
+            get {
+                return ResourceManager.GetString("SubNameTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 You can give the subscription a name, or leave the field empty. 的本地化字符串。
+        /// </summary>
+        public static string SubNameTip {
+            get {
+                return ResourceManager.GetString("SubNameTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Name (optional) 的本地化字符串。
+        /// </summary>
+        public static string SubNameHint {
+            get {
+                return ResourceManager.GetString("SubNameHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Already in the list: {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgSubExists {
+            get {
+                return ResourceManager.GetString("MsgSubExists", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Kill Switch 的本地化字符串。
+        /// </summary>
+        public static string menuKillSwitch {
+            get {
+                return ResourceManager.GetString("menuKillSwitch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 If the VPN drops, the apps in this list get no internet until it is back. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchTip {
+            get {
+                return ResourceManager.GetString("KillSwitchTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 It works while TUN is on. When you turn TUN off or exit UtCY, the apps connect normally again. After a crash or a restart of Windows they stay blocked until the VPN is back or you allow them. The local network always works. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchHow {
+            get {
+                return ResourceManager.GetString("KillSwitchHow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No apps yet. Add the apps that must never connect without the VPN. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchEmpty {
+            get {
+                return ResourceManager.GetString("KillSwitchEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Direct in ByPass: it does not use the VPN 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchDirect {
+            get {
+                return ResourceManager.GetString("KillSwitchDirect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 UtCY itself and the programs of Windows cannot be added. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchCannotAdd {
+            get {
+                return ResourceManager.GetString("KillSwitchCannotAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Add at least one app first. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchNoApps {
+            get {
+                return ResourceManager.GetString("KillSwitchNoApps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Off 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchOff {
+            get {
+                return ResourceManager.GetString("KillSwitchOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Ready. It starts when you turn TUN on. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchWaiting {
+            get {
+                return ResourceManager.GetString("KillSwitchWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 On. The apps can only connect through the VPN. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchProtecting {
+            get {
+                return ResourceManager.GetString("KillSwitchProtecting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The VPN is down. These apps have no internet: 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchBlocking {
+            get {
+                return ResourceManager.GetString("KillSwitchBlocking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Not working: Windows Firewall has not accepted the rules. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchFailed {
+            get {
+                return ResourceManager.GetString("KillSwitchFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Not working: Windows Firewall is off. Turn it on to use the Kill Switch. 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchFirewallOff {
+            get {
+                return ResourceManager.GetString("KillSwitchFirewallOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Allow internet 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchRelease {
+            get {
+                return ResourceManager.GetString("KillSwitchRelease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Connect VPN 的本地化字符串。
+        /// </summary>
+        public static string KillSwitchConnect {
+            get {
+                return ResourceManager.GetString("KillSwitchConnect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 No answer 的本地化字符串。
         /// </summary>
         public static string PingNoAnswer {

@@ -1773,6 +1773,63 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuShowLog" xml:space="preserve">
     <value>Napló megjelenítése</value>
   </data>
+  <data name="SubNameTitle" xml:space="preserve">
+    <value>Előfizetés hozzáadása</value>
+  </data>
+  <data name="SubNameTip" xml:space="preserve">
+    <value>Adhat nevet az előfizetésnek, vagy üresen hagyhatja a mezőt.</value>
+  </data>
+  <data name="SubNameHint" xml:space="preserve">
+    <value>Név (nem kötelező)</value>
+  </data>
+  <data name="MsgSubExists" xml:space="preserve">
+    <value>Már szerepel a listában: {0}</value>
+  </data>
+  <data name="menuKillSwitch" xml:space="preserve">
+    <value>Kill Switch</value>
+  </data>
+  <data name="KillSwitchTip" xml:space="preserve">
+    <value>Ha a VPN megszakad, a listában lévő alkalmazásoknak nincs internetük, amíg vissza nem tér.</value>
+  </data>
+  <data name="KillSwitchHow" xml:space="preserve">
+    <value>Bekapcsolt TUN mellett működik. Ha kikapcsolja a TUN-t vagy kilép az UtCY-ből, az alkalmazások újra a szokásos módon csatlakoznak. Összeomlás vagy a Windows újraindítása után tiltva maradnak, amíg a VPN vissza nem tér, vagy Ön nem engedélyezi őket. A helyi hálózat mindig működik.</value>
+  </data>
+  <data name="KillSwitchEmpty" xml:space="preserve">
+    <value>Még nincs alkalmazás. Adja hozzá azokat, amelyek soha nem csatlakozhatnak VPN nélkül.</value>
+  </data>
+  <data name="KillSwitchDirect" xml:space="preserve">
+    <value>A ByPass-ban közvetlen: nem használja a VPN-t</value>
+  </data>
+  <data name="KillSwitchCannotAdd" xml:space="preserve">
+    <value>Maga az UtCY és a Windows programjai nem adhatók hozzá.</value>
+  </data>
+  <data name="KillSwitchNoApps" xml:space="preserve">
+    <value>Először adjon hozzá legalább egy alkalmazást.</value>
+  </data>
+  <data name="KillSwitchOff" xml:space="preserve">
+    <value>Kikapcsolva</value>
+  </data>
+  <data name="KillSwitchWaiting" xml:space="preserve">
+    <value>Kész. A TUN bekapcsolásakor indul.</value>
+  </data>
+  <data name="KillSwitchProtecting" xml:space="preserve">
+    <value>Bekapcsolva. Az alkalmazások csak VPN-en át csatlakozhatnak.</value>
+  </data>
+  <data name="KillSwitchBlocking" xml:space="preserve">
+    <value>A VPN nem működik. Ezeknek az alkalmazásoknak nincs internetük:</value>
+  </data>
+  <data name="KillSwitchFailed" xml:space="preserve">
+    <value>Nem működik: a Windows tűzfal nem fogadta el a szabályokat.</value>
+  </data>
+  <data name="KillSwitchFirewallOff" xml:space="preserve">
+    <value>Nem működik: a Windows tűzfal ki van kapcsolva. A Kill Switch használatához kapcsolja be.</value>
+  </data>
+  <data name="KillSwitchRelease" xml:space="preserve">
+    <value>Internet engedélyezése</value>
+  </data>
+  <data name="KillSwitchConnect" xml:space="preserve">
+    <value>VPN csatlakoztatása</value>
+  </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Nincs válasz</value>
   </data>

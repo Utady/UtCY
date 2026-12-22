@@ -119,7 +119,8 @@ public sealed class AppManager
         return true;
     }
 
-    public async Task AppExitAsync(bool needShutdown)
+    /// <param name="byUser">The user has chosen Exit. Otherwise the VPN is wanted again after the app, Windows or an update has restarted.</param>
+    public async Task AppExitAsync(bool needShutdown, bool byUser = false)
     {
         try
         {
@@ -133,6 +134,10 @@ public sealed class AppManager
             await ProfileExManager.Instance.SaveTo();
             await StatisticsManager.Instance.SaveTo();
             await CoreManager.Instance.CoreStop();
+            if (byUser)
+            {
+                await KillSwitchManager.Instance.ReleaseOnExitAsync();
+            }
             StatisticsManager.Instance.Close();
 
             Logging.SaveLog("AppExitAsync End");

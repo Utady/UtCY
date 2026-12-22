@@ -54,6 +54,9 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     public ReactiveCommand<RxVoid, RxVoid> RoutingSettingCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AppRulesCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> KillSwitchCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> KillSwitchReleaseCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> KillSwitchConnectCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> DNSSettingCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> FullConfigTemplateCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> GlobalHotkeySettingCmd { get; }
@@ -87,6 +90,12 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     [Reactive] public partial bool ShowLog { get; set; }
 
+    [Reactive] public partial EKillSwitchState KillSwitchState { get; set; }
+
+    [Reactive] public partial string KillSwitchText { get; set; }
+
+    private int _killSwitchChange;
+
     #endregion Menu
 
     #region Init
@@ -97,6 +106,10 @@ public partial class MainWindowViewModel : MyReactiveObject
         BlIsWindows = Utils.IsWindows();
         MainGirdOrientation = _config.UiItem.MainGirdOrientation;
         ShowLog = _config.UiItem.ShowLog;
+        KillSwitchText = string.Empty;
+        KillSwitchManager.Instance.StateChanged += (state, names) =>
+            RxSchedulers.MainThreadScheduler.Schedule(async () => await ShowKillSwitchAsync(state, names));
+        KillSwitchManager.Instance.Watch(_config);
 
         #region WhenAnyValue && ReactiveCommand
 
@@ -216,6 +229,25 @@ public partial class MainWindowViewModel : MyReactiveObject
         AppRulesCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await AppRulesAsync();
+        });
+        KillSwitchCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await AppManager.Instance.WindowDialog.ShowDialogAsync(new KillSwitchViewModel());
+        });
+        KillSwitchReleaseCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await KillSwitchManager.Instance.ReleaseAsync(_config);
+        });
+        KillSwitchConnectCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            if (StatusBarViewModel.EnableTun)
+            {
+                await Reload();
+            }
+            else
+            {
+                StatusBarViewModel.EnableTun = true;
+            }
         });
         DNSSettingCmd = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -510,7 +542,11 @@ public partial class MainWindowViewModel : MyReactiveObject
             }
             stringData = result;
         }
-        var ret = await ConfigHandler.AddBatchServers(_config, stringData, _config.SubIndexId, false);
+        var ret = await ImportTextAsync(stringData!);
+        if (ret == null)
+        {
+            return;
+        }
         if (ret > 0)
         {
             await RefreshSubscriptions();
@@ -521,6 +557,48 @@ public partial class MainWindowViewModel : MyReactiveObject
         {
             NoticeManager.Instance.Enqueue(ResUI.OperationFailed);
         }
+    }
+
+    /// <summary>
+    /// Adds servers and subscription links. The names of new links can be entered first.
+    /// </summary>
+    /// <returns>How many were added, null when there is nothing left to do or say</returns>
+    private async Task<int?> ImportTextAsync(string text)
+    {
+        var (links, rest) = SubscriptionHandler.SplitLinks(text);
+        if (links.Count == 0)
+        {
+            return await ConfigHandler.AddBatchServers(_config, text, _config.SubIndexId, false);
+        }
+
+        var count = 0;
+        var known = (await AppManager.Instance.SubItems() ?? []).ToLookup(t => t.Url, t => t.Remarks);
+        var newLinks = links.Where(t => !known.Contains(t)).ToList();
+        if (newLinks.Count == 0)
+        {
+            NoticeManager.Instance.Enqueue(string.Format(ResUI.MsgSubExists, string.Join(", ", links.Select(t => known[t].First()))));
+        }
+        else
+        {
+            var names = new SubNameViewModel(newLinks);
+            if (await AppManager.Instance.WindowDialog.ShowDialogAsync(names))
+            {
+                foreach (var item in names.Items)
+                {
+                    count += await ConfigHandler.AddSubItem(_config, item.Url, item.Name) == 0 ? 1 : 0;
+                }
+                if (count == 0)
+                {
+                    return 0;
+                }
+            }
+        }
+
+        if (rest.IsNotEmpty())
+        {
+            count += Math.Max(0, await ConfigHandler.AddBatchServers(_config, rest, _config.SubIndexId, false));
+        }
+        return count > 0 ? count : null;
     }
 
     public async Task AddServerViaScanAsync()
@@ -560,7 +638,11 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
         else
         {
-            var ret = await ConfigHandler.AddBatchServers(_config, result, _config.SubIndexId, false);
+            var ret = await ImportTextAsync(result);
+            if (ret == null)
+            {
+                return;
+            }
             if (ret > 0)
             {
                 await RefreshSubscriptions();
@@ -644,6 +726,29 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
     }
 
+    /// <summary>
+    /// TUN is gone for a moment whenever the server changes, so only a longer absence is shown
+    /// </summary>
+    private async Task ShowKillSwitchAsync(EKillSwitchState state, List<string> names)
+    {
+        var change = ++_killSwitchChange;
+        if (state == EKillSwitchState.Blocking && KillSwitchState != EKillSwitchState.Blocking)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(3));
+            if (change != _killSwitchChange || !BlReloadEnabled)
+            {
+                return;
+            }
+        }
+        var isNew = KillSwitchState != state;
+        KillSwitchText = KillSwitchViewModel.GetStateText(state, names);
+        KillSwitchState = state;
+        if (isNew && state is EKillSwitchState.Blocking or EKillSwitchState.Failed && !AppManager.Instance.ShowInTaskbar)
+        {
+            AppEvents.SendTrayMsgRequested.Publish(KillSwitchText);
+        }
+    }
+
     private async Task DNSSettingAsync()
     {
         var dnsSettingViewModel = new DNSSettingViewModel();
@@ -714,6 +819,9 @@ public partial class MainWindowViewModel : MyReactiveObject
         {
             SetReloadEnabled(false);
 
+            // Before the cores: the apps must not get out while TUN starts
+            await KillSwitchManager.Instance.UpdateAsync(_config, true);
+
             RxSchedulers.MainThreadScheduler.Schedule(() =>
             {
                 if (TabMainSelectedIndex < 0)
@@ -782,7 +890,20 @@ public partial class MainWindowViewModel : MyReactiveObject
                 _hasNextReloadJob = false;
                 await Reload();
             }
+            else
+            {
+                _ = CheckKillSwitchAsync();
+            }
         }
+    }
+
+    /// <summary>
+    /// TUN needs a moment after the core has started
+    /// </summary>
+    private async Task CheckKillSwitchAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        await KillSwitchManager.Instance.UpdateAsync(_config);
     }
 
     private void ReloadResult(bool showClashUI)

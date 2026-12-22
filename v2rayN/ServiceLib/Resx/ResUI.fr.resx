@@ -1857,6 +1857,63 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuShowLog" xml:space="preserve">
     <value>Afficher le journal</value>
   </data>
+  <data name="SubNameTitle" xml:space="preserve">
+    <value>Ajouter un abonnement</value>
+  </data>
+  <data name="SubNameTip" xml:space="preserve">
+    <value>Vous pouvez donner un nom à l’abonnement ou laisser le champ vide.</value>
+  </data>
+  <data name="SubNameHint" xml:space="preserve">
+    <value>Nom (facultatif)</value>
+  </data>
+  <data name="MsgSubExists" xml:space="preserve">
+    <value>Déjà dans la liste : {0}</value>
+  </data>
+  <data name="menuKillSwitch" xml:space="preserve">
+    <value>Kill Switch</value>
+  </data>
+  <data name="KillSwitchTip" xml:space="preserve">
+    <value>Si le VPN tombe, les applications de cette liste n’ont plus Internet jusqu’à son retour.</value>
+  </data>
+  <data name="KillSwitchHow" xml:space="preserve">
+    <value>Fonctionne tant que TUN est activé. Si vous désactivez TUN ou quittez UtCY, les applications se connectent de nouveau normalement. Après un plantage ou un redémarrage de Windows, elles restent bloquées jusqu’au retour du VPN ou jusqu’à votre accord. Le réseau local fonctionne toujours.</value>
+  </data>
+  <data name="KillSwitchEmpty" xml:space="preserve">
+    <value>Aucune application. Ajoutez celles qui ne doivent jamais se connecter sans le VPN.</value>
+  </data>
+  <data name="KillSwitchDirect" xml:space="preserve">
+    <value>Direct dans ByPass : n’utilise pas le VPN</value>
+  </data>
+  <data name="KillSwitchCannotAdd" xml:space="preserve">
+    <value>UtCY et les programmes de Windows ne peuvent pas être ajoutés.</value>
+  </data>
+  <data name="KillSwitchNoApps" xml:space="preserve">
+    <value>Ajoutez d’abord au moins une application.</value>
+  </data>
+  <data name="KillSwitchOff" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="KillSwitchWaiting" xml:space="preserve">
+    <value>Prêt. Démarre quand vous activez TUN.</value>
+  </data>
+  <data name="KillSwitchProtecting" xml:space="preserve">
+    <value>Actif. Les applications ne passent que par le VPN.</value>
+  </data>
+  <data name="KillSwitchBlocking" xml:space="preserve">
+    <value>Le VPN est coupé. Ces applications n’ont pas Internet :</value>
+  </data>
+  <data name="KillSwitchFailed" xml:space="preserve">
+    <value>Inactif : le pare-feu Windows n’a pas accepté les règles.</value>
+  </data>
+  <data name="KillSwitchFirewallOff" xml:space="preserve">
+    <value>Inactif : le pare-feu Windows est désactivé. Activez-le pour utiliser le Kill Switch.</value>
+  </data>
+  <data name="KillSwitchRelease" xml:space="preserve">
+    <value>Autoriser Internet</value>
+  </data>
+  <data name="KillSwitchConnect" xml:space="preserve">
+    <value>Connecter le VPN</value>
+  </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Pas de réponse</value>
   </data>

@@ -55,6 +55,12 @@ public partial class StatusBarView
 
             this.BindCommand(ViewModel, vm => vm.CopyProxyCmdToClipboardCmd, v => v.menuCopyProxyCmdToClipboard).DisposeWith(disposables);
 
+            AppEvents.SendTrayMsgRequested
+                .AsObservable()
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(text => tbNotify.ShowNotification(Global.AppName, text, H.NotifyIcon.Core.NotificationIcon.Warning))
+                .DisposeWith(disposables);
+
             this.OneWayBind(ViewModel, vm => vm.RunningServerToolTipText, v => v.tbNotify.ToolTipText).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.NotifyLeftClickCmd, v => v.tbNotify.LeftClickCommand).DisposeWith(disposables);
 
@@ -119,7 +125,7 @@ public partial class StatusBarView
     private async void menuExit_Click(object sender, RoutedEventArgs e)
     {
         tbNotify.Dispose();
-        await AppManager.Instance.AppExitAsync(true);
+        await AppManager.Instance.AppExitAsync(true, true);
     }
 
     private void txtRunningInfoDisplay_MouseDoubleClick(object sender, MouseButtonEventArgs e)

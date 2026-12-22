@@ -1,0 +1,81 @@
+<base:WindowBase
+    x:Class="v2rayN.Views.SubNameWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:conv="clr-namespace:v2rayN.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="{x:Static resx:ResUI.SubNameTitle}"
+    Width="520"
+    MaxHeight="620"
+    x:TypeArguments="vms:SubNameViewModel"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    Style="{StaticResource WindowGlobal}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <DockPanel Margin="20,16">
+        <StackPanel
+            Margin="0,18,0,0"
+            HorizontalAlignment="Right"
+            DockPanel.Dock="Bottom"
+            Orientation="Horizontal">
+            <Button
+                x:Name="btnSave"
+                MinWidth="100"
+                Content="{x:Static resx:ResUI.AppRulesAdd}"
+                IsDefault="True"
+                Style="{StaticResource DefButton}" />
+            <Button
+                MinWidth="100"
+                Margin="8,0,0,0"
+                Content="{x:Static resx:ResUI.TbCancel}"
+                IsCancel="True"
+                Style="{StaticResource DefButton}" />
+        </StackPanel>
+        <TextBlock
+            DockPanel.Dock="Top"
+            FontSize="{DynamicResource StdFontSize}"
+            Foreground="{DynamicResource Ut.TextMuted}"
+            Text="{x:Static resx:ResUI.SubNameTip}"
+            TextWrapping="Wrap" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="lstLinks" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,16,0,0">
+                            <DockPanel Margin="2,0,0,8" ToolTip="{Binding Url}">
+                                <materialDesign:PackIcon
+                                    Width="16"
+                                    Height="16"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource Ut.Accent}"
+                                    Kind="LinkVariant" />
+                                <TextBlock
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    FlowDirection="LeftToRight"
+                                    FontSize="{DynamicResource StdFontSize}"
+                                    Foreground="{DynamicResource Ut.Text}"
+                                    Text="{Binding Url, Mode=OneTime}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <TextBox
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubNameHint}"
+                                AutomationProperties.Name="{x:Static resx:ResUI.SubNameHint}"
+                                FlowDirection="{x:Static conv:MaterialDesignFonts.UiDirection}"
+                                Style="{StaticResource DefTextBox}"
+                                Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</base:WindowBase>

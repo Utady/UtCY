@@ -34,6 +34,9 @@ public class TaskManager
                 Logging.SaveLog("ScheduledTasks - UpdateTaskRunSubscription", ex);
             }
 
+            //Apps that were updated meanwhile can have a new path
+            await KillSwitchManager.Instance.UpdateAsync(_config);
+
             //Execute once after the start, an installer that has opened the app is done by then
             if (numOfExecuted == 1)
             {

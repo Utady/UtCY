@@ -67,6 +67,14 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.OptionSettingCmd, v => v.menuOptionSetting).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RoutingSettingCmd, v => v.menuRoutingSetting).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AppRulesCmd, v => v.menuAppRules).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.KillSwitchCmd, v => v.menuKillSwitch).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.KillSwitchReleaseCmd, v => v.btnKillSwitchRelease).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.KillSwitchConnectCmd, v => v.btnKillSwitchConnect).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.KillSwitchText, v => v.txtKillSwitch.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.KillSwitchText, v => v.menuKillSwitch.ToolTip).DisposeWith(disposables);
+            this.WhenAnyValue(v => v.ViewModel.KillSwitchState)
+                .Subscribe(ShowKillSwitch)
+                .DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.DNSSettingCmd, v => v.menuDNSSetting).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.FullConfigTemplateCmd, v => v.menuFullConfigTemplate).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.GlobalHotkeySettingCmd, v => v.menuGlobalHotkeySetting).DisposeWith(disposables);
@@ -386,6 +394,13 @@ public partial class MainWindow
         {
             return _isLogShown ? new GridLength(isSaved ? _config.UiItem.MainGirdHeight2 : standard, GridUnitType.Star) : new GridLength(0);
         }
+    }
+
+    private void ShowKillSwitch(EKillSwitchState state)
+    {
+        KillSwitchWindow.ShowState(icoKillSwitch, state);
+        bdKillSwitch.Visibility = state is EKillSwitchState.Blocking or EKillSwitchState.Failed ? Visibility.Visible : Visibility.Collapsed;
+        btnKillSwitchConnect.Visibility = btnKillSwitchRelease.Visibility = state == EKillSwitchState.Blocking ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>

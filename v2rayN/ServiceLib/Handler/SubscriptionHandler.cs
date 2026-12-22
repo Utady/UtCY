@@ -2,6 +2,43 @@ namespace ServiceLib.Handler;
 
 public static class SubscriptionHandler
 {
+    /// <summary>
+    /// Takes the subscription links out of a pasted text. The rest are servers.
+    /// </summary>
+    public static (List<string> Links, string Servers) SplitLinks(string text)
+    {
+        var result = Split(text);
+        if (result.Links.Count == 0 && Utils.IsBase64String(text))
+        {
+            result = Split(Utils.Base64Decode(text));
+        }
+        return result.Links.Count == 0 ? (result.Links, text) : result;
+
+        static (List<string> Links, string Servers) Split(string value)
+        {
+            var lines = value.Split('\r', '\n').Select(t => t.Trim()).Where(t => t.Length > 0).ToLookup(IsLink);
+            return (lines[true].Distinct().ToList(), string.Join(Environment.NewLine, lines[false]));
+        }
+
+        static bool IsLink(string line)
+        {
+            return (line.StartsWith(Global.HttpsProtocol) || line.StartsWith(Global.HttpProtocol)) && Utils.TryUri(line) != null;
+        }
+    }
+
+    /// <summary>
+    /// The name a link brings itself: ...?remarks=Name or ...#Name
+    /// </summary>
+    public static string? GetLinkName(string url)
+    {
+        if (Utils.TryUri(url) is not { } uri)
+        {
+            return null;
+        }
+        var name = Utils.ParseQueryString(uri.Query)["remarks"].NullIfEmpty() ?? Uri.UnescapeDataString(uri.Fragment.TrimStart('#'));
+        return name.Trim().NullIfEmpty();
+    }
+
     public static async Task UpdateProcess(Config config, string subId, bool blProxy, Func<bool, string, Task> updateFunc)
     {
         await updateFunc?.Invoke(false, ResUI.MsgUpdateSubscriptionStart);

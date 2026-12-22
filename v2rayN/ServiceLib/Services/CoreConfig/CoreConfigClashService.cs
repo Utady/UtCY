@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -11,6 +13,10 @@ namespace ServiceLib.Services.CoreConfig;
 public class CoreConfigClashService(Config config, bool isTunEnabled)
 {
     private static readonly string _tag = "CoreConfigClashService";
+    private static readonly Regex _fakeRange = new("""^[^#\r\n]*?\bfake-ip-range6?:\s*['"]?(?<range>[0-9A-Fa-f.:]+/\d+)""",
+        RegexOptions.Multiline | RegexOptions.CultureInvariant);
+    private const string DefaultTunIPv4Address = "198.18.0.1/30";
+    private const string DefaultTunIPv6Address = "fdfe:dcba:9876::1/126";
 
     public async Task<RetResult> GenerateClientCustomConfig(ProfileItem node, string? fileName)
     {
@@ -159,6 +165,44 @@ public class CoreConfigClashService(Config config, bool isTunEnabled)
             ret.Msg = ResUI.FailedGenDefaultConfiguration;
             return ret;
         }
+    }
+
+    /// <summary>
+    /// The addresses of the TUN of mihomo. It does not take them from the settings but from the range of the fake addresses.
+    /// </summary>
+    public static async Task<List<string>> GetTunAddresses(Config config, ProfileItem node)
+    {
+        var dns = await ReadDnsSection(node.Address);
+        if (config.ClashUIItem.EnableMixinContent)
+        {
+            // The mixin replaces the whole section
+            dns = await ReadDnsSection(Global.ClashMixinConfigFileName) ?? dns;
+        }
+        return _fakeRange.Matches(dns ?? string.Empty).Select(t => t.Groups["range"].Value)
+            .Append(DefaultTunIPv4Address).Append(DefaultTunIPv6Address)
+            .Where(t => IPAddress.TryParse(t.Split('/')[0], out _))
+            .DistinctBy(t => IPAddress.Parse(t.Split('/')[0]).AddressFamily)
+            .ToList();
+    }
+
+    /// <summary>
+    /// The section as text: a subscription can have thousands of servers, and anchors can point to other sections
+    /// </summary>
+    private static async Task<string?> ReadDnsSection(string? fileName)
+    {
+        if (fileName.IsNullOrEmpty())
+        {
+            return null;
+        }
+        var path = File.Exists(fileName) ? fileName : Utils.GetConfigPath(fileName);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+        var lines = (await File.ReadAllLinesAsync(path)).SkipWhile(t => !t.StartsWith("dns:", StringComparison.Ordinal)).ToList();
+        return lines.Count == 0
+            ? null
+            : string.Join('\n', lines.Take(1).Concat(lines.Skip(1).TakeWhile(t => t.Length == 0 || t[0] is ' ' or '\t' or '#' or '-')));
     }
 
     private async Task MixinContent(Dictionary<string, object> fileContent, ProfileItem node)

@@ -148,6 +148,17 @@ public class CoreTypeItem
 }
 
 [Serializable]
+public class KillSwitchItem
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>
+    /// Full paths of programs, or folders that end with a backslash
+    /// </summary>
+    public List<string> Apps { get; set; } = [];
+}
+
+[Serializable]
 public class TunModeItem
 {
     public bool EnableTun { get; set; }

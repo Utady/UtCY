@@ -49,6 +49,8 @@ SolidCompression=yes
 LZMANumBlockThreads=4
 LZMAUseSeparateProcess=yes
 ; The close request of Windows only hides UtCY in the tray, so the script below waits for a real exit.
+; Half of an update would mix files of two versions.
+AllowCancelDuringInstall=no
 CloseApplications=no
 RestartApplications=no
 
@@ -229,7 +231,7 @@ begin
   while not WaitForExit(1) do
   begin
     if UninstallSilent then
-      Result := False
+      Result := WaitForExit(10)
     else
       Result := MsgBox(RunningText, mbInformation, MB_RETRYCANCEL) = IDRETRY;
     if not Result then
@@ -251,12 +253,40 @@ begin
       ShellExec('runas', ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "' + Name + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
+const
+  // Same name as KillSwitchRules.Name
+  KillSwitchRule = 'advfirewall firewall delete rule name="UtCY Kill Switch"';
+
+function HasKillSwitch: Boolean;
+var
+  Code: Integer;
+begin
+  Result := Exec(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall show rule name="UtCY Kill Switch"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+// UtCY removes the rules of the Kill Switch when it exits. After a crash they can still be there, and without UtCY
+// the apps would stay without internet. This needs administrator rights, so Windows asks for them.
+procedure RemoveKillSwitch;
+var
+  Code: Integer;
+begin
+  if not HasKillSwitch then
+    exit;
+  if not Exec(ExpandConstant('{sys}\netsh.exe'), KillSwitchRule, '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
+    ShellExec('runas', ExpandConstant('{sys}\netsh.exe'), KillSwitchRule, '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if HasKillSwitch and not UninstallSilent then
+    MsgBox('The Kill Switch still blocks some apps. To remove it, open Windows Defender Firewall with Advanced Security, choose Outbound Rules and delete the rules named "UtCY Kill Switch".', mbInformation, MB_OK);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   App: String;
 begin
   if CurUninstallStep = usUninstall then
+  begin
     RemoveAutoStart;
+    RemoveKillSwitch;
+  end;
   if CurUninstallStep <> usPostUninstall then
     exit;
 

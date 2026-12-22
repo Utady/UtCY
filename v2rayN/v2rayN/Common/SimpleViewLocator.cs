@@ -21,6 +21,7 @@ public class SimpleViewLocator : IViewLocator
         Register<DNSSettingViewModel, DNSSettingWindow>();
         Register<FullConfigTemplateViewModel, FullConfigTemplateWindow>();
         Register<GlobalHotkeySettingViewModel, GlobalHotkeySettingWindow>();
+        Register<KillSwitchViewModel, KillSwitchWindow>();
         Register<MainWindowViewModel, MainWindow>();
         Register<MsgViewModel, MsgView>();
         Register<OptionSettingViewModel, OptionSettingWindow>();
@@ -31,6 +32,7 @@ public class SimpleViewLocator : IViewLocator
         Register<RoutingSettingViewModel, RoutingSettingWindow>();
         Register<StatusBarViewModel, StatusBarView>();
         Register<SubEditViewModel, SubEditWindow>();
+        Register<SubNameViewModel, SubNameWindow>();
         Register<SubSettingViewModel, SubSettingWindow>();
         Register<ThemeSettingViewModel, ThemeSettingView>();
     }

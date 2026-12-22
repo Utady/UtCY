@@ -1987,6 +1987,63 @@
   <data name="menuShowLog" xml:space="preserve">
     <value>显示日志</value>
   </data>
+  <data name="SubNameTitle" xml:space="preserve">
+    <value>添加订阅</value>
+  </data>
+  <data name="SubNameTip" xml:space="preserve">
+    <value>可以为订阅命名，也可以留空。</value>
+  </data>
+  <data name="SubNameHint" xml:space="preserve">
+    <value>名称（可选）</value>
+  </data>
+  <data name="MsgSubExists" xml:space="preserve">
+    <value>列表中已存在：{0}</value>
+  </data>
+  <data name="menuKillSwitch" xml:space="preserve">
+    <value>Kill Switch</value>
+  </data>
+  <data name="KillSwitchTip" xml:space="preserve">
+    <value>VPN 断开时，此列表中的应用将无法上网，直到 VPN 恢复。</value>
+  </data>
+  <data name="KillSwitchHow" xml:space="preserve">
+    <value>在 TUN 开启时生效。关闭 TUN 或退出 UtCY 后，应用恢复正常联网。程序崩溃或 Windows 重启后，应用会保持阻止，直到 VPN 恢复或你允许联网。局域网始终可用。</value>
+  </data>
+  <data name="KillSwitchEmpty" xml:space="preserve">
+    <value>还没有应用。请添加绝不能在没有 VPN 时联网的应用。</value>
+  </data>
+  <data name="KillSwitchDirect" xml:space="preserve">
+    <value>在 ByPass 中为直连：不经过 VPN</value>
+  </data>
+  <data name="KillSwitchCannotAdd" xml:space="preserve">
+    <value>无法添加 UtCY 自身和 Windows 的程序。</value>
+  </data>
+  <data name="KillSwitchNoApps" xml:space="preserve">
+    <value>请先添加至少一个应用。</value>
+  </data>
+  <data name="KillSwitchOff" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="KillSwitchWaiting" xml:space="preserve">
+    <value>已就绪，开启 TUN 后生效。</value>
+  </data>
+  <data name="KillSwitchProtecting" xml:space="preserve">
+    <value>已启用。应用只能通过 VPN 联网。</value>
+  </data>
+  <data name="KillSwitchBlocking" xml:space="preserve">
+    <value>VPN 已断开。以下应用无法上网：</value>
+  </data>
+  <data name="KillSwitchFailed" xml:space="preserve">
+    <value>未生效：Windows 防火墙未接受规则。</value>
+  </data>
+  <data name="KillSwitchFirewallOff" xml:space="preserve">
+    <value>未生效：Windows 防火墙已关闭。请开启后使用 Kill Switch。</value>
+  </data>
+  <data name="KillSwitchRelease" xml:space="preserve">
+    <value>允许上网</value>
+  </data>
+  <data name="KillSwitchConnect" xml:space="preserve">
+    <value>连接 VPN</value>
+  </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>无响应</value>
   </data>

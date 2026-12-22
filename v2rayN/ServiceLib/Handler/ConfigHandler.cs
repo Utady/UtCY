@@ -164,6 +164,8 @@ public static class ConfigHandler
         config.SystemProxyItem ??= new();
         config.WebDavItem ??= new();
         config.CheckUpdateItem ??= new();
+        config.KillSwitchItem ??= new();
+        config.KillSwitchItem.Apps ??= [];
         config.Fragment4RayItem ??= new()
         {
             Packets = "tlshello",
@@ -2176,7 +2178,7 @@ public static class ConfigHandler
     /// <param name="config">Current configuration</param>
     /// <param name="url">Subscription URL</param>
     /// <returns>0 if successful, -1 if failed</returns>
-    public static async Task<int> AddSubItem(Config config, string url)
+    public static async Task<int> AddSubItem(Config config, string url, string? name = null)
     {
         //already exists
         var count = await SQLiteHelper.Instance.TableAsync<SubItem>().CountAsync(e => e.Url == url);
@@ -2203,8 +2205,7 @@ public static class ConfigHandler
             //return -1;
         }
 
-        var queryVars = Utils.ParseQueryString(uri.Query);
-        subItem.Remarks = queryVars["remarks"] ?? "import_sub";
+        subItem.Remarks = name?.Trim().NullIfEmpty() ?? SubscriptionHandler.GetLinkName(url) ?? "import_sub";
 
         return await AddSubItem(config, subItem);
     }

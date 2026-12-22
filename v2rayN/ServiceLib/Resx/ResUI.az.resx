@@ -1902,6 +1902,63 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
   <data name="menuShowLog" xml:space="preserve">
     <value>Jurnalı göstər</value>
   </data>
+  <data name="SubNameTitle" xml:space="preserve">
+    <value>Abunəlik əlavə et</value>
+  </data>
+  <data name="SubNameTip" xml:space="preserve">
+    <value>Abunəliyə ad verə və ya xananı boş saxlaya bilərsiniz.</value>
+  </data>
+  <data name="SubNameHint" xml:space="preserve">
+    <value>Ad (məcburi deyil)</value>
+  </data>
+  <data name="MsgSubExists" xml:space="preserve">
+    <value>Artıq siyahıdadır: {0}</value>
+  </data>
+  <data name="menuKillSwitch" xml:space="preserve">
+    <value>Kill Switch</value>
+  </data>
+  <data name="KillSwitchTip" xml:space="preserve">
+    <value>VPN kəsilərsə, bu siyahıdakı tətbiqlər o qayıdana qədər internetə çıxa bilməz.</value>
+  </data>
+  <data name="KillSwitchHow" xml:space="preserve">
+    <value>TUN açıq olduqda işləyir. TUN-u söndürdükdə və ya UtCY-dən çıxdıqda tətbiqlər yenidən adi qaydada qoşulur. Qəza və ya Windows yenidən başladıqdan sonra VPN qayıdana və ya siz icazə verənə qədər bloklanmış qalırlar. Lokal şəbəkə həmişə işləyir.</value>
+  </data>
+  <data name="KillSwitchEmpty" xml:space="preserve">
+    <value>Hələ tətbiq yoxdur. VPN olmadan heç vaxt qoşulmamalı tətbiqləri əlavə edin.</value>
+  </data>
+  <data name="KillSwitchDirect" xml:space="preserve">
+    <value>ByPass-da birbaşadır: VPN-dən istifadə etmir</value>
+  </data>
+  <data name="KillSwitchCannotAdd" xml:space="preserve">
+    <value>UtCY-nin özü və Windows proqramları əlavə edilə bilməz.</value>
+  </data>
+  <data name="KillSwitchNoApps" xml:space="preserve">
+    <value>Əvvəlcə ən azı bir tətbiq əlavə edin.</value>
+  </data>
+  <data name="KillSwitchOff" xml:space="preserve">
+    <value>Söndürülüb</value>
+  </data>
+  <data name="KillSwitchWaiting" xml:space="preserve">
+    <value>Hazırdır. TUN-u açdıqda başlayır.</value>
+  </data>
+  <data name="KillSwitchProtecting" xml:space="preserve">
+    <value>Açıqdır. Tətbiqlər yalnız VPN vasitəsilə qoşula bilər.</value>
+  </data>
+  <data name="KillSwitchBlocking" xml:space="preserve">
+    <value>VPN işləmir. Bu tətbiqlərdə internet yoxdur:</value>
+  </data>
+  <data name="KillSwitchFailed" xml:space="preserve">
+    <value>İşləmir: Windows Firewall qaydaları qəbul etmədi.</value>
+  </data>
+  <data name="KillSwitchFirewallOff" xml:space="preserve">
+    <value>İşləmir: Windows Firewall söndürülüb. Kill Switch üçün onu açın.</value>
+  </data>
+  <data name="KillSwitchRelease" xml:space="preserve">
+    <value>İnternetə icazə ver</value>
+  </data>
+  <data name="KillSwitchConnect" xml:space="preserve">
+    <value>VPN-ə qoşul</value>
+  </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Cavab yoxdur</value>
   </data>
