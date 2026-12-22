@@ -15,7 +15,19 @@
     Style="{StaticResource ViewGlobal}"
     mc:Ignorable="d">
     <Grid>
-        <Border Padding="16,14,16,6" Style="{StaticResource UtCard}">
+        <Border Style="{StaticResource UtCard}" />
+        <!--  Fades in while TUN is on  -->
+        <Border
+            x:Name="bdTun"
+            BorderThickness="1"
+            CornerRadius="12"
+            Opacity="0"
+            SnapsToDevicePixels="True" />
+        <!--  Gets the light colours for the green background as its own resources, see ShowTun  -->
+        <Border
+            x:Name="bdBar"
+            Padding="17,15,17,7"
+            TextElement.Foreground="{DynamicResource Ut.Text}">
             <StackPanel>
                 <DockPanel Margin="0,0,0,12">
                     <Border

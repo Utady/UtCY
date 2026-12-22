@@ -12,7 +12,7 @@ here and not to them.
 ## What is different from v2rayN
 
 - **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
-  the top.
+  the top. That bar is dark green while TUN is on.
 - **Eight colour themes.** Navy + Orange, Dark, Light, Violet, Emerald, Sky, Ruby and Sand, or the choice of Windows.
   What is selected or switched on has the strong colour of the theme.
 - **Right-to-left layout in Persian.** On the first start UtCY uses the language of your Windows regional

@@ -369,16 +369,6 @@
                         ExName="Remarks"
                         Header="{x:Static resx:ResUI.LvRemarks}" />
                     <base:MyDGTextColumn
-                        Width="120"
-                        Binding="{Binding Address}"
-                        ExName="Address"
-                        Header="{x:Static resx:ResUI.LvAddress}" />
-                    <base:MyDGTextColumn
-                        Width="60"
-                        Binding="{Binding Port}"
-                        ExName="Port"
-                        Header="{x:Static resx:ResUI.LvPort}" />
-                    <base:MyDGTextColumn
                         Width="100"
                         Binding="{Binding Network}"
                         ExName="Network"

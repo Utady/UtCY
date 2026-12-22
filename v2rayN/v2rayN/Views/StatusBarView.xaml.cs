@@ -1,3 +1,6 @@
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using v2rayN.Common;
 using v2rayN.Manager;
 
 namespace v2rayN.Views;
@@ -5,6 +8,7 @@ namespace v2rayN.Views;
 public partial class StatusBarView
 {
     private static Config _config;
+    private bool _showTun;
 
     public StatusBarView()
     {
@@ -14,6 +18,11 @@ public partial class StatusBarView
         menuExit.Click += menuExit_Click;
         txtRunningServerDisplay.PreviewMouseDown += txtRunningInfoDisplay_MouseDoubleClick;
         txtRunningInfoDisplay.PreviewMouseDown += txtRunningInfoDisplay_MouseDoubleClick;
+
+        togEnableTun.Checked += (_, _) => ShowTun(true);
+        togEnableTun.Unchecked += (_, _) => ShowTun(false);
+        // There is one bar and it lives as long as the app
+        UtPalette.Applied += RefreshTunColors;
 
         this.WhenActivated(disposables =>
         {
@@ -77,6 +86,24 @@ public partial class StatusBarView
         });
 
         _ = RefreshIcon();
+    }
+
+    /// <summary>
+    /// The whole bar is dark green while TUN is on
+    /// </summary>
+    private void ShowTun(bool on)
+    {
+        _showTun = on;
+        RefreshTunColors();
+        bdTun.BeginAnimation(OpacityProperty, new DoubleAnimation(on ? 1 : 0, TimeSpan.FromMilliseconds(250)));
+    }
+
+    private void RefreshTunColors()
+    {
+        var brushes = UtPalette.GetTunBrushes();
+        bdTun.Background = (Brush)brushes["Ut.Card"];
+        bdTun.BorderBrush = (Brush)brushes["Ut.Border"];
+        bdBar.Resources = _showTun ? brushes : [];
     }
 
     private async Task RefreshIcon()

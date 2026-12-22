@@ -58,7 +58,21 @@ internal static class UtPalette
             "#968468", "#CDBDA4", "#1F7848", "#8A6100", "#BC3344"),
     };
 
+    /// <summary>
+    /// The bar at the top while TUN is on, the same dark green in every theme. The accent is only used
+    /// when the one of the theme cannot be told apart from the green.
+    /// </summary>
+    private static readonly Shades _tun = new(
+        true, "#0A2E21", "#0A2E21", "#0F3F2D", "#23704F", "#165640",
+        "#EDF8F2", "#A9D3C0", "#4ADE9B", "#04251A",
+        "#58A584", "#23704F", "#4ADE9B", "#FFD54A", "#FF9A92");
+
     private static Shades _current = _light;
+
+    /// <summary>
+    /// Raised after the colours of the app have changed
+    /// </summary>
+    public static event Action? Applied;
 
     /// <summary>
     /// The colours of a theme. Follow system, and a name from another version, use the choice made in Windows.
@@ -125,13 +139,55 @@ internal static class UtPalette
         Set("MaterialDesign.Brush.DataGrid.Border", Parse(shades.Border));
         Set("MaterialDesign.Brush.Separator.Background", Parse(shades.Border));
         Set("MaterialDesign.Brush.ToolBar.Background", Parse(shades.Window));
+        Applied?.Invoke();
+    }
+
+    /// <summary>
+    /// Brushes that take the place of the ones of the theme inside the bar at the top while TUN is on
+    /// </summary>
+    public static ResourceDictionary GetTunBrushes()
+    {
+        var accent = ((SolidColorBrush)Application.Current.Resources["Ut.Accent"]).Color;
+        var accentText = ((SolidColorBrush)Application.Current.Resources["Ut.AccentText"]).Color;
+        if (accent.ContrastRatio(Parse(_tun.Card)) < 3)
+        {
+            accent = Parse(_tun.Accent);
+            accentText = Parse(_tun.AccentText);
+        }
+
+        var field = Parse(_tun.FieldBorder);
+        var text = Parse(_tun.Text);
+        return new()
+        {
+            ["Ut.Card"] = Create(Parse(_tun.Card)),
+            ["Ut.Border"] = Create(Parse(_tun.Border)),
+            ["Ut.Hover"] = Create(Parse(_tun.Hover)),
+            ["Ut.Text"] = Create(text),
+            ["Ut.TextMuted"] = Create(Parse(_tun.TextMuted)),
+            ["Ut.SwitchOff"] = Create(field),
+            ["Ut.Accent"] = Create(accent),
+            ["Ut.AccentText"] = Create(accentText),
+            ["Ut.AccentSoft"] = Create(Color.FromArgb(0x33, accent.R, accent.G, accent.B)),
+            // The drop-downs and their lists
+            ["MaterialDesign.Brush.Background"] = Create(Parse(_tun.Window)),
+            ["MaterialDesign.Brush.Foreground"] = Create(text),
+            ["MaterialDesign.Brush.Primary"] = Create(accent),
+            ["MaterialDesign.Brush.ComboBox.OutlineBorder"] = Create(field),
+            ["MaterialDesign.Brush.ComboBox.OutlineInactiveBorder"] = Create(field),
+            ["MaterialDesign.Brush.ComboBox.HoverBorder"] = Create(Parse(_tun.TextMuted)),
+        };
     }
 
     private static void Set(string key, Color color)
     {
+        Application.Current.Resources[key] = Create(color);
+    }
+
+    private static SolidColorBrush Create(Color color)
+    {
         var brush = new SolidColorBrush(color);
         brush.Freeze();
-        Application.Current.Resources[key] = brush;
+        return brush;
     }
 
     public static Color Parse(string value)
