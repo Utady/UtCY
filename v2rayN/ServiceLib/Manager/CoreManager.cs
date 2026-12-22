@@ -14,6 +14,7 @@ public class CoreManager
 
     private ProcessService? _processService;
     private ProcessService? _processPreService;
+    private readonly List<ProcessService> _relayServices = [];
     private readonly ConcurrentDictionary<ECoreType, string> _configInUse = new();
     private bool _linuxSudo = false;
     private Func<bool, string, Task>? _updateFunc;
@@ -63,7 +64,8 @@ public class CoreManager
 
     /// <param name="mainContext">Resolved main context (with pre-socks ports already merged if applicable).</param>
     /// <param name="preContext">Optional pre-socks context passed to <see cref="CoreStartPreService"/>.</param>
-    public async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
+    /// <param name="relays">Second cores for the servers of ByPass apps, see <see cref="CoreConfigContext.RelayServers"/>.</param>
+    public async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext, List<CoreConfigContext>? relays = null)
     {
         if (mainContext == null)
         {
@@ -93,6 +95,18 @@ public class CoreManager
         }
 
         _configInUse.Clear();
+        foreach (var relay in relays ?? [])
+        {
+            if (await CoreStartRelay(relay))
+            {
+                continue;
+            }
+            // Without it these apps would have no connection at all, so they take the main server
+            await UpdateFunc(true, ResUI.MsgAppRouteRelayFailed);
+            RemoveRelay(mainContext, relay);
+            RemoveRelay(preContext, relay);
+            await CoreConfigHandler.GenerateClientConfig(mainContext, fileName);
+        }
         await CoreStart(mainContext);
         await WaitForProxyPort(preContext);
         await CoreStartPreService(preContext);
@@ -177,6 +191,13 @@ public class CoreManager
                 _processPreService.Dispose();
                 _processPreService = null;
             }
+
+            foreach (var relay in _relayServices)
+            {
+                await relay.StopAsync();
+                relay.Dispose();
+            }
+            _relayServices.Clear();
         }
         catch (Exception ex)
         {
@@ -219,6 +240,59 @@ public class CoreManager
                 }
                 _processPreService = proc;
                 _configInUse[preCoreType] = fileName;
+            }
+        }
+    }
+
+    private async Task<bool> CoreStartRelay(CoreConfigContext context)
+    {
+        var coreType = context.RunCoreType;
+        var fileName = string.Format(Global.CoreRelayConfigFileName, coreType);
+        var configPath = Utils.GetBinConfigPath(fileName);
+        var result = await CoreConfigHandler.GenerateRelayConfig(context, configPath);
+        if (!result.Success)
+        {
+            await UpdateFunc(false, result.Msg);
+            return false;
+        }
+
+        var proc = await RunProcess(CoreInfoManager.Instance.GetCoreInfo(coreType), fileName, true, false);
+        if (proc is null)
+        {
+            return false;
+        }
+        if (!await WaitForPorts(proc, context.RelayServers.Keys))
+        {
+            await proc.StopAsync();
+            proc.Dispose();
+            return false;
+        }
+        _relayServices.Add(proc);
+        _configInUse[coreType] = configPath;
+        return true;
+    }
+
+    private static async Task<bool> WaitForPorts(ProcessService proc, ICollection<int> ports)
+    {
+        for (var i = 0; i < 50 && !proc.HasExited; i++)
+        {
+            var listening = Utils.GetActiveNetworkInfo().endpoints.Select(t => t.Port).ToHashSet();
+            if (ports.All(listening.Contains))
+            {
+                return !proc.HasExited;
+            }
+            await Task.Delay(100);
+        }
+        return false;
+    }
+
+    private static void RemoveRelay(CoreConfigContext? context, CoreConfigContext relay)
+    {
+        foreach (var (key, server) in context?.AllProxiesMap.ToList() ?? [])
+        {
+            if (server.Address == Global.Loopback && relay.RelayServers.ContainsKey(server.Port))
+            {
+                context!.AllProxiesMap.Remove(key);
             }
         }
     }

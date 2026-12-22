@@ -719,7 +719,7 @@ public partial class MainWindowViewModel : MyReactiveObject
 
             await Task.Run(async () =>
             {
-                await LoadCore(allResult.MainResult.Context, allResult.PreSocksResult?.Context);
+                await LoadCore(allResult.MainResult.Context, allResult.PreSocksResult?.Context, allResult.Relays);
                 await SysProxyHandler.UpdateSysProxy(_config, false);
                 await Task.Delay(1000);
             });
@@ -786,9 +786,9 @@ public partial class MainWindowViewModel : MyReactiveObject
         RxSchedulers.MainThreadScheduler.Schedule(() => BlReloadEnabled = enabled);
     }
 
-    private async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
+    private async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext, List<CoreConfigContext> relays)
     {
-        await CoreManager.Instance.LoadCore(mainContext, preContext);
+        await CoreManager.Instance.LoadCore(mainContext, preContext, relays);
     }
 
     #endregion core job

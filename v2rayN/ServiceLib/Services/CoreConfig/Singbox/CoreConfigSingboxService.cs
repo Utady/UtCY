@@ -145,27 +145,7 @@ public partial class CoreConfigSingboxService(CoreConfigContext context)
                 it.Port = port;
                 it.AllowTest = true;
 
-                //inbound
-                Inbound4Sbox inbound = new()
-                {
-                    listen = Global.Loopback,
-                    listen_port = port,
-                    type = nameof(EInboundProtocol.mixed),
-                };
-                inbound.tag = inbound.type + inbound.listen_port.ToString();
-                _coreConfig.inbounds.Add(inbound);
-
-                var tag = Global.ProxyTag + inbound.listen_port.ToString();
-                var serverList = new CoreConfigSingboxService(context with { Node = item }).BuildAllProxyOutbounds(tag);
-                FillRangeProxy(serverList, _coreConfig, false);
-
-                //rule
-                Rule4Sbox rule = new()
-                {
-                    inbound = new List<string> { inbound.tag },
-                    outbound = tag
-                };
-                _coreConfig.route.rules.Add(rule);
+                GenLocalPort(item, port);
             }
 
             ApplyOutboundBindInterface();
@@ -180,6 +160,72 @@ public partial class CoreConfigSingboxService(CoreConfigContext context)
             ret.Msg = ResUI.FailedGenDefaultConfiguration;
             return ret;
         }
+    }
+
+    /// <summary>
+    /// ByPass: only the local ports of <see cref="CoreConfigContext.RelayServers" />, each with its server
+    /// </summary>
+    public RetResult GenerateRelayConfig()
+    {
+        var ret = new RetResult();
+        try
+        {
+            _coreConfig = JsonUtils.Deserialize<SingboxConfig>(EmbedUtils.GetEmbedText(Global.SingboxSampleClient));
+            if (_coreConfig == null)
+            {
+                ret.Msg = ResUI.FailedGenDefaultConfiguration;
+                return ret;
+            }
+
+            GenLog();
+            GenMinimizedDns();
+            _coreConfig.inbounds.Clear();
+            _coreConfig.outbounds.RemoveAt(0);
+            foreach (var (port, server) in context.RelayServers)
+            {
+                GenLocalPort(server, port);
+            }
+
+            ApplyOutboundBindInterface();
+            ApplyOutboundSendThrough();
+            ret.Success = true;
+            ret.Data = ApplyCustomOutboundReplace();
+            return ret;
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+            ret.Msg = ResUI.FailedGenDefaultConfiguration;
+            return ret;
+        }
+    }
+
+    /// <summary>
+    /// A local port whose connections all go to this server
+    /// </summary>
+    private void GenLocalPort(ProfileItem item, int port)
+    {
+        //inbound
+        Inbound4Sbox inbound = new()
+        {
+            listen = Global.Loopback,
+            listen_port = port,
+            type = nameof(EInboundProtocol.mixed),
+        };
+        inbound.tag = inbound.type + inbound.listen_port.ToString();
+        _coreConfig.inbounds.Add(inbound);
+
+        var tag = Global.ProxyTag + inbound.listen_port.ToString();
+        var serverList = new CoreConfigSingboxService(context with { Node = item }).BuildAllProxyOutbounds(tag);
+        FillRangeProxy(serverList, _coreConfig, false);
+
+        //rule
+        Rule4Sbox rule = new()
+        {
+            inbound = new List<string> { inbound.tag },
+            outbound = tag
+        };
+        _coreConfig.route.rules.Add(rule);
     }
 
     public RetResult GenerateClientSpeedtestConfig(int port)

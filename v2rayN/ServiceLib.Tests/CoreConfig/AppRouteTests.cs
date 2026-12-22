@@ -37,6 +37,16 @@ public class AppRouteTests
         server.Network = network;
         server.Username = string.Empty;
         server.Password = type == EConfigType.SOCKS ? string.Empty : Guid.NewGuid().ToString();
+        if (type == EConfigType.VLESS)
+        {
+            server.SetProtocolExtra(server.GetProtocolExtra() with { VlessEncryption = Global.None });
+        }
+        if (type == EConfigType.TUIC)
+        {
+            server.Username = Guid.NewGuid().ToString();
+            server.StreamSecurity = Global.StreamSecurity;
+            server.Sni = "example.com";
+        }
         await SQLiteHelper.Instance.ReplaceAsync(server);
         return server;
     }
@@ -53,6 +63,10 @@ public class AppRouteTests
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.Xray);
         config.TunModeItem.EnableTun = tun;
+        config.KcpItem.Mtu = 1350;
+        config.KcpItem.Tti = 50;
+        config.KcpItem.CwndMultiplier = 1;
+        config.KcpItem.MaxSendingWindow = 2097152;
         config.TunModeItem.AppRuleMode = mode;
         config.TunModeItem.DirectProcesses = mode == EAppRuleMode.Bypass ? apps : ["other-mode.exe"];
         config.TunModeItem.ProxyProcesses = mode == EAppRuleMode.OnlySelected ? apps : ["other-mode.exe"];
@@ -207,19 +221,137 @@ public class AppRouteTests
     }
 
     [Test]
-    public async Task ServerThatOneCoreCannotUse_ShouldStillWorkInTheOther()
+    public async Task ServerThatOneCoreCannotUse_ShouldBeReachedThroughTheOther()
     {
         var main = await AddServer("main", 26800);
         var xhttp = await AddServer("xhttp", 26801, network: nameof(ETransport.xhttp), type: EConfigType.VLESS);
+        var kcp = await AddServer("kcp", 26803, network: nameof(ETransport.kcp), type: EConfigType.VLESS);
         var tuic = await AddServer("tuic", 26802, type: EConfigType.TUIC);
 
-        var config = CreateConfig(EAppRuleMode.Bypass, true, [], Route("curl.exe", xhttp), Route("python.exe", tuic));
-        var (xray, front, warnings) = await Generate(config, main);
-        await Outbound(front!, @"C:\a\curl.exe").Should().BeEqualTo(Global.ProxyTag);
-        await Outbound(front!, @"C:\a\python.exe").Should().BeEqualTo(Tag(tuic));
-        await Outbound(xray, @"C:\a\curl.exe").Should().BeEqualTo(Tag(xhttp));
-        await Outbound(xray, @"C:\a\python.exe").Should().BeEqualTo(Global.ProxyTag);
-        await warnings.Count.Should().BeEqualTo(2);
+        var config = CreateConfig(EAppRuleMode.Bypass, true, [], Route("curl.exe", xhttp), Route("game.exe", kcp), Route("python.exe", tuic));
+        var (xray, front, warnings) = await Generate(config, main, "relay");
+        await warnings.Should().BeEmpty();
+        var all = await CoreConfigContextBuilder.BuildAll(config, main);
+        await all.Relays.Count.Should().BeEqualTo(2);
+
+        // The core that can use a server connects to it, the other one gets a local port
+        await front!.outbounds.Single(t => t.tag == Tag(tuic)).type.Should().BeEqualTo("tuic");
+        await xray.outbounds.Single(t => t.tag == Tag(xhttp)).streamSettings!.network.Should().BeEqualTo("xhttp");
+        await xray.outbounds.Single(t => t.tag == Tag(kcp)).streamSettings!.network.Should().BeEqualTo("kcp");
+        foreach (var (server, exe) in new[] { (xhttp, "curl"), (kcp, "game") })
+        {
+            await Outbound(front, $@"C:\a\{exe}.exe").Should().BeEqualTo(Tag(server));
+            var local = front.outbounds.Single(t => t.tag == Tag(server));
+            await local.type.Should().BeEqualTo("socks");
+            await local.server.Should().BeEqualTo(Global.Loopback);
+        }
+        await Outbound(xray, @"C:\a\python.exe").Should().BeEqualTo(Tag(tuic));
+        await xray.outbounds.Single(t => t.tag == Tag(tuic)).protocol.Should().BeEqualTo("socks");
+
+        // Both cores stay outside of the TUN, whichever of them is the second one
+        var protectedCores = all.PreSocksResult!.Context.ProtectCoreTypeList;
+        await (protectedCores.Contains(ECoreType.Xray) && protectedCores.Contains(ECoreType.sing_box)).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task LocalPorts_ShouldLeadToTheRightServer()
+    {
+        var main = await AddServer("main", 26800);
+        var xhttp = await AddServer("xhttp", 26801, network: nameof(ETransport.xhttp), type: EConfigType.VLESS);
+        var kcp = await AddServer("kcp", 26803, network: nameof(ETransport.kcp), type: EConfigType.VLESS);
+        var config = CreateConfig(EAppRuleMode.Bypass, true, [], Route("curl.exe", xhttp), Route("game.exe", kcp), Route("other.exe", xhttp));
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+        var all = await CoreConfigContextBuilder.BuildAll(config, main);
+
+        var relay = all.Relays.Single();
+        await relay.RunCoreType.Should().BeEqualTo(ECoreType.Xray);
+        await relay.IsTunEnabled.Should().BeFalse();
+        await relay.RelayServers.Count.Should().BeEqualTo(2);
+        var result = new CoreConfigV2rayService(relay).GenerateRelayConfig();
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var xray = JsonUtils.Deserialize<V2rayConfig>(result.Data!.ToString())!;
+        await xray.inbounds.Count.Should().BeEqualTo(2);
+        foreach (var server in new[] { xhttp, kcp })
+        {
+            var port = all.PreSocksResult!.Context.AllProxiesMap.Values.Single(t => t.IndexId == server.IndexId).Port;
+            var inbound = xray.inbounds.Single(t => t.port == port);
+            await inbound.listen.Should().BeEqualTo(Global.Loopback);
+            await inbound.settings.udp.Should().BeTrue();
+            var tag = xray.routing.rules.Single(t => t.inboundTag!.Contains(inbound.tag)).outboundTag;
+            await xray.outbounds.Single(t => t.tag == tag).streamSettings!.network.Should().BeEqualTo(server.Network);
+        }
+    }
+
+    [Test]
+    public async Task SingboxMainServer_ShouldAlsoReachXhttp_AndLookItUpOutsideTheTun()
+    {
+        var main = await AddServer("main", 26800, type: EConfigType.TUIC);
+        main.CoreType = ECoreType.sing_box;
+        var xhttp = await AddServer("xhttp", 26801, network: nameof(ETransport.xhttp), type: EConfigType.VLESS);
+        xhttp.Address = "xhttp.example.com";
+        xhttp.SetTransportExtra(xhttp.GetTransportExtra() with { XhttpExtra = """{"downloadSettings":{"address":"down.example.com"}}""" });
+        await SQLiteHelper.Instance.ReplaceAsync(xhttp);
+        var config = CreateConfig(EAppRuleMode.Bypass, true, [], Route("curl.exe", xhttp));
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var all = await CoreConfigContextBuilder.BuildAll(config, main);
+        await all.PreSocksResult.Should().BeNull();
+        await all.CombinedValidatorResult.Warnings.Should().BeEmpty();
+        await all.Relays.Single().RunCoreType.Should().BeEqualTo(ECoreType.Xray);
+        await all.MainResult.Context.ProtectCoreTypeList.Contains(ECoreType.Xray).Should().BeTrue();
+        var result = new CoreConfigSingboxService(all.MainResult.Context with { RoutingItem = new RoutingItem { Id = "r1", Remarks = "r1", RuleSet = UserRules } }).GenerateClientConfigContent();
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var singbox = JsonUtils.Deserialize<SingboxConfig>(result.Data!.ToString())!;
+        await Outbound(singbox, @"C:\a\curl.exe").Should().BeEqualTo(Tag(xhttp));
+        await singbox.outbounds.Single(t => t.tag == Tag(xhttp)).server_port.Should().BeEqualTo(all.Relays[0].RelayServers.Keys.Single());
+        foreach (var domain in new[] { "xhttp.example.com", "down.example.com" })
+        {
+            await singbox.dns!.rules!.Any(r => r.domain?.Contains(domain) == true && r.server != Global.SingboxRemoteDNSTag).Should().BeTrue();
+        }
+    }
+
+    [Test]
+    public async Task SecondCore_ShouldNotExistWithoutNeed()
+    {
+        var main = await AddServer("main", 26800);
+        var usual = await AddServer("usual", 26801);
+        var xhttp = await AddServer("xhttp", 26802, network: nameof(ETransport.xhttp), type: EConfigType.VLESS);
+
+        var config = CreateConfig(EAppRuleMode.Bypass, true, [], Route("curl.exe", usual));
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+        await (await CoreConfigContextBuilder.BuildAll(config, main)).Relays.Should().BeEmpty();
+
+        // Without TUN Xray does it alone
+        config = CreateConfig(EAppRuleMode.Bypass, false, [], Route("curl.exe", xhttp));
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+        await (await CoreConfigContextBuilder.BuildAll(config, main)).Relays.Should().BeEmpty();
+
+        // Tests of a server and exported files: nobody would start it
+        var singbox = await AddServer("main2", 26803, type: EConfigType.TUIC);
+        singbox.CoreType = ECoreType.sing_box;
+        var (context, _) = await CoreConfigContextBuilder.Build(config, singbox);
+        await context.AllProxiesMap.Values.Any(t => t.IndexId == xhttp.IndexId).Should().BeFalse();
+    }
+
+    [Test]
+    public async Task Chain_ShouldNotLoseAServer()
+    {
+        var main = await AddServer("main", 26800);
+        var raw = await AddServer("raw", 26801);
+        var xhttp = await AddServer("xhttp", 26802, network: nameof(ETransport.xhttp), type: EConfigType.VLESS);
+        var chain = await AddServer("chain", 0, type: EConfigType.ProxyChain);
+        chain.SetProtocolExtra(chain.GetProtocolExtra() with { ChildItems = Utils.List2String([raw.IndexId, xhttp.IndexId]) });
+        await SQLiteHelper.Instance.ReplaceAsync(chain);
+        var config = CreateConfig(EAppRuleMode.Bypass, true, [], Route("curl.exe", chain));
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var all = await CoreConfigContextBuilder.BuildAll(config, main);
+        var relay = all.Relays.Single();
+        var server = relay.RelayServers.Values.Single();
+        await Utils.String2List(server.GetProtocolExtra().ChildItems!)!.Count.Should().BeEqualTo(2);
+        var result = new CoreConfigV2rayService(relay).GenerateRelayConfig();
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        await JsonUtils.Deserialize<V2rayConfig>(result.Data!.ToString())!.outbounds.Count.Should().BeEqualTo(2);
     }
 
     [Test]

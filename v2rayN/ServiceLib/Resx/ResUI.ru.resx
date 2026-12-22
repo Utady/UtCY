@@ -2041,15 +2041,15 @@
     <value>Этого сервера больше нет, поэтому приложение использует основной.</value>
   </data>
   <data name="AppRouteUnsupported" xml:space="preserve">
-    <value>Текущее ядро не поддерживает этот сервер, поэтому приложение использует основной.</value>
-  </data>
-  <data name="AppRouteNotInTun" xml:space="preserve">
-    <value>При включённом TUN приложение использует основной сервер: sing-box не поддерживает этот.</value>
+    <value>Ни одно ядро не поддерживает этот сервер, поэтому приложение использует основной.</value>
   </data>
   <data name="MsgAppRouteNotFound" xml:space="preserve">
     <value>ByPass, {0}: сервер {1} не найден, используется основной.</value>
   </data>
   <data name="MsgAppRouteError" xml:space="preserve">
     <value>ByPass, {0}: это ядро не может использовать сервер {1}, используется основной. {2}</value>
+  </data>
+  <data name="MsgAppRouteRelayFailed" xml:space="preserve">
+    <value>ByPass: второе ядро для некоторых приложений не запустилось. Пока они используют основной сервер.</value>
   </data>
 </root>

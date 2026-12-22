@@ -16,6 +16,10 @@ public record CoreConfigContext
     // Test ServerTestItem Map
     public Dictionary<string, string> ServerTestItemMap { get; init; } = new();
 
+    // ByPass: a second core offers these servers on local ports to the core with the rules, which cannot
+    // use them itself. Empty for every other core.
+    public Dictionary<int, ProfileItem> RelayServers { get; init; } = new();
+
     // TUN Compatibility
     public bool IsTunEnabled { get; init; } = false;
     public HashSet<string> ProtectDomainList { get; init; } = [];

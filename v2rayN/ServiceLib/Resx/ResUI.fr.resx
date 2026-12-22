@@ -1903,15 +1903,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>Ce serveur n’existe plus, donc l’application utilise le serveur principal.</value>
   </data>
   <data name="AppRouteUnsupported" xml:space="preserve">
-    <value>Le cœur actif ne prend pas en charge ce serveur, donc l’application utilise le serveur principal.</value>
-  </data>
-  <data name="AppRouteNotInTun" xml:space="preserve">
-    <value>Quand TUN est actif, l’application utilise le serveur principal, car sing-box ne prend pas en charge ce serveur.</value>
+    <value>Aucun cœur ne prend en charge ce serveur, donc l’application utilise le serveur principal.</value>
   </data>
   <data name="MsgAppRouteNotFound" xml:space="preserve">
     <value>ByPass, {0} : serveur {1} introuvable, le serveur principal est utilisé.</value>
   </data>
   <data name="MsgAppRouteError" xml:space="preserve">
     <value>ByPass, {0} : ce cœur ne peut pas utiliser le serveur {1}, le serveur principal est utilisé. {2}</value>
+  </data>
+  <data name="MsgAppRouteRelayFailed" xml:space="preserve">
+    <value>ByPass : le second cœur nécessaire à certaines applications n’a pas démarré. Elles utilisent le serveur principal pour l’instant.</value>
   </data>
 </root>

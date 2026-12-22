@@ -1909,15 +1909,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>این سرور دیگر وجود ندارد، پس برنامه از سرور اصلی می‌رود.</value>
   </data>
   <data name="AppRouteUnsupported" xml:space="preserve">
-    <value>هستهٔ فعلی از این سرور پشتیبانی نمی‌کند، پس برنامه از سرور اصلی می‌رود.</value>
-  </data>
-  <data name="AppRouteNotInTun" xml:space="preserve">
-    <value>با TUN روشن، برنامه از سرور اصلی می‌رود، چون sing-box از این سرور پشتیبانی نمی‌کند.</value>
+    <value>هیچ‌کدام از هسته‌ها از این سرور پشتیبانی نمی‌کنند، پس برنامه از سرور اصلی می‌رود.</value>
   </data>
   <data name="MsgAppRouteNotFound" xml:space="preserve">
     <value>ByPass، {0}: سرور {1} پیدا نشد و از سرور اصلی استفاده می‌شود.</value>
   </data>
   <data name="MsgAppRouteError" xml:space="preserve">
     <value>ByPass، {0}: این هسته نمی‌تواند از سرور {1} استفاده کند و سرور اصلی به کار می‌رود. {2}</value>
+  </data>
+  <data name="MsgAppRouteRelayFailed" xml:space="preserve">
+    <value>ByPass: هستهٔ دوم برای بعضی از برنامه‌ها اجرا نشد. این برنامه‌ها فعلاً از سرور اصلی می‌روند.</value>
   </data>
 </root>

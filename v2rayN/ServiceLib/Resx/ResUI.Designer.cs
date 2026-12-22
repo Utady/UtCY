@@ -5608,20 +5608,11 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
-        ///   查找类似 The running core cannot use this server, so the app uses the main server. 的本地化字符串。
+        ///   查找类似 None of the cores can use this server, so the app uses the main server. 的本地化字符串。
         /// </summary>
         public static string AppRouteUnsupported {
             get {
                 return ResourceManager.GetString("AppRouteUnsupported", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 When TUN is on, the app uses the main server, because sing-box does not support this server. 的本地化字符串。
-        /// </summary>
-        public static string AppRouteNotInTun {
-            get {
-                return ResourceManager.GetString("AppRouteNotInTun", resourceCulture);
             }
         }
         
@@ -5631,6 +5622,15 @@ namespace ServiceLib.Resx {
         public static string MsgAppRouteNotFound {
             get {
                 return ResourceManager.GetString("MsgAppRouteNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 ByPass: the second core for some apps did not start. These apps use the main server for now. 的本地化字符串。
+        /// </summary>
+        public static string MsgAppRouteRelayFailed {
+            get {
+                return ResourceManager.GetString("MsgAppRouteRelayFailed", resourceCulture);
             }
         }
         

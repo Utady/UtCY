@@ -158,48 +158,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 it.Port = port;
                 it.AllowTest = true;
 
-                //inbound
-                Inbounds4Ray inbound = new()
-                {
-                    listen = Global.Loopback,
-                    port = port,
-                    protocol = nameof(EInboundProtocol.mixed),
-                    settings = new Inboundsettings4Ray()
-                    {
-                        udp = true,
-                        auth = "noauth"
-                    },
-                };
-                inbound.tag = inbound.protocol + inbound.port.ToString();
-                _coreConfig.inbounds.Add(inbound);
-
-                var tag = Global.ProxyTag + inbound.port.ToString();
-                var isBalancer = false;
-                //outbound
-                var proxyOutbounds =
-                    new CoreConfigV2rayService(context with { Node = item }).BuildAllProxyOutbounds(tag);
-                _coreConfig.outbounds.AddRange(proxyOutbounds);
-                if (proxyOutbounds.Count(n => n.tag.StartsWith(tag)) > 1)
-                {
-                    isBalancer = true;
-                    var multipleLoad = _node.GetProtocolExtra().MultipleLoad ?? EMultipleLoad.LeastPing;
-                    GenObservatory(multipleLoad, tag);
-                    GenBalancer(multipleLoad, tag);
-                }
-
-                //rule
-                RulesItem4Ray rule = new()
-                {
-                    inboundTag = [inbound.tag],
-                    outboundTag = tag,
-                    type = "field"
-                };
-                if (isBalancer)
-                {
-                    rule.balancerTag = tag + Global.BalancerTagSuffix;
-                    rule.outboundTag = null;
-                }
-                _coreConfig.routing.rules.Add(rule);
+                GenLocalPort(item, port, _node.GetProtocolExtra().MultipleLoad);
             }
 
             if (_config.CoreBasicItem.EnableFragment)
@@ -223,6 +182,101 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
             ret.Msg = ResUI.FailedGenDefaultConfiguration;
             return ret;
         }
+    }
+
+    /// <summary>
+    /// ByPass: only the local ports of <see cref="CoreConfigContext.RelayServers" />, each with its server
+    /// </summary>
+    public RetResult GenerateRelayConfig()
+    {
+        var ret = new RetResult();
+        try
+        {
+            _coreConfig = JsonUtils.Deserialize<V2rayConfig>(EmbedUtils.GetEmbedText(Global.V2raySampleClient));
+            if (_coreConfig == null)
+            {
+                ret.Msg = ResUI.FailedGenDefaultConfiguration;
+                return ret;
+            }
+
+            GenLog();
+            _coreConfig.inbounds.Clear();
+            _coreConfig.outbounds.Clear();
+            _coreConfig.routing.rules.Clear();
+            foreach (var (port, server) in context.RelayServers)
+            {
+                GenLocalPort(server, port, server.GetProtocolExtra().MultipleLoad);
+            }
+
+            if (_config.CoreBasicItem.EnableFragment)
+            {
+                ApplyOutboundFragment();
+            }
+            if (_config.CoreBasicItem.EnableFinalFragment)
+            {
+                ApplyFinalFragment();
+            }
+            ApplyOutboundBindInterface();
+            ApplyOutboundSendThrough();
+            ret.Success = true;
+            ret.Data = ApplyCustomOutboundReplace();
+            return ret;
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+            ret.Msg = ResUI.FailedGenDefaultConfiguration;
+            return ret;
+        }
+    }
+
+    /// <summary>
+    /// A local port whose connections all go to this server
+    /// </summary>
+    private void GenLocalPort(ProfileItem item, int port, EMultipleLoad? groupLoad)
+    {
+        //inbound
+        Inbounds4Ray inbound = new()
+        {
+            listen = Global.Loopback,
+            port = port,
+            protocol = nameof(EInboundProtocol.mixed),
+            settings = new Inboundsettings4Ray()
+            {
+                udp = true,
+                auth = "noauth"
+            },
+        };
+        inbound.tag = inbound.protocol + inbound.port.ToString();
+        _coreConfig.inbounds.Add(inbound);
+
+        var tag = Global.ProxyTag + inbound.port.ToString();
+        var isBalancer = false;
+        //outbound
+        var proxyOutbounds =
+            new CoreConfigV2rayService(context with { Node = item }).BuildAllProxyOutbounds(tag);
+        _coreConfig.outbounds.AddRange(proxyOutbounds);
+        if (proxyOutbounds.Count(n => n.tag.StartsWith(tag)) > 1)
+        {
+            isBalancer = true;
+            var multipleLoad = groupLoad ?? EMultipleLoad.LeastPing;
+            GenObservatory(multipleLoad, tag);
+            GenBalancer(multipleLoad, tag);
+        }
+
+        //rule
+        RulesItem4Ray rule = new()
+        {
+            inboundTag = [inbound.tag],
+            outboundTag = tag,
+            type = "field"
+        };
+        if (isBalancer)
+        {
+            rule.balancerTag = tag + Global.BalancerTagSuffix;
+            rule.outboundTag = null;
+        }
+        _coreConfig.routing.rules.Add(rule);
     }
 
     public RetResult GenerateClientSpeedtestConfig(int port)

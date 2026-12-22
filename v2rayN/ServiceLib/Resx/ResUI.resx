@@ -2047,15 +2047,15 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>This server no longer exists, so the app uses the main server.</value>
   </data>
   <data name="AppRouteUnsupported" xml:space="preserve">
-    <value>The running core cannot use this server, so the app uses the main server.</value>
-  </data>
-  <data name="AppRouteNotInTun" xml:space="preserve">
-    <value>When TUN is on, the app uses the main server, because sing-box does not support this server.</value>
+    <value>None of the cores can use this server, so the app uses the main server.</value>
   </data>
   <data name="MsgAppRouteNotFound" xml:space="preserve">
     <value>ByPass, {0}: server {1} was not found, the main server is used.</value>
   </data>
   <data name="MsgAppRouteError" xml:space="preserve">
     <value>ByPass, {0}: server {1} cannot be used by this core, the main server is used. {2}</value>
+  </data>
+  <data name="MsgAppRouteRelayFailed" xml:space="preserve">
+    <value>ByPass: the second core for some apps did not start. These apps use the main server for now.</value>
   </data>
 </root>

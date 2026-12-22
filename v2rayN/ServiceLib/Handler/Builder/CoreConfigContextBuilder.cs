@@ -13,6 +13,12 @@ public record CoreConfigContextBuilderAllResult(
     CoreConfigContextBuilderResult MainResult,
     CoreConfigContextBuilderResult? PreSocksResult)
 {
+    /// <summary>
+    ///     Second cores for the servers of ByPass apps that the core with the rules cannot use.
+    ///     Usually empty.
+    /// </summary>
+    public List<CoreConfigContext> Relays { get; init; } = [];
+
     /// <summary>True only when both the main result and (if present) the pre-socks result succeeded.</summary>
     public bool Success => MainResult.Success && (PreSocksResult?.Success ?? true);
 
@@ -31,7 +37,14 @@ public class CoreConfigContextBuilder
     ///     Builds a <see cref="CoreConfigContext" /> for the given node, resolves its proxy map,
     ///     and processes outbound nodes referenced by routing rules.
     /// </summary>
-    public static async Task<CoreConfigContextBuilderResult> Build(Config config, ProfileItem node)
+    /// <param name="config">Current configuration</param>
+    /// <param name="node">The server</param>
+    /// <param name="relays">
+    ///     Collects the second cores that the result needs. Without it (tests of a server, export) nobody
+    ///     starts a second core, so the result does not refer to one.
+    /// </param>
+    public static async Task<CoreConfigContextBuilderResult> Build(Config config, ProfileItem node,
+        Dictionary<ECoreType, CoreConfigContext>? relays = null)
     {
         var runCoreType = AppManager.Instance.GetCoreType(node, node.ConfigType);
         var coreType = runCoreType == ECoreType.sing_box ? ECoreType.sing_box : ECoreType.Xray;
@@ -98,7 +111,11 @@ public class CoreConfigContextBuilder
             }
         }
 
-        validatorResult.Warnings.AddRange(await AddAppServersAsync(context, config, node));
+        // Our rules are not in the file of a custom server
+        if (node.ConfigType != EConfigType.Custom)
+        {
+            validatorResult.Warnings.AddRange(await AddAppServersAsync(context, config, node, relays));
+        }
 
         if (context.IsTunEnabled && context.AppConfig.TunModeItem.RouteExcludeAddress is { Count: > 0 })
         {
@@ -141,12 +158,13 @@ public class CoreConfigContextBuilder
     }
 
     /// <summary>
-    ///     ByPass: adds the servers that were chosen for single apps to the proxy map. An app whose
-    ///     server is missing or does not work with this core uses the main server, never a direct
-    ///     connection.
+    ///     ByPass: adds the servers that were chosen for single apps to the proxy map. A server that
+    ///     does not work with this core is reached through the other one. An app whose server is missing
+    ///     or works with neither uses the main server, never a direct connection.
     /// </summary>
     /// <returns>Warnings</returns>
-    private static async Task<List<string>> AddAppServersAsync(CoreConfigContext context, Config config, ProfileItem node)
+    private static async Task<List<string>> AddAppServersAsync(CoreConfigContext context, Config config,
+        ProfileItem node, Dictionary<ECoreType, CoreConfigContext>? relays)
     {
         var warnings = new List<string>();
         // The core in front of the main one gets a node without an id
@@ -168,6 +186,14 @@ public class CoreConfigContextBuilder
                 continue;
             }
             var (actServer, result) = await ResolveNodeAsync(context, server, false);
+            // A group leaves out the servers that this core cannot use
+            var isComplete = result.Success && (result.Warnings.Count == 0 || !server.ConfigType.IsGroupType());
+            if (!isComplete && relays != null
+                && await AddRelayAsync(context, relays, route, !result.Success) is { } relayServer)
+            {
+                context.AllProxiesMap[steps.Key] = relayServer;
+                continue;
+            }
             if (!result.Success)
             {
                 warnings.Add(string.Format(ResUI.MsgAppRouteError, apps, server.Remarks, string.Join("; ", result.Errors)));
@@ -179,22 +205,82 @@ public class CoreConfigContextBuilder
     }
 
     /// <summary>
+    ///     Lets the other core connect to the server of an app and offer it on a local port.
+    /// </summary>
+    /// <returns>The local port as a server, or null when the other core cannot use the server either</returns>
+    private static async Task<ProfileItem?> AddRelayAsync(CoreConfigContext context,
+        Dictionary<ECoreType, CoreConfigContext> relays, AppRouteItem route, bool allowWarnings)
+    {
+        // Read again, because a group is changed when it is resolved
+        var server = await AppRouteHandler.FindServer(route);
+        if (server == null)
+        {
+            return null;
+        }
+        var coreType = context.RunCoreType == ECoreType.sing_box ? ECoreType.Xray : ECoreType.sing_box;
+        var relay = relays.GetValueOrDefault(coreType) ?? new CoreConfigContext
+        {
+            Node = new ProfileItem { CoreType = coreType },
+            RunCoreType = coreType,
+            AppConfig = context.AppConfig,
+            SimpleDnsItem = context.SimpleDnsItem,
+            RawDnsItem = await AppManager.Instance.GetDNSItem(coreType),
+            IsWindows = context.IsWindows,
+            IsMacOS = context.IsMacOS,
+            IsLinux = context.IsLinux,
+            HasGlobalIPv6Address = context.HasGlobalIPv6Address,
+        };
+
+        var port = relay.RelayServers.FirstOrDefault(t => t.Value.IndexId == server.IndexId).Key;
+        if (port == 0)
+        {
+            var (actServer, result) = await ResolveNodeAsync(relay, server, false);
+            if (!result.Success || (result.Warnings.Count > 0 && !allowWarnings))
+            {
+                return null;
+            }
+            port = Utils.GetFreeLocalPort(relays.Values.SelectMany(t => t.RelayServers.Keys).ToHashSet());
+            if (port == 0)
+            {
+                return null;
+            }
+            relay.RelayServers[port] = actServer;
+            relays[coreType] = relay;
+        }
+        // The address of the server must be looked up outside of the TUN
+        context.ProtectDomainList.UnionWith(relay.ProtectDomainList);
+
+        return new ProfileItem
+        {
+            IndexId = server.IndexId,
+            Remarks = server.Remarks,
+            ConfigType = EConfigType.SOCKS,
+            Address = Global.Loopback,
+            Port = port,
+        };
+    }
+
+    /// <summary>
     ///     Builds the main <see cref="CoreConfigContext" /> for <paramref name="node" /> and, when
     ///     the main build succeeds, also builds the optional pre-socks context required for TUN
     ///     protection or pre-socks proxy chaining.
     /// </summary>
     public static async Task<CoreConfigContextBuilderAllResult> BuildAll(Config config, ProfileItem node)
     {
-        var mainResult = await Build(config, node);
+        var relays = new Dictionary<ECoreType, CoreConfigContext>();
+        var mainResult = await Build(config, node, relays);
         if (!mainResult.Success)
         {
             return new CoreConfigContextBuilderAllResult(mainResult, null);
         }
 
-        var preResult = await BuildPreSocksIfNeeded(mainResult.Context);
+        var preResult = await BuildPreSocksIfNeeded(mainResult.Context, relays);
         if (preResult is null)
         {
-            return new CoreConfigContextBuilderAllResult(mainResult, null);
+            return new CoreConfigContextBuilderAllResult(mainResult, null)
+            {
+                Relays = GetRelays(relays, mainResult.Context),
+            };
         }
 
         var resolvedMainResult = mainResult with
@@ -220,14 +306,32 @@ public class CoreConfigContextBuilder
                 },
             };
         }
-        return new CoreConfigContextBuilderAllResult(resolvedMainResult, preResult);
+        return new CoreConfigContextBuilderAllResult(resolvedMainResult, preResult)
+        {
+            Relays = GetRelays(relays, mainResult.Context),
+        };
+    }
+
+    private static List<CoreConfigContext> GetRelays(Dictionary<ECoreType, CoreConfigContext> relays,
+        CoreConfigContext mainContext)
+    {
+        var appConfig = mainContext.AppConfig;
+        if (relays.Count > 0 && mainContext.IsTunEnabled && appConfig.TunModeItem.StrictRoute)
+        {
+            // As for a main core behind the TUN
+            appConfig = JsonUtils.DeepCopy(appConfig);
+            appConfig.CoreBasicItem.BindInterface = string.Empty;
+            appConfig.CoreBasicItem.SendThrough = string.Empty;
+        }
+        return relays.Values.Select(t => t with { AppConfig = appConfig }).ToList();
     }
 
     /// <summary>
     ///     Determines whether a pre-socks context is required for <paramref name="nodeContext" />
     ///     and, if so, builds and returns it. Returns <c>null</c> when no pre-socks core is needed.
     /// </summary>
-    private static async Task<CoreConfigContextBuilderResult?> BuildPreSocksIfNeeded(CoreConfigContext nodeContext)
+    private static async Task<CoreConfigContextBuilderResult?> BuildPreSocksIfNeeded(CoreConfigContext nodeContext,
+        Dictionary<ECoreType, CoreConfigContext> relays)
     {
         var config = nodeContext.AppConfig;
         var node = nodeContext.Node;
@@ -236,7 +340,7 @@ public class CoreConfigContextBuilder
         var preSocksItem = ConfigHandler.GetPreSocksItem(config, node, coreType);
         if (preSocksItem != null)
         {
-            var preSocksResult = await Build(nodeContext.AppConfig, preSocksItem);
+            var preSocksResult = await Build(nodeContext.AppConfig, preSocksItem, relays);
 
             var protectCoreTypeList = new HashSet<ECoreType>(nodeContext.ProtectCoreTypeList) { nodeContext.RunCoreType };
 

@@ -41,6 +41,21 @@ public static class CoreConfigHandler
         return result;
     }
 
+    /// <summary>
+    /// The second core for servers of ByPass apps that the core with the rules cannot use
+    /// </summary>
+    public static async Task<RetResult> GenerateRelayConfig(CoreConfigContext context, string fileName)
+    {
+        var result = context.RunCoreType == ECoreType.sing_box
+            ? new CoreConfigSingboxService(context).GenerateRelayConfig()
+            : new CoreConfigV2rayService(context).GenerateRelayConfig();
+        if (result.Success && result.Data != null)
+        {
+            await File.WriteAllTextAsync(fileName, result.Data.ToString());
+        }
+        return result;
+    }
+
     private static async Task<RetResult> GenerateClientCustomConfig(ProfileItem node, string? fileName)
     {
         var ret = new RetResult();

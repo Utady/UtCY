@@ -2039,15 +2039,15 @@
     <value>該伺服器已不存在，應用程式將使用主伺服器。</value>
   </data>
   <data name="AppRouteUnsupported" xml:space="preserve">
-    <value>目前的核心不支援該伺服器，應用程式將使用主伺服器。</value>
-  </data>
-  <data name="AppRouteNotInTun" xml:space="preserve">
-    <value>開啟 TUN 時應用程式將使用主伺服器，因為 sing-box 不支援該伺服器。</value>
+    <value>沒有核心支援該伺服器，應用程式將使用主伺服器。</value>
   </data>
   <data name="MsgAppRouteNotFound" xml:space="preserve">
     <value>ByPass，{0}：找不到伺服器 {1}，將使用主伺服器。</value>
   </data>
   <data name="MsgAppRouteError" xml:space="preserve">
     <value>ByPass，{0}：該核心無法使用伺服器 {1}，將使用主伺服器。{2}</value>
+  </data>
+  <data name="MsgAppRouteRelayFailed" xml:space="preserve">
+    <value>ByPass：部分應用程式所需的第二個核心未能啟動，這些應用程式暫時使用主伺服器。</value>
   </data>
 </root>

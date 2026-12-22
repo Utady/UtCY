@@ -813,6 +813,39 @@ public class Utils
         return false;
     }
 
+    /// <summary>
+    /// A local port that is free for TCP and UDP and not in <paramref name="taken" />
+    /// </summary>
+    public static int GetFreeLocalPort(ICollection<int> taken)
+    {
+        for (var i = 0; i < 50; i++)
+        {
+            try
+            {
+                TcpListener l = new(IPAddress.Loopback, 0);
+                l.Start();
+                try
+                {
+                    var port = ((IPEndPoint)l.LocalEndpoint).Port;
+                    if (taken.Contains(port))
+                    {
+                        continue;
+                    }
+                    using UdpClient udp = new(new IPEndPoint(IPAddress.Loopback, port));
+                    return port;
+                }
+                finally
+                {
+                    l.Stop();
+                }
+            }
+            catch (SocketException)
+            {
+            }
+        }
+        return 0;
+    }
+
     public static int GetFreePort(int defaultPort)
     {
         try

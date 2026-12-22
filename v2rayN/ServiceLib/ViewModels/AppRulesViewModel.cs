@@ -180,16 +180,11 @@ public partial class AppRulesViewModel : MyReactiveObject, ICloseable
     }
 
     /// <summary>
-    /// Looks up the chosen servers: they can have a new name or id, be gone, or not work with the core
+    /// Looks up the chosen servers: they can have a new name or id, be gone, or work with no core
     /// </summary>
     public async Task LoadServersAsync()
     {
         var subs = (await AppManager.Instance.SubItems() ?? []).ToDictionary(t => t.Id, t => t.Remarks);
-        var main = await AppManager.Instance.GetProfileItem(_config.IndexId);
-        var mainCore = main != null && AppManager.Instance.GetCoreType(main, main.ConfigType) == ECoreType.sing_box
-            ? ECoreType.sing_box
-            : ECoreType.Xray;
-        var tunCore = _config.TunModeItem.EnableLegacyProtect ? ECoreType.sing_box : mainCore;
 
         foreach (var mode in _entries.Keys.ToList())
         {
@@ -208,8 +203,7 @@ public partial class AppRulesViewModel : MyReactiveObject, ICloseable
                 var name = route.ServerName ?? string.Empty;
                 var sub = subs.GetValueOrDefault(route.ServerSubId ?? string.Empty);
                 var note = server == null ? ResUI.AppRouteMissing
-                    : !CanUse(server, _config.TunModeItem.EnableTun ? tunCore : mainCore) ? ResUI.AppRouteUnsupported
-                    : !CanUse(server, tunCore) ? ResUI.AppRouteNotInTun
+                    : !CanUse(server, ECoreType.Xray) && !CanUse(server, ECoreType.sing_box) ? ResUI.AppRouteUnsupported
                     : null;
                 _servers[AppRouteHandler.GetKey(route)] = new(server, sub.IsNullOrEmpty() ? name : $"{name} ({sub})", note);
             }
