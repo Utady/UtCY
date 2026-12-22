@@ -1945,7 +1945,7 @@
     <value>Приложения не выбраны, поэтому всё идёт через VPN.</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>У каждого приложения может быть свой сервер. Работает в режиме TUN и для приложений, использующих системный прокси. У каждого режима свой список.</value>
+    <value>У каждого приложения может быть свой сервер. Работает в режиме TUN и для приложений, использующих системный прокси. У каждого режима свой список. Когда системный прокси выключен, приложение, в котором вы сами указали локальный порт, работает через VPN.</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>Все программы в этой папке</value>
@@ -2051,5 +2051,35 @@
   </data>
   <data name="MsgAppRouteRelayFailed" xml:space="preserve">
     <value>ByPass: второе ядро для некоторых приложений не запустилось. Пока они используют основной сервер.</value>
+  </data>
+  <data name="ThemeFollowSystem" xml:space="preserve">
+    <value>Как в Windows</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="ThemeNavyOrange" xml:space="preserve">
+    <value>Синий + оранж.</value>
+  </data>
+  <data name="ThemeViolet" xml:space="preserve">
+    <value>Фиолетовая</value>
+  </data>
+  <data name="ThemeEmerald" xml:space="preserve">
+    <value>Изумруд</value>
+  </data>
+  <data name="ThemeRuby" xml:space="preserve">
+    <value>Рубин</value>
+  </data>
+  <data name="ThemeSky" xml:space="preserve">
+    <value>Небо</value>
+  </data>
+  <data name="ThemeSand" xml:space="preserve">
+    <value>Песок</value>
+  </data>
+  <data name="ThemeOwnColor" xml:space="preserve">
+    <value>Цвет темы</value>
   </data>
 </root>

@@ -5536,7 +5536,7 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
-        ///   查找类似 Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list. 的本地化字符串。
+        ///   查找类似 Each app can have its own server. Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list. [字符串的其余部分被截断]&quot;; 的本地化字符串。
         /// </summary>
         public static string AppRulesTip {
             get {
@@ -5874,6 +5874,96 @@ namespace ServiceLib.Resx {
         public static string GroupMoveDown {
             get {
                 return ResourceManager.GetString("GroupMoveDown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Follow Windows 的本地化字符串。
+        /// </summary>
+        public static string ThemeFollowSystem {
+            get {
+                return ResourceManager.GetString("ThemeFollowSystem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Dark 的本地化字符串。
+        /// </summary>
+        public static string ThemeDark {
+            get {
+                return ResourceManager.GetString("ThemeDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Light 的本地化字符串。
+        /// </summary>
+        public static string ThemeLight {
+            get {
+                return ResourceManager.GetString("ThemeLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Navy + Orange 的本地化字符串。
+        /// </summary>
+        public static string ThemeNavyOrange {
+            get {
+                return ResourceManager.GetString("ThemeNavyOrange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Violet 的本地化字符串。
+        /// </summary>
+        public static string ThemeViolet {
+            get {
+                return ResourceManager.GetString("ThemeViolet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Emerald 的本地化字符串。
+        /// </summary>
+        public static string ThemeEmerald {
+            get {
+                return ResourceManager.GetString("ThemeEmerald", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Ruby 的本地化字符串。
+        /// </summary>
+        public static string ThemeRuby {
+            get {
+                return ResourceManager.GetString("ThemeRuby", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Sky 的本地化字符串。
+        /// </summary>
+        public static string ThemeSky {
+            get {
+                return ResourceManager.GetString("ThemeSky", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Sand 的本地化字符串。
+        /// </summary>
+        public static string ThemeSand {
+            get {
+                return ResourceManager.GetString("ThemeSand", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 From the theme 的本地化字符串。
+        /// </summary>
+        public static string ThemeOwnColor {
+            get {
+                return ResourceManager.GetString("ThemeOwnColor", resourceCulture);
             }
         }
     }

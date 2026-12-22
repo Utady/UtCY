@@ -38,8 +38,13 @@ public partial class CoreConfigV2rayService
             if (_coreConfig.routing?.rules != null)
             {
                 // Per-app rules, after the DNS rule above. They also cover apps that use the system proxy.
+                var captured = AppRouteHandler.GetCapturedInbounds(_config, _coreConfig.inbounds.Select(t => t.tag));
                 foreach (var step in AppRouteHandler.GetSteps(_config.TunModeItem))
                 {
+                    if (step.Route == null && captured.Count == 0)
+                    {
+                        continue;
+                    }
                     var processes = TunDirectProcessUtils.ToXrayProcess(step.Entries);
                     if (step.Route != null)
                     {
@@ -55,6 +60,7 @@ public partial class CoreConfigV2rayService
                     _coreConfig.routing.rules.Add(new()
                     {
                         type = "field",
+                        inboundTag = step.Route == null ? captured : null,
                         process = processes,
                         outboundTag = step.Route == null ? Global.DirectTag : GenAppRouteOutbound(step.Route),
                     });
@@ -87,7 +93,7 @@ public partial class CoreConfigV2rayService
                         GenRoutingUserRule(item2);
                     }
                 }
-                ApplyOnlySelectedApps(userRulesStart);
+                ApplyOnlySelectedApps(userRulesStart, captured);
                 var balancerTagList = _coreConfig.routing.balancers
                     ?.Select(p => p.tag)
                     .ToList() ?? [];
@@ -110,10 +116,15 @@ public partial class CoreConfigV2rayService
     /// <summary>
     /// "Only selected apps": Xray cannot negate a process, so the user's rules are limited to the
     /// selected apps, and the rest of this computer gets a direct rule after them. Devices on the
-    /// LAN have no process and keep the original rules.
+    /// LAN have no process and keep the original rules, and so do apps that were set to use a local
+    /// port themselves.
     /// </summary>
-    private void ApplyOnlySelectedApps(int userRulesStart)
+    private void ApplyOnlySelectedApps(int userRulesStart, List<string> captured)
     {
+        if (captured.Count == 0)
+        {
+            return;
+        }
         var isBehindTunCore = _config.TunModeItem.EnableTun && !context.IsTunEnabled;
         var processes = TunDirectProcessUtils.ToXrayProcess(
             TunDirectProcessUtils.GetOnlySelectedItems(_config.TunModeItem, isBehindTunCore));
@@ -139,20 +150,17 @@ public partial class CoreConfigV2rayService
         final.process = processes;
         rules.Add(final);
 
-        var direct = BuildFinalRule();
-        direct.balancerTag = null;
-        direct.outboundTag = Global.DirectTag;
-        direct.source = ["127.0.0.1", "::1"];
-        rules.Add(direct);
-        if (context.IsTunEnabled)
+        foreach (var tag in captured)
         {
-            var directTun = JsonUtils.DeepCopy(direct);
-            directTun.source = null;
-            directTun.inboundTag = ["tun"];
-            rules.Add(directTun);
+            var direct = BuildFinalRule();
+            direct.balancerTag = null;
+            direct.outboundTag = Global.DirectTag;
+            direct.inboundTag = [tag];
+            direct.source = tag == Global.TunTag ? null : ["127.0.0.1", "::1"];
+            rules.Add(direct);
         }
 
-        if (_config.Inbound.First().AllowLANConn)
+        if (_config.Inbound.First().AllowLANConn || _coreConfig.inbounds.Exists(t => !captured.Contains(t.tag)))
         {
             rules.AddRange(userRules.Where(t => t.process == null));
         }

@@ -8,5 +8,11 @@ public enum ETheme
     Aquatic,
     Desert,
     Dusk,
-    NightSky
+    NightSky,
+    NavyOrange,
+    Violet,
+    Emerald,
+    Ruby,
+    Sky,
+    Sand
 }

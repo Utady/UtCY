@@ -6,34 +6,75 @@ using MaterialDesignThemes.Wpf;
 namespace v2rayN.Common;
 
 /// <summary>
-/// UtCY colours for the light and dark theme. The same values feed the Ut.* brushes used by our own
-/// styles and the MaterialDesign theme used by the stock controls.
+/// UtCY colours, one set for each theme. The same values feed the Ut.* brushes used by our own
+/// styles and the MaterialDesign theme used by the stock controls. The accent is also the colour of
+/// everything that is selected or switched on, so it has to stand out from the card in every set.
 /// </summary>
 internal static class UtPalette
 {
-    private sealed record Shades(
-        string Window, string Sidebar, string Card, string Border, string Hover,
+    internal sealed record Shades(
+        bool IsDark, string Window, string Sidebar, string Card, string Border, string Hover,
         string Text, string TextMuted, string Accent, string AccentText,
         string FieldBorder, string Scroll, string Good, string Slow, string Failed);
 
     private static readonly Shades _dark = new(
-        "#0F1518", "#0B1012", "#161E22", "#26323A", "#1E292E",
+        true, "#0F1518", "#0B1012", "#161E22", "#26323A", "#1E292E",
         "#E6EDF0", "#93A5AE", "#2BB9D1", "#03222A",
-        "#46565F", "#3A4A53", "#4CC38A", "#E2A03F", "#F0716B");
+        "#5E717B", "#3A4A53", "#4CC38A", "#E2A03F", "#F0716B");
 
     private static readonly Shades _light = new(
-        "#F3F6F7", "#E8EEF0", "#FFFFFF", "#D8E1E4", "#DFE8EB",
-        "#14232A", "#566973", "#0B7C93", "#FFFFFF",
-        "#8A9BA3", "#B7C4CA", "#177A4C", "#9A5F0B", "#C23B37");
+        false, "#F3F6F7", "#E8EEF0", "#FFFFFF", "#D8E1E4", "#DFE8EB",
+        "#14232A", "#566973", "#0A768C", "#FFFFFF",
+        "#7F9199", "#B7C4CA", "#177A4C", "#9A5F0B", "#C23B37");
+
+    private static readonly Dictionary<string, Shades> _themes = new()
+    {
+        [nameof(ETheme.Dark)] = _dark,
+        [nameof(ETheme.Light)] = _light,
+        // "Slow" is yellow here, to be told apart from the orange
+        [nameof(ETheme.NavyOrange)] = new(
+            true, "#0B1733", "#081127", "#11214A", "#263B70", "#1C3063",
+            "#EDF2FC", "#A3B4D6", "#FF8C1A", "#0B1733",
+            "#6479A8", "#3A5189", "#4ADE9B", "#FFD54A", "#FF7B86"),
+        [nameof(ETheme.Violet)] = new(
+            true, "#15111F", "#100C19", "#1D172B", "#352B4C", "#2A2140",
+            "#EFEAF8", "#AFA3C6", "#B18CFF", "#1A0B33",
+            "#70628F", "#4A3E66", "#4CC38A", "#E9B04A", "#F77C82"),
+        [nameof(ETheme.Emerald)] = new(
+            true, "#0D1612", "#09100D", "#14201A", "#263A30", "#1D2E25",
+            "#E7F1EB", "#98AEA2", "#34D399", "#04251A",
+            "#54705F", "#375045", "#7BD88F", "#E7B04B", "#F47C74"),
+        [nameof(ETheme.Ruby)] = new(
+            true, "#180F13", "#120A0D", "#22161B", "#40282F", "#332027",
+            "#F7EAED", "#C2A2AA", "#FF5C7A", "#2B0410",
+            "#8A6272", "#5A3D46", "#5CCB8F", "#EDC24E", "#FF9A6B"),
+        [nameof(ETheme.Sky)] = new(
+            false, "#F2F6FC", "#E4ECF8", "#FFFFFF", "#D3DEEE", "#E3ECF9",
+            "#14223A", "#54657F", "#1F62D6", "#FFFFFF",
+            "#7C8EAB", "#B4C2D8", "#177A4C", "#9A5F0B", "#C23B37"),
+        [nameof(ETheme.Sand)] = new(
+            false, "#FBF6EE", "#F3EADB", "#FFFDF9", "#E6DAC6", "#F3E8D6",
+            "#2B2115", "#6E5F4B", "#B8500A", "#FFFFFF",
+            "#968468", "#CDBDA4", "#1F7848", "#8A6100", "#BC3344"),
+    };
 
     private static Shades _current = _light;
 
-    /// <param name="theme">Theme with its base already set to light or dark.</param>
-    /// <param name="customAccent">Colour picked by the user, or null for the UtCY accent.</param>
-    public static void Apply(Theme theme, bool isDark, Color? customAccent)
+    /// <summary>
+    /// The colours of a theme. Follow system, and a name from another version, use the choice made in Windows.
+    /// </summary>
+    public static Shades Get(string? theme)
     {
-        var shades = isDark ? _dark : _light;
+        return theme != null && _themes.TryGetValue(theme, out var shades) ? shades
+            : WindowsUtils.IsWindowsDark() ? _dark : _light;
+    }
+
+    /// <param name="customAccent">Colour picked by the user, or null for the accent of the theme.</param>
+    public static void Apply(Theme theme, string? name, Color? customAccent)
+    {
+        var shades = Get(name);
         _current = shades;
+        theme.SetBaseTheme(shades.IsDark ? BaseTheme.Dark : BaseTheme.Light);
         var accent = customAccent ?? Parse(shades.Accent);
         var accentText = customAccent is null ? Parse(shades.AccentText) : accent.ContrastingForegroundColor();
 
@@ -62,7 +103,7 @@ internal static class UtPalette
         Set("Ut.Failed", Parse(shades.Failed));
         Set("Ut.Accent", accent);
         Set("Ut.AccentText", accentText);
-        Set("Ut.AccentSoft", Color.FromArgb(isDark ? (byte)0x2E : (byte)0x1F, accent.R, accent.G, accent.B));
+        Set("Ut.AccentSoft", Color.FromArgb(shades.IsDark ? (byte)0x26 : (byte)0x1F, accent.R, accent.G, accent.B));
     }
 
     /// <summary>
@@ -86,11 +127,6 @@ internal static class UtPalette
         Set("MaterialDesign.Brush.ToolBar.Background", Parse(shades.Window));
     }
 
-    public static Color TitleBar(bool isDark)
-    {
-        return Parse((isDark ? _dark : _light).Sidebar);
-    }
-
     private static void Set(string key, Color color)
     {
         var brush = new SolidColorBrush(color);
@@ -98,7 +134,7 @@ internal static class UtPalette
         Application.Current.Resources[key] = brush;
     }
 
-    private static Color Parse(string value)
+    public static Color Parse(string value)
     {
         return (Color)ColorConverter.ConvertFromString(value);
     }

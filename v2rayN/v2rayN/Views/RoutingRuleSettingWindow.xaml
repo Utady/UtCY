@@ -248,6 +248,7 @@
                     CanUserAddRows="False"
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
+                    CellStyle="{StaticResource UtDataGridCell}"
                     EnableRowVirtualization="True"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
@@ -299,6 +300,7 @@
                         <DataGridCheckBoxColumn
                             Width="60"
                             Binding="{Binding Enabled}"
+                            ElementStyle="{StaticResource UtCellCheck}"
                             Header="" />
                         <DataGridTextColumn
                             Width="150"

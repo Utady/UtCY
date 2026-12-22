@@ -162,7 +162,9 @@
                             Margin="{StaticResource Margin4}"
                             HorizontalAlignment="Left"
                             FontSize="{DynamicResource StdFontSize}"
-                            Style="{StaticResource MaterialDesignFilterChipPrimaryListBox}" />
+                            ItemContainerStyle="{StaticResource UtChipItem}"
+                            SelectionMode="Multiple"
+                            Style="{StaticResource UtChipList}" />
 
                         <TextBlock
                             Grid.Row="6"

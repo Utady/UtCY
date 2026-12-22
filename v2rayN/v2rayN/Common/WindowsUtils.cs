@@ -52,35 +52,22 @@ internal static partial class WindowsUtils
 
     public static void SetDarkBorder(Window window, string? theme)
     {
-        SetDarkBorder(window, IsDark(theme));
-    }
+        var shades = UtPalette.Get(theme);
 
-    public static bool IsDark(string? theme)
-    {
-        return theme switch
-        {
-            nameof(ETheme.Dark) => true,
-            nameof(ETheme.Light) => false,
-            _ => IsDarkTheme(),
-        };
-    }
-
-    private static void SetDarkBorder(Window window, bool dark)
-    {
         // Make sure the handle is created before the window is shown
         var hWnd = new WindowInteropHelper(window).EnsureHandle();
-        var attribute = dark ? 1 : 0;
+        var attribute = shades.IsDark ? 1 : 0;
         var attributeSize = (uint)Marshal.SizeOf(attribute);
         DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ref attribute, attributeSize);
         DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_USE_IMMERSIVE_DARK_MODE, ref attribute, attributeSize);
 
         // Windows 11 only, ignored by older versions
-        var color = UtPalette.TitleBar(dark);
+        var color = UtPalette.Parse(shades.Sidebar);
         var caption = color.R | (color.G << 8) | (color.B << 16);
         DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_CAPTION_COLOR, ref caption, attributeSize);
     }
 
-    private static bool IsDarkTheme()
+    public static bool IsWindowsDark()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
         var obj = key?.GetValue("AppsUseLightTheme");

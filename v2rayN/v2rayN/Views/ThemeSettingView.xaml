@@ -13,76 +13,66 @@
     x:TypeArguments="vms:ThemeSettingViewModel"
     Style="{StaticResource ViewGlobal}"
     mc:Ignorable="d">
-    <StackPanel Margin="{StaticResource Margin8}">
+    <StackPanel Width="364" Margin="16,14,16,12">
+        <TextBlock Style="{StaticResource ModuleTitle}" Text="{x:Static resx:ResUI.TbSettingsTheme}" />
+        <ListBox
+            x:Name="lstThemes"
+            Margin="-4,8,-4,8"
+            AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsTheme}"
+            ItemContainerStyle="{StaticResource UtThemeTile}"
+            SelectedValuePath="Name"
+            Style="{StaticResource UtChipList}" />
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <TextBlock
-                Grid.Row="1"
-                Grid.Column="0"
-                VerticalAlignment="Center"
-                Style="{StaticResource ToolbarTextBlock}"
-                Text="{x:Static resx:ResUI.TbSettingsTheme}" />
-            <ComboBox
-                x:Name="cmbCurrentTheme"
-                Grid.Row="1"
-                Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
-                Style="{StaticResource DefComboBox}" />
-
-            <TextBlock
-                Grid.Row="2"
-                Grid.Column="0"
+                Grid.Row="0"
                 VerticalAlignment="Center"
                 Style="{StaticResource ToolbarTextBlock}"
                 Text="{x:Static resx:ResUI.TbSettingsColor}" />
             <ComboBox
                 x:Name="cmbSwatches"
-                materialDesign:HintAssist.Hint="UtCY"
-                Grid.Row="2"
+                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.ThemeOwnColor}"
+                Grid.Row="0"
                 Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
+                Width="200"
+                Margin="16,5,0,5"
+                materialDesign:TextFieldAssist.HasClearButton="True"
                 DisplayMemberPath="Name"
                 Style="{StaticResource DefComboBox}" />
 
             <TextBlock
-                Grid.Row="3"
-                Grid.Column="0"
+                Grid.Row="1"
                 VerticalAlignment="Center"
                 Style="{StaticResource ToolbarTextBlock}"
                 Text="{x:Static resx:ResUI.TbSettingsFontSize}" />
             <ComboBox
                 x:Name="cmbCurrentFontSize"
-                Grid.Row="3"
+                Grid.Row="1"
                 Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
+                Width="200"
+                Margin="16,5,0,5"
                 Style="{StaticResource DefComboBox}" />
 
             <TextBlock
-                Grid.Row="4"
-                Grid.Column="0"
+                Grid.Row="2"
                 VerticalAlignment="Center"
                 Style="{StaticResource ToolbarTextBlock}"
                 Text="{x:Static resx:ResUI.TbSettingsLanguage}" />
             <ComboBox
                 x:Name="cmbCurrentLanguage"
-                Grid.Row="4"
+                Grid.Row="2"
                 Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
+                Width="200"
+                Margin="16,5,0,5"
                 DisplayMemberPath="Display"
                 SelectedValuePath="Value"
                 Style="{StaticResource DefComboBox}" />

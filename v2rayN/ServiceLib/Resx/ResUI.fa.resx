@@ -1813,7 +1813,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>هنوز برنامه‌ای انتخاب نشده، پس همه از VPN استفاده می‌کنند.</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>هر برنامه می‌تواند سرور خودش را داشته باشد. در حالت TUN و برای برنامه‌هایی که از پروکسی سیستم استفاده می‌کنند کار می‌کند. هر حالت فهرست خودش را دارد.</value>
+    <value>هر برنامه می‌تواند سرور خودش را داشته باشد. در حالت TUN و برای برنامه‌هایی که از پروکسی سیستم استفاده می‌کنند کار می‌کند. هر حالت فهرست خودش را دارد. وقتی پروکسی سیستم خاموش است، برنامه‌ای که پورت محلی را خودتان در آن وارد کرده‌اید از VPN استفاده می‌کند.</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>همهٔ برنامه‌های داخل این پوشه</value>
@@ -1919,5 +1919,35 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgAppRouteRelayFailed" xml:space="preserve">
     <value>ByPass: هستهٔ دوم برای بعضی از برنامه‌ها اجرا نشد. این برنامه‌ها فعلاً از سرور اصلی می‌روند.</value>
+  </data>
+  <data name="ThemeFollowSystem" xml:space="preserve">
+    <value>مثل ویندوز</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>تیره</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>روشن</value>
+  </data>
+  <data name="ThemeNavyOrange" xml:space="preserve">
+    <value>سرمه‌ای + نارنجی</value>
+  </data>
+  <data name="ThemeViolet" xml:space="preserve">
+    <value>بنفش</value>
+  </data>
+  <data name="ThemeEmerald" xml:space="preserve">
+    <value>زمردی</value>
+  </data>
+  <data name="ThemeRuby" xml:space="preserve">
+    <value>یاقوتی</value>
+  </data>
+  <data name="ThemeSky" xml:space="preserve">
+    <value>آسمانی</value>
+  </data>
+  <data name="ThemeSand" xml:space="preserve">
+    <value>شنی</value>
+  </data>
+  <data name="ThemeOwnColor" xml:space="preserve">
+    <value>رنگ خود تم</value>
   </data>
 </root>

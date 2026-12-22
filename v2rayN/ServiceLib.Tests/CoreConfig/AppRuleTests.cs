@@ -21,6 +21,7 @@ public class AppRuleTests
     {
         var config = CoreConfigTestFactory.CreateConfig(coreType);
         config.TunModeItem.EnableTun = tun;
+        config.SystemProxyItem.SysProxyType = ESysProxyType.ForcedChange;
         config.TunModeItem.AppRuleMode = mode;
         if (mode == EAppRuleMode.OnlySelected)
         {
@@ -165,6 +166,81 @@ public class AppRuleTests
         // Other devices keep the rules as they were
         var original = rules.FindLastIndex(r => r.domain?.Contains("domain:ads.example") == true && r.process == null);
         await (original > local).Should().BeEqualTo(lan);
+    }
+
+    /// <summary>
+    /// The first match for an app that sends something to a public address
+    /// </summary>
+    private static string FindOutbound(ECoreType coreType, string json, string inbound, string process)
+    {
+        if (coreType == ECoreType.sing_box)
+        {
+            var route = JsonUtils.Deserialize<SingboxConfig>(json)!.route;
+            return route.rules.Find(r => r.outbound != null && Matches(r))?.outbound ?? route.final!;
+        }
+        return JsonUtils.Deserialize<V2rayConfig>(json)!.routing.rules
+            .Find(r => r.domain == null && r.ip == null && r.protocol == null && r.port == null
+                && r.inboundTag?.Contains(inbound) != false
+                && r.process?.Any(t => t.Equals(process, StringComparison.OrdinalIgnoreCase)) != false)?.outboundTag ?? Global.ProxyTag;
+
+        bool Matches(Rule4Sbox rule)
+        {
+            var isMatch = rule.type == "logical"
+                ? rule.rules!.TrueForAll(Matches)
+                : rule.domain == null && rule.domain_suffix == null && rule.domain_keyword == null && rule.domain_regex == null
+                    && rule.ip_cidr == null && rule.ip_is_private == null && rule.rule_set == null && rule.geosite == null
+                    && rule.protocol == null && rule.port == null && rule.clash_mode == null && rule.process_name == null
+                    && rule.inbound?.Contains(inbound) != false
+                    && rule.process_path_regex?.Any(t => System.Text.RegularExpressions.Regex.IsMatch($@"C:\a\{process}", t)) != false;
+            return isMatch != (rule.invert == true);
+        }
+    }
+
+    [Test]
+    [MatrixDataSource]
+    public async Task AppThatUsesTheLocalPortItself_ShouldUseTheVpn(
+        [Matrix(ECoreType.Xray, ECoreType.sing_box)] ECoreType coreType,
+        [Matrix(EAppRuleMode.Bypass, EAppRuleMode.OnlySelected)] EAppRuleMode mode,
+        [Matrix(true, false)] bool tun,
+        [Matrix(ESysProxyType.ForcedClear, ESysProxyType.ForcedChange, ESysProxyType.Unchanged, ESysProxyType.Pac)] ESysProxyType proxy)
+    {
+        var config = CreateConfig(coreType, mode, tun, "Picked.exe");
+        config.SystemProxyItem.SysProxyType = proxy;
+        config.Inbound.First().SecondLocalPortEnabled = true;
+        var json = await Generate(config, coreType, dump: $"port-{coreType}-{mode}-{tun}-{proxy}");
+
+        var (direct, vpn) = mode == EAppRuleMode.Bypass ? ("Picked.exe", "else.exe") : ("else.exe", "Picked.exe");
+        var isSystemProxy = proxy is ESysProxyType.ForcedChange or ESysProxyType.Pac;
+        await FindOutbound(coreType, json, "socks", direct).Should().BeEqualTo(isSystemProxy ? Global.DirectTag : Global.ProxyTag);
+        await FindOutbound(coreType, json, "socks2", direct).Should().BeEqualTo(Global.ProxyTag);
+        await FindOutbound(coreType, json, "socks", vpn).Should().BeEqualTo(Global.ProxyTag);
+        await FindOutbound(coreType, json, "socks2", vpn).Should().BeEqualTo(Global.ProxyTag);
+        if (tun)
+        {
+            await FindOutbound(coreType, json, "tun", direct).Should().BeEqualTo(Global.DirectTag);
+            await FindOutbound(coreType, json, "tun", vpn).Should().BeEqualTo(Global.ProxyTag);
+        }
+
+        // The user's own rules still count on the port, here the blocked site
+        if (coreType == ECoreType.Xray)
+        {
+            var block = JsonUtils.Deserialize<V2rayConfig>(json)!.routing.rules
+                .Exists(r => r.domain?.Contains("domain:ads.example") == true && r.process == null && r.inboundTag == null);
+            await block.Should().BeTrue();
+        }
+    }
+
+    [Test]
+    [Arguments(EAppRuleMode.Bypass, ESysProxyType.ForcedClear, ESysProxyType.ForcedChange, true)]
+    [Arguments(EAppRuleMode.OnlySelected, ESysProxyType.Pac, ESysProxyType.Unchanged, true)]
+    [Arguments(EAppRuleMode.Bypass, ESysProxyType.ForcedClear, ESysProxyType.Unchanged, false)]
+    [Arguments(EAppRuleMode.Bypass, ESysProxyType.ForcedChange, ESysProxyType.Pac, false)]
+    public async Task SystemProxyChange_ShouldReloadOnlyWhenTheRulesDiffer(EAppRuleMode mode, ESysProxyType from, ESysProxyType to, bool expected)
+    {
+        var config = CreateConfig(ECoreType.Xray, mode, false, "Picked.exe");
+        await AppRouteHandler.DependsOnSystemProxy(config.TunModeItem, from, to).Should().BeEqualTo(expected);
+        config = CreateConfig(ECoreType.Xray, mode, false);
+        await AppRouteHandler.DependsOnSystemProxy(config.TunModeItem, from, to).Should().BeFalse();
     }
 
     [Test]

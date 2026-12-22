@@ -17,7 +17,26 @@
     mc:Ignorable="d">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
-        <converters:DelayColorConverter x:Key="DelayColorConverter" />
+        <Style
+            x:Key="ProxyDelayText"
+            BasedOn="{StaticResource UtDelayText}"
+            TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!--  The proxy in use  -->
+        <Style x:Key="ProxyActiveBar" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource Ut.Accent}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Ut.AccentText}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <DockPanel Margin="{StaticResource Margin4}">
@@ -163,9 +182,9 @@
                                     Width="5"
                                     Height="auto"
                                     Margin="0,1"
-                                    Background="{DynamicResource MaterialDesign.Brush.Primary.Light}"
                                     CornerRadius="4"
                                     DockPanel.Dock="Left"
+                                    Style="{StaticResource ProxyActiveBar}"
                                     Visibility="{Binding Path=IsActive, Converter={StaticResource BoolToVisConverter}}" />
                                 <Grid Margin="{StaticResource Margin4}">
                                     <Grid.RowDefinitions>
@@ -180,8 +199,7 @@
                                     <DockPanel Grid.Row="1">
                                         <TextBlock
                                             DockPanel.Dock="Right"
-                                            Foreground="{Binding Path=Delay, Converter={StaticResource DelayColorConverter}}"
-                                            Style="{StaticResource ListItemSubTitle2}"
+                                            Style="{StaticResource ProxyDelayText}"
                                             Text="{Binding DelayName}" />
                                         <TextBlock Style="{StaticResource ListItemSubTitle2}" Text="{Binding Type}" />
                                     </DockPanel>

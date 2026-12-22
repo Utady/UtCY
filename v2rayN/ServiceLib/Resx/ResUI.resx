@@ -1945,7 +1945,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>No apps selected yet, so everything uses the VPN.</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>Each app can have its own server. Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list.</value>
+    <value>Each app can have its own server. Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list. While the system proxy is off, an app where you entered the local port yourself uses the VPN.</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>Every program in this folder</value>
@@ -2057,5 +2057,35 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgAppRouteRelayFailed" xml:space="preserve">
     <value>ByPass: the second core for some apps did not start. These apps use the main server for now.</value>
+  </data>
+  <data name="ThemeFollowSystem" xml:space="preserve">
+    <value>Follow Windows</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeNavyOrange" xml:space="preserve">
+    <value>Navy + Orange</value>
+  </data>
+  <data name="ThemeViolet" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="ThemeEmerald" xml:space="preserve">
+    <value>Emerald</value>
+  </data>
+  <data name="ThemeRuby" xml:space="preserve">
+    <value>Ruby</value>
+  </data>
+  <data name="ThemeSky" xml:space="preserve">
+    <value>Sky</value>
+  </data>
+  <data name="ThemeSand" xml:space="preserve">
+    <value>Sand</value>
+  </data>
+  <data name="ThemeOwnColor" xml:space="preserve">
+    <value>From the theme</value>
   </data>
 </root>

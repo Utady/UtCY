@@ -160,7 +160,9 @@
                 Margin="{StaticResource Margin4}"
                 HorizontalAlignment="Left"
                 FontSize="{DynamicResource StdFontSize}"
-                Style="{StaticResource MaterialDesignFilterChipPrimaryListBox}" />
+                ItemContainerStyle="{StaticResource UtChipItem}"
+                SelectionMode="Multiple"
+                Style="{StaticResource UtChipList}" />
             <TextBlock
                 Grid.Row="4"
                 Grid.Column="2"
@@ -186,7 +188,9 @@
                 Grid.Column="1"
                 Margin="{StaticResource Margin4}"
                 FontSize="{DynamicResource StdFontSize}"
-                Style="{StaticResource MaterialDesignFilterChipPrimaryListBox}" />
+                ItemContainerStyle="{StaticResource UtChipItem}"
+                SelectionMode="Multiple"
+                Style="{StaticResource UtChipList}" />
             <TextBlock
                 Grid.Row="5"
                 Grid.Column="2"

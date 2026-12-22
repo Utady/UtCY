@@ -11,8 +11,24 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
     public BulkObservableCollection<Swatch> Swatches { get; } = [];
 
+    public List<ThemeOption> Themes { get; } =
+    [
+        new(nameof(ETheme.NavyOrange), ResUI.ThemeNavyOrange),
+        new(nameof(ETheme.Dark), ResUI.ThemeDark),
+        new(nameof(ETheme.Light), ResUI.ThemeLight),
+        new(nameof(ETheme.Violet), ResUI.ThemeViolet),
+        new(nameof(ETheme.Emerald), ResUI.ThemeEmerald),
+        new(nameof(ETheme.Sky), ResUI.ThemeSky),
+        new(nameof(ETheme.Ruby), ResUI.ThemeRuby),
+        new(nameof(ETheme.Sand), ResUI.ThemeSand),
+        new(nameof(ETheme.FollowSystem), ResUI.ThemeFollowSystem),
+    ];
+
+    /// <summary>
+    /// A colour of the user's own in place of the accent of the theme
+    /// </summary>
     [Reactive]
-    public partial Swatch SelectedSwatch { get; set; }
+    public partial Swatch? SelectedSwatch { get; set; }
 
     [Reactive] public partial string CurrentTheme { get; set; }
 
@@ -54,23 +70,18 @@ public partial class ThemeSettingViewModel : MyReactiveObject
                  if (_config.UiItem.CurrentTheme != CurrentTheme)
                  {
                      _config.UiItem.CurrentTheme = CurrentTheme;
+                     // Each theme brings its own accent
+                     _config.UiItem.ColorPrimaryName = null;
+                     SelectedSwatch = null;
                      ModifyTheme();
                      await ConfigHandler.SaveConfig(_config);
                  }
              });
 
         this.WhenAnyValue(x => x.SelectedSwatch)
-             .Where(y => y != null && !y.Name.IsNullOrEmpty())
              .SubscribeAsync(async _ =>
              {
-                 if (SelectedSwatch == null
-                 || SelectedSwatch.Name.IsNullOrEmpty()
-                 || SelectedSwatch.ExemplarHue == null
-                 || SelectedSwatch.ExemplarHue?.Color == null)
-                 {
-                     return;
-                 }
-                 if (_config.UiItem.ColorPrimaryName != SelectedSwatch?.Name)
+                 if (_config.UiItem.ColorPrimaryName.NullIfEmpty() != SelectedSwatch?.Name)
                  {
                      _config.UiItem.ColorPrimaryName = SelectedSwatch?.Name;
                      ModifyTheme();
@@ -106,16 +117,8 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
     public void ModifyTheme()
     {
-        var baseTheme = CurrentTheme switch
-        {
-            nameof(ETheme.Dark) => BaseTheme.Dark,
-            nameof(ETheme.Light) => BaseTheme.Light,
-            _ => BaseTheme.Inherit,
-        };
-
         var theme = _paletteHelper.GetTheme();
-        theme.SetBaseTheme(baseTheme);
-        UtPalette.Apply(theme, WindowsUtils.IsDark(CurrentTheme), CustomAccent());
+        UtPalette.Apply(theme, CurrentTheme, CustomAccent());
         _paletteHelper.SetTheme(theme);
         UtPalette.ApplyControlBrushes();
 

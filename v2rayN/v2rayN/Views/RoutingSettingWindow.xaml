@@ -112,6 +112,7 @@
                     EnableRowVirtualization="True"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
+                    CellStyle="{StaticResource UtActiveCell}"
                     Style="{StaticResource DefDataGrid}">
                     <DataGrid.ContextMenu>
                         <ContextMenu Style="{StaticResource DefContextMenu}">
@@ -141,16 +142,6 @@
                                 Header="{x:Static resx:ResUI.menuRoutingAdvancedImportRules}" />
                         </ContextMenu>
                     </DataGrid.ContextMenu>
-                    <DataGrid.CellStyle>
-                        <Style BasedOn="{StaticResource UtDataGridCell}" TargetType="DataGridCell">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                    <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
-                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGrid.CellStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn
                             Width="*"

@@ -54,7 +54,7 @@
             <ListView
                 x:Name="lstCheckUpdates"
                 BorderThickness="1"
-                ItemContainerStyle="{StaticResource lvItemSelected}">
+                ItemContainerStyle="{StaticResource lvItemPlain}">
                 <ListView.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Vertical" />

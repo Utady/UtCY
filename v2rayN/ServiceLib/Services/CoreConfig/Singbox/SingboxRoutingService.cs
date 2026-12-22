@@ -303,6 +303,7 @@ public partial class CoreConfigSingboxService
     private void GenAppRules()
     {
         var rules = _coreConfig.route.rules;
+        var captured = AppRouteHandler.GetCapturedInbounds(_config, _coreConfig.inbounds.Select(t => t.tag));
         foreach (var step in AppRouteHandler.GetSteps(_config.TunModeItem))
         {
             var regex = TunDirectProcessUtils.ToSingboxRegex(step.Entries);
@@ -327,8 +328,13 @@ public partial class CoreConfigSingboxService
                     process_path_regex = regex,
                 });
             }
+            if (step.Route == null && captured.Count == 0)
+            {
+                continue;
+            }
             rules.Add(new()
             {
+                inbound = step.Route == null ? captured : null,
                 outbound = step.Route == null ? Global.DirectTag : GenAppRouteOutbound(step.Route),
                 process_path_regex = regex,
             });
@@ -337,13 +343,12 @@ public partial class CoreConfigSingboxService
         var isBehindTunCore = _config.TunModeItem.EnableTun && !context.IsTunEnabled;
         var onlyRegex = TunDirectProcessUtils.ToSingboxRegex(
             TunDirectProcessUtils.GetOnlySelectedItems(_config.TunModeItem, isBehindTunCore));
-        if (onlyRegex.Count == 0)
+        if (onlyRegex.Count == 0 || captured.Count == 0)
         {
             return;
         }
         // Everything that is not in the list goes out directly. Devices on the LAN have no process and
         // are not affected.
-        var sources = new List<Rule4Sbox> { new() { source_ip_cidr = ["127.0.0.0/8", "::1/128"] } };
         if (context.IsTunEnabled)
         {
             // Windows asks for names through a system service, so a query cannot be tied to an app.
@@ -353,10 +358,14 @@ public partial class CoreConfigSingboxService
                 port = [53],
                 action = "hijack-dns",
             });
-            sources.Add(new() { inbound = ["tun"] });
         }
-        foreach (var source in sources)
+        foreach (var tag in captured)
         {
+            var source = new Rule4Sbox { inbound = [tag] };
+            if (tag != Global.TunTag)
+            {
+                source.source_ip_cidr = ["127.0.0.0/8", "::1/128"];
+            }
             rules.Add(new()
             {
                 type = "logical",

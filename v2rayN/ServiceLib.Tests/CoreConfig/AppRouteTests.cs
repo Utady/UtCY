@@ -63,6 +63,7 @@ public class AppRouteTests
     {
         var config = CoreConfigTestFactory.CreateConfig(ECoreType.Xray);
         config.TunModeItem.EnableTun = tun;
+        config.SystemProxyItem.SysProxyType = ESysProxyType.ForcedChange;
         config.KcpItem.Mtu = 1350;
         config.KcpItem.Tti = 50;
         config.KcpItem.CwndMultiplier = 1;
@@ -109,13 +110,14 @@ public class AppRouteTests
     private static string? Outbound(SingboxConfig config, string path)
     {
         return config.route.rules.First(r => r.outbound != null && r.ip_is_private == null
+            && r.inbound?.Contains(Global.TunTag) != false
             && r.process_path_regex?.Any(t => System.Text.RegularExpressions.Regex.IsMatch(path, t)) == true).outbound;
     }
 
     private static string? Outbound(V2rayConfig config, string path)
     {
         path = path.Replace('\\', '/');
-        return config.routing.rules.First(r => r.ip == null && r.process?.Any(t =>
+        return config.routing.rules.First(r => r.ip == null && r.inboundTag?.Contains("socks") != false && r.process?.Any(t =>
             t.EndsWith('/') ? path.StartsWith(t) : t.Contains('/') ? path == t : path.EndsWith("/" + t)) == true).outboundTag;
     }
 
@@ -201,6 +203,26 @@ public class AppRouteTests
         finally
         {
             Directory.Delete(folder, true);
+        }
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task LocalPort_ShouldLeadDirectAppsToTheVpn_AndOthersToTheirServer(bool tun)
+    {
+        var main = await AddServer("main", 26840);
+        var other = await AddServer("other", 26841);
+        var config = CreateConfig(EAppRuleMode.Bypass, tun, ["chrome.exe"], Route("curl.exe", other));
+        config.SystemProxyItem.SysProxyType = ESysProxyType.ForcedClear;
+
+        var (xray, front, _) = await Generate(config, main, $"port-{tun}");
+        await xray.routing.rules.Exists(r => r.process?.Contains("chrome.exe") == true).Should().BeFalse();
+        await Outbound(xray, @"C:\a\curl.exe").Should().BeEqualTo(Tag(other));
+        if (front != null)
+        {
+            await Outbound(front, @"C:\a\chrome.exe").Should().BeEqualTo(Global.DirectTag);
+            await Outbound(front, @"C:\a\curl.exe").Should().BeEqualTo(Tag(other));
         }
     }
 

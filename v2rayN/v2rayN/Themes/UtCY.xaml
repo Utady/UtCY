@@ -12,7 +12,8 @@
 
     <!--
         UtCY design layer on top of MaterialDesignInXaml.
-        Colours are replaced at run time by Common/UtPalette.cs for the light and dark theme.
+        Colours are replaced at run time by Common/UtPalette.cs with those of the chosen theme.
+        Whatever is selected or switched on has the accent as its background and Ut.AccentText on it.
     -->
     <SolidColorBrush x:Key="Ut.Window" Color="#F3F6F7" />
     <SolidColorBrush x:Key="Ut.Sidebar" Color="#E8EEF0" />
@@ -22,13 +23,13 @@
     <SolidColorBrush x:Key="Ut.Text" Color="#14232A" />
     <SolidColorBrush x:Key="Ut.TextMuted" Color="#566973" />
     <SolidColorBrush x:Key="Ut.Scroll" Color="#B7C4CA" />
-    <SolidColorBrush x:Key="Ut.SwitchOff" Color="#8A9BA3" />
+    <SolidColorBrush x:Key="Ut.SwitchOff" Color="#7F9199" />
     <SolidColorBrush x:Key="Ut.Good" Color="#177A4C" />
     <SolidColorBrush x:Key="Ut.Slow" Color="#9A5F0B" />
     <SolidColorBrush x:Key="Ut.Failed" Color="#C23B37" />
-    <SolidColorBrush x:Key="Ut.Accent" Color="#0B7C93" />
+    <SolidColorBrush x:Key="Ut.Accent" Color="#0A768C" />
     <SolidColorBrush x:Key="Ut.AccentText" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="Ut.AccentSoft" Color="#220B7C93" />
+    <SolidColorBrush x:Key="Ut.AccentSoft" Color="#220A768C" />
 
     <system:Double x:Key="Ut.TitleSize">17</system:Double>
     <CornerRadius x:Key="Ut.Radius">8</CornerRadius>
@@ -85,7 +86,8 @@
     <!--  Opens the choice of a route, the colour of the text says which one it is  -->
     <Style x:Key="UtRouteButton" TargetType="{x:Type Button}">
         <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
-        <Setter Property="Background" Value="Transparent" />
+        <!--  Not transparent, it has to stay readable on a selected row  -->
+        <Setter Property="Background" Value="{DynamicResource Ut.Card}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ut.Border}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Height" Value="34" />
@@ -211,7 +213,8 @@
                             x:Name="Bg"
                             Padding="12,0"
                             Background="Transparent"
-                            CornerRadius="{StaticResource Ut.Radius}">
+                            CornerRadius="{StaticResource Ut.Radius}"
+                            TextElement.Foreground="{TemplateBinding Foreground}">
                             <DockPanel>
                                 <ContentPresenter
                                     x:Name="IconHost"
@@ -270,8 +273,10 @@
                             <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Hover}" />
                         </Trigger>
                         <Trigger Property="IsSubmenuOpen" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.AccentSoft}" />
-                            <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{DynamicResource Ut.Accent}" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Accent}" />
+                            <Setter TargetName="Bg" Property="TextElement.Foreground" Value="{DynamicResource Ut.AccentText}" />
+                            <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{DynamicResource Ut.AccentText}" />
+                            <Setter TargetName="Chevron" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bg" Property="Opacity" Value="0.45" />
@@ -597,8 +602,8 @@
                             <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Hover}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.AccentSoft}" />
-                            <Setter TargetName="HeaderHost" Property="TextElement.Foreground" Value="{DynamicResource Ut.Accent}" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Accent}" />
+                            <Setter TargetName="HeaderHost" Property="TextElement.Foreground" Value="{DynamicResource Ut.AccentText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bg" Property="Opacity" Value="0.45" />
@@ -636,12 +641,47 @@
     <Style x:Key="UtDataGridRow" TargetType="{x:Type DataGridRow}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridRow}">
+                    <Border
+                        x:Name="DGR_Border"
+                        Margin="0,1"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{StaticResource Ut.Radius}"
+                        SnapsToDevicePixels="True">
+                        <SelectiveScrollingGrid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <DataGridCellsPresenter
+                                Grid.Column="1"
+                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            <DataGridDetailsPresenter
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Visibility="{TemplateBinding DetailsVisibility}" />
+                            <DataGridRowHeader
+                                Grid.RowSpan="2"
+                                SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical"
+                                Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                        </SelectiveScrollingGrid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource Ut.Hover}" />
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{DynamicResource Ut.AccentSoft}" />
+                <Setter Property="Background" Value="{DynamicResource Ut.Accent}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -662,8 +702,71 @@
             <!--  The row paints the selection; the system colours of the default cell style are not used  -->
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="Transparent" />
-                <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
             </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  The server or rule set in use has the accent as its text colour, until its row is selected  -->
+    <Style
+        x:Key="UtActiveCell"
+        BasedOn="{StaticResource UtDataGridCell}"
+        TargetType="{x:Type DataGridCell}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </DataTrigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <conv:DelayLevelConverter x:Key="DelayLevelConverter" />
+    <Style x:Key="UtDelayText" TargetType="{x:Type TextBlock}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Ut.Failed}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Good">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.Good}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Slow">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.Slow}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type DataGridRow}}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Shows a switch of the item, it is changed in the window of the item  -->
+    <Style x:Key="UtCellCheck" TargetType="{x:Type CheckBox}">
+        <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <materialDesign:PackIcon
+                        x:Name="Icon"
+                        Width="18"
+                        Height="18"
+                        Kind="CheckboxBlankOutline" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Icon" Property="Kind" Value="CheckboxMarked" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type DataGridRow}}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 
@@ -675,6 +778,48 @@
                     <Border Background="Transparent">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsRowSelected" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  A check mark takes the place of the number for the server in use  -->
+    <Style
+        x:Key="UtServerRowHeader"
+        BasedOn="{StaticResource UtDataGridRowHeader}"
+        TargetType="{x:Type DataGridRowHeader}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridRowHeader}">
+                    <Grid Background="Transparent">
+                        <ContentPresenter
+                            x:Name="Number"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                        <materialDesign:PackIcon
+                            x:Name="Mark"
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource Ut.Accent}"
+                            Kind="CheckCircle"
+                            Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                            <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <Trigger Property="IsRowSelected" Value="True">
+                            <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -790,9 +935,9 @@
                             <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Hover}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.AccentSoft}" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Accent}" />
                             <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
@@ -820,6 +965,304 @@
                     <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
                         <ItemsPresenter />
                     </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Lists and the choices of a drop-down field  -->
+    <ControlTemplate x:Key="UtListItemTemplate" TargetType="{x:Type ListBoxItem}">
+        <Border
+            x:Name="Bg"
+            Padding="{TemplateBinding Padding}"
+            Background="Transparent"
+            BorderBrush="Transparent"
+            BorderThickness="1.5"
+            CornerRadius="{StaticResource Ut.Radius}"
+            SnapsToDevicePixels="True"
+            TextElement.Foreground="{TemplateBinding Foreground}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Hover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Accent}" />
+                <Setter TargetName="Bg" Property="BorderBrush" Value="Transparent" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Bg" Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="UtListItem" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template" Value="{StaticResource UtListItemTemplate}" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style
+        x:Key="UtComboItem"
+        BasedOn="{StaticResource UtListItem}"
+        TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="Margin" Value="3,1" />
+        <Setter Property="Padding" Value="9,6" />
+        <Style.Triggers>
+            <!--  Reached with the arrow keys  -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsHighlighted" Value="True" />
+                    <Condition Property="IsSelected" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource Ut.Accent}" />
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Second line of an item, quieter until the item is selected  -->
+    <Style x:Key="UtListItemDetail" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ut.TextMuted}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Items of context menus, of the menus in the sidebar and of the tray menu  -->
+    <Style x:Key="UtMenuItem" TargetType="{x:Type MenuItem}">
+        <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type MenuItem}">
+                    <Grid Background="Transparent">
+                        <Border
+                            x:Name="Bg"
+                            Margin="4,1"
+                            Padding="12,0"
+                            Background="Transparent"
+                            CornerRadius="6"
+                            TextElement.Foreground="{TemplateBinding Foreground}">
+                            <DockPanel>
+                                <materialDesign:PackIcon
+                                    x:Name="Check"
+                                    Width="16"
+                                    Height="16"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Left"
+                                    Kind="Check"
+                                    Visibility="Collapsed" />
+                                <ContentPresenter
+                                    x:Name="IconHost"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    ContentSource="Icon"
+                                    DockPanel.Dock="Left" />
+                                <materialDesign:PackIcon
+                                    x:Name="Chevron"
+                                    Width="16"
+                                    Height="16"
+                                    Margin="16,0,0,0"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    FlowDirection="{x:Static conv:MaterialDesignFonts.UiDirection}"
+                                    Kind="ChevronRight"
+                                    Visibility="Collapsed" />
+                                <TextBlock
+                                    x:Name="Gesture"
+                                    Margin="24,0,0,0"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    Foreground="{DynamicResource Ut.TextMuted}"
+                                    Text="{TemplateBinding InputGestureText}" />
+                                <ContentPresenter
+                                    VerticalAlignment="Center"
+                                    ContentSource="Header"
+                                    RecognizesAccessKey="True" />
+                            </DockPanel>
+                        </Border>
+                        <Popup
+                            x:Name="PART_Popup"
+                            AllowsTransparency="True"
+                            Focusable="False"
+                            HorizontalOffset="-2"
+                            IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                            Placement="Right"
+                            PlacementTarget="{Binding ElementName=Bg}"
+                            VerticalOffset="-12">
+                            <Border
+                                Margin="6,6,14,14"
+                                Padding="0,5"
+                                Style="{StaticResource UtCard}">
+                                <Border.Effect>
+                                    <DropShadowEffect
+                                        BlurRadius="14"
+                                        Direction="270"
+                                        Opacity="0.25"
+                                        ShadowDepth="3" />
+                                </Border.Effect>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="IconHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Role" Value="SubmenuHeader">
+                            <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Accent}" />
+                            <Setter TargetName="Bg" Property="TextElement.Foreground" Value="{DynamicResource Ut.AccentText}" />
+                            <Setter TargetName="Gesture" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bg" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  The UtCY mark in the colours of the theme, the same shape as in tools/make-icons.ps1  -->
+    <Style x:Key="UtLogo" TargetType="{x:Type Control}">
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Control}">
+                    <Viewbox>
+                        <Border
+                            Width="64"
+                            Height="64"
+                            Background="{DynamicResource Ut.Accent}"
+                            CornerRadius="16">
+                            <Canvas>
+                                <Path
+                                    Data="M20,17 L20,34 A12,12 0 0 0 44,34 L44,32"
+                                    Stroke="{DynamicResource Ut.AccentText}"
+                                    StrokeEndLineCap="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="8.5" />
+                                <Ellipse
+                                    Canvas.Left="38.75"
+                                    Canvas.Top="12.25"
+                                    Width="10.5"
+                                    Height="10.5"
+                                    Fill="{DynamicResource Ut.AccentText}" />
+                            </Canvas>
+                        </Border>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  A theme with a preview  -->
+    <Style x:Key="UtThemeTile" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Width" Value="124" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <StackPanel Margin="4" Background="Transparent">
+                        <Border
+                            x:Name="Ring"
+                            Padding="3"
+                            BorderBrush="{DynamicResource Ut.Border}"
+                            BorderThickness="2"
+                            CornerRadius="10">
+                            <Grid Height="50">
+                                <Border Background="{Binding Window}" CornerRadius="6" />
+                                <Border
+                                    Width="22"
+                                    HorizontalAlignment="Left"
+                                    Background="{Binding Sidebar}"
+                                    CornerRadius="6,0,0,6" />
+                                <Border
+                                    Margin="29,7,7,7"
+                                    Padding="6,0"
+                                    Background="{Binding Card}"
+                                    CornerRadius="4">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Border
+                                            Width="28"
+                                            Height="4"
+                                            HorizontalAlignment="Left"
+                                            Background="{Binding Line}"
+                                            CornerRadius="2" />
+                                        <Border
+                                            Height="10"
+                                            Margin="-2,5,-2,0"
+                                            Background="{Binding Accent}"
+                                            CornerRadius="3" />
+                                    </StackPanel>
+                                </Border>
+                                <Border
+                                    x:Name="Mark"
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,-8,-8,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Background="{DynamicResource Ut.Accent}"
+                                    CornerRadius="9"
+                                    Visibility="Collapsed">
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource Ut.AccentText}"
+                                        Kind="Check" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <TextBlock
+                            Margin="0,4,0,2"
+                            HorizontalAlignment="Center"
+                            FontSize="{DynamicResource StdFontSize-1}"
+                            Text="{Binding Title}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Ut.TextMuted}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Ut.Text}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
+                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

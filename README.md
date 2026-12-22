@@ -12,7 +12,9 @@ here and not to them.
 ## What is different from v2rayN
 
 - **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
-  the top. There is a dark and a light theme.
+  the top.
+- **Eight colour themes.** Navy + Orange, Dark, Light, Violet, Emerald, Sky, Ruby and Sand, or the choice of Windows.
+  What is selected or switched on has the strong colour of the theme.
 - **Right-to-left layout in Persian.** On the first start UtCY uses the language of your Windows regional
   format if it is available. You can change it under Theme.
 - **ByPass.** A page of its own for per-app rules, with two modes: the apps you pick skip the VPN, or only the
@@ -31,9 +33,8 @@ Only the promotion link was removed from the menu.
 
 | | |
 | --- | --- |
-| ![Light theme](docs/light.png) | ![Persian](docs/farsi.png) |
-
-![The ByPass page](docs/bypass.png)
+| ![Navy and orange theme](docs/navy.png) | ![Persian](docs/farsi.png) |
+| ![Light theme](docs/light.png) | ![The ByPass page](docs/bypass.png) |
 
 ## Install
 
@@ -92,7 +93,7 @@ UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. �
 
 این برنامه نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
-**تفاوت‌ها:** رابط جدید با تم تیره و روشن، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
+**تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
 
 **نصب:** فایل `UtCY-Setup-x64.exe` را از [صفحهٔ انتشار](https://github.com/Utady/UtCY/releases/latest) بگیرید و اجرا کنید. چون فایل امضای دیجیتال پولی ندارد، ممکن است ویندوز هشدار بدهد. در این صورت *More info* و بعد *Run anyway* را بزنید.
 

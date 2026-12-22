@@ -51,11 +51,10 @@
                             Margin="8,8,0,18"
                             DockPanel.Dock="Top"
                             Orientation="Horizontal">
-                            <Image
+                            <Control
                                 Width="30"
                                 Height="30"
-                                RenderOptions.BitmapScalingMode="HighQuality"
-                                Source="/Resources/Logo.png" />
+                                Style="{StaticResource UtLogo}" />
                             <TextBlock
                                 Margin="10,0,0,1"
                                 VerticalAlignment="Center"

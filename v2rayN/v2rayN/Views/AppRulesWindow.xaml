@@ -176,6 +176,7 @@
                         <DataTemplate>
                             <DockPanel ToolTip="{Binding Hint}">
                                 <Button
+                                    x:Name="Remove"
                                     Width="32"
                                     Height="32"
                                     AutomationProperties.Name="{x:Static resx:ResUI.AppRulesRemove}"
@@ -227,15 +228,13 @@
                                     <TextBlock
                                         HorizontalAlignment="Left"
                                         FlowDirection="LeftToRight"
-                                        Foreground="{DynamicResource Ut.Text}"
                                         Style="{StaticResource ListItemTitle}"
                                         Text="{Binding Name}"
                                         TextTrimming="CharacterEllipsis" />
                                     <TextBlock
                                         x:Name="Detail"
                                         HorizontalAlignment="Left"
-                                        Foreground="{DynamicResource Ut.TextMuted}"
-                                        Style="{StaticResource ListItemSubTitle2}"
+                                        Style="{StaticResource UtListItemDetail}"
                                         Text="{Binding Detail}"
                                         TextTrimming="CharacterEllipsis" />
                                     <TextBlock
@@ -264,6 +263,11 @@
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding RouteNote}" Value="{x:Null}">
                                     <Setter TargetName="RouteNote" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
+                                    <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                                    <Setter TargetName="RouteNote" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                                    <Setter TargetName="Remove" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>

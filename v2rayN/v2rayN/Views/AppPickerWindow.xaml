@@ -53,15 +53,13 @@
                     <DataTemplate>
                         <StackPanel Margin="0,2" ToolTip="{Binding Path}">
                             <TextBlock
-                                Foreground="{DynamicResource Ut.Text}"
                                 Style="{StaticResource ListItemTitle}"
                                 Text="{Binding Name}"
                                 TextTrimming="CharacterEllipsis" />
                             <TextBlock
                                 HorizontalAlignment="Left"
                                 FlowDirection="LeftToRight"
-                                Foreground="{DynamicResource Ut.TextMuted}"
-                                Style="{StaticResource ListItemSubTitle2}"
+                                Style="{StaticResource UtListItemDetail}"
                                 Text="{Binding Path}"
                                 TextTrimming="CharacterEllipsis" />
                         </StackPanel>

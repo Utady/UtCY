@@ -58,6 +58,34 @@ public static class AppRouteHandler
         return steps;
     }
 
+    /// <summary>
+    /// The inbounds where apps arrive without having asked for it: the TUN, and the local port while it is the
+    /// system proxy. Only there an app can be sent out directly. An app that was set to use the local port
+    /// itself has chosen the VPN. The second local port is never the system proxy.
+    /// </summary>
+    public static List<string> GetCapturedInbounds(Config config, IEnumerable<string?> inboundTags)
+    {
+        var isSystemProxy = IsSystemProxy(config.SystemProxyItem.SysProxyType);
+        return inboundTags.OfType<string>()
+            .Where(t => t == Global.TunTag || (isSystemProxy && t == nameof(EInboundProtocol.socks)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Whether the rules are different with the other type of system proxy
+    /// </summary>
+    public static bool DependsOnSystemProxy(TunModeItem item, ESysProxyType oldType, ESysProxyType newType)
+    {
+        return IsSystemProxy(oldType) != IsSystemProxy(newType)
+            && (TunDirectProcessUtils.GetActiveItems(item, EAppRuleMode.OnlySelected).Count > 0
+                || GetSteps(item).Exists(t => t.Route == null));
+    }
+
+    private static bool IsSystemProxy(ESysProxyType type)
+    {
+        return type is ESysProxyType.ForcedChange or ESysProxyType.Pac;
+    }
+
     private static List<AppRouteItem> GetRoutes(TunModeItem item)
     {
         var result = new List<AppRouteItem>();

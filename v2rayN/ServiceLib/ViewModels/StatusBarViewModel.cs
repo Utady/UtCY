@@ -366,12 +366,17 @@ public partial class StatusBarViewModel : MyReactiveObject
         {
             return;
         }
+        var needReload = AppRouteHandler.DependsOnSystemProxy(_config.TunModeItem, _config.SystemProxyItem.SysProxyType, type);
         _config.SystemProxyItem.SysProxyType = type;
         await ChangeSystemProxyAsync(type, true);
         NoticeManager.Instance.SendMessageEx($"{ResUI.TipChangeSystemProxy} - {_config.SystemProxyItem.SysProxyType}");
 
         SystemProxySelected = (int)_config.SystemProxyItem.SysProxyType;
         await ConfigHandler.SaveConfig(_config);
+        if (needReload)
+        {
+            ReloadRequested.Publish();
+        }
     }
 
     public async Task ChangeSystemProxyAsync(ESysProxyType type, bool blChange)

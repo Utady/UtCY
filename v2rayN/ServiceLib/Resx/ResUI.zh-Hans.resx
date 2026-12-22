@@ -1937,7 +1937,7 @@
     <value>尚未选择应用，因此全部走 VPN。</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>每个应用都可以使用自己的服务器。适用于 TUN 模式以及使用系统代理的应用。每种模式有各自的列表。</value>
+    <value>每个应用都可以使用自己的服务器。适用于 TUN 模式以及使用系统代理的应用。每种模式有各自的列表。关闭系统代理时，您自行填写了本地端口的应用会走 VPN。</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>此文件夹中的所有程序</value>
@@ -2043,5 +2043,35 @@
   </data>
   <data name="MsgAppRouteRelayFailed" xml:space="preserve">
     <value>ByPass：部分应用所需的第二个核心未能启动，这些应用暂时使用主服务器。</value>
+  </data>
+  <data name="ThemeFollowSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="ThemeNavyOrange" xml:space="preserve">
+    <value>藏青 + 橙色</value>
+  </data>
+  <data name="ThemeViolet" xml:space="preserve">
+    <value>紫罗兰</value>
+  </data>
+  <data name="ThemeEmerald" xml:space="preserve">
+    <value>祖母绿</value>
+  </data>
+  <data name="ThemeRuby" xml:space="preserve">
+    <value>红宝石</value>
+  </data>
+  <data name="ThemeSky" xml:space="preserve">
+    <value>天空</value>
+  </data>
+  <data name="ThemeSand" xml:space="preserve">
+    <value>沙色</value>
+  </data>
+  <data name="ThemeOwnColor" xml:space="preserve">
+    <value>使用主题颜色</value>
   </data>
 </root>

@@ -170,11 +170,13 @@ public partial class CoreConfigSingboxService
         if (context.IsTunEnabled)
         {
             var steps = AppRouteHandler.GetSteps(_config.TunModeItem);
+            var captured = AppRouteHandler.GetCapturedInbounds(_config, _coreConfig.inbounds.Select(t => t.tag));
             // Apps with a server are listed only when a direct folder after them would match them too
             foreach (var step in steps.Take(steps.FindLastIndex(t => t.Route == null) + 1))
             {
                 _coreConfig.dns.rules.Add(new()
                 {
+                    inbound = step.Route == null ? captured : null,
                     server = step.Route == null ? Global.SingboxDirectDNSTag : Global.SingboxRemoteDNSTag,
                     process_path_regex = TunDirectProcessUtils.ToSingboxRegex(step.Entries),
                 });
@@ -623,6 +625,7 @@ public partial class CoreConfigSingboxService
             {
                 dns4Sbox.rules.Insert(0, new()
                 {
+                    inbound = AppRouteHandler.GetCapturedInbounds(_config, _coreConfig.inbounds.Select(t => t.tag)),
                     server = tag,
                     process_path_regex = directProcessRegex,
                 });

@@ -88,6 +88,10 @@
             </Style>
             <Style BasedOn="{StaticResource UtSwitch}" TargetType="{x:Type ToggleButton}" />
             <Style BasedOn="{StaticResource UtScrollBar}" TargetType="{x:Type ScrollBar}" />
+            <Style BasedOn="{StaticResource UtMenuItem}" TargetType="{x:Type MenuItem}" />
+            <Style BasedOn="{StaticResource MaterialDesignListBox}" TargetType="{x:Type ListBox}">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource UtListItem}" />
+            </Style>
             <Style BasedOn="{StaticResource UtScrollViewer}" TargetType="{x:Type ScrollViewer}" />
             <Style TargetType="{x:Type TextElement}">
                 <Setter Property="FontWeight" Value="Regular" />
@@ -105,9 +109,24 @@
                             </materialDesign:Card>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsSelected" Value="true">
-                                    <Setter TargetName="_Card" Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                    <Setter TargetName="_Card" Property="Background" Value="{DynamicResource Ut.Accent}" />
+                                    <Setter TargetName="_Card" Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  For a list where every item has its own switches and the selection has no meaning  -->
+            <Style x:Key="lvItemPlain" TargetType="{x:Type ListViewItem}">
+                <Setter Property="Margin" Value="2" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListViewItem">
+                            <materialDesign:Card SnapsToDevicePixels="true">
+                                <ContentPresenter />
+                            </materialDesign:Card>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -142,6 +161,11 @@
                 x:Key="DefContextMenu"
                 BasedOn="{StaticResource MaterialDesignContextMenu}"
                 TargetType="{x:Type ContextMenu}">
+                <Style.Resources>
+                    <Style BasedOn="{StaticResource UtMenuItem}" TargetType="{x:Type MenuItem}" />
+                </Style.Resources>
+                <Setter Property="ItemContainerStyle" Value="{x:Null}" />
+                <Setter Property="Background" Value="{DynamicResource Ut.Card}" />
                 <Setter Property="FlowDirection" Value="{x:Static conv:MaterialDesignFonts.UiDirection}" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
@@ -164,6 +188,7 @@
                 <Setter Property="materialDesign:TextFieldAssist.TextFieldCornerRadius" Value="8" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="ItemContainerStyle" Value="{StaticResource UtComboItem}" />
             </Style>
             <Style
                 x:Key="DefDataGrid"
@@ -202,18 +227,22 @@
                 x:Key="MyGroupBox"
                 BasedOn="{StaticResource MaterialDesignGroupBox}"
                 TargetType="{x:Type GroupBox}">
+                <!--  The accent is left for what is selected or switched on  -->
+                <Setter Property="materialDesign:ColorZoneAssist.Mode" Value="Custom" />
+                <Setter Property="materialDesign:ColorZoneAssist.Background" Value="{DynamicResource Ut.Hover}" />
+                <Setter Property="materialDesign:ColorZoneAssist.Foreground" Value="{DynamicResource Ut.Text}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ut.Border}" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="MyChipListBoxItem"
-                BasedOn="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBoxItem}"
-                TargetType="{x:Type ListBoxItem}">
-                <Setter Property="Margin" Value="-2,0" />
-            </Style>
+                BasedOn="{StaticResource UtChipItem}"
+                TargetType="{x:Type ListBoxItem}" />
             <Style
                 x:Key="MyOutlinedTextComboBox"
                 BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"
                 TargetType="{x:Type ComboBox}">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource UtComboItem}" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="Padding" Value="{StaticResource OutlinedTextBoxDefaultPadding}" />
             </Style>
