@@ -169,14 +169,14 @@ public partial class CoreConfigSingboxService
         // Custom: DNS queries sent by user-selected direct apps use the direct DNS server
         if (context.IsTunEnabled)
         {
-            var directProcessRegex = TunDirectProcessUtils.ToSingboxRegex(
-                TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.Bypass));
-            if (directProcessRegex.Count > 0)
+            var steps = AppRouteHandler.GetSteps(_config.TunModeItem);
+            // Apps with a server are listed only when a direct folder after them would match them too
+            foreach (var step in steps.Take(steps.FindLastIndex(t => t.Route == null) + 1))
             {
                 _coreConfig.dns.rules.Add(new()
                 {
-                    server = Global.SingboxDirectDNSTag,
-                    process_path_regex = directProcessRegex,
+                    server = step.Route == null ? Global.SingboxDirectDNSTag : Global.SingboxRemoteDNSTag,
+                    process_path_regex = TunDirectProcessUtils.ToSingboxRegex(step.Entries),
                 });
             }
         }

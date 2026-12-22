@@ -5,6 +5,7 @@
     xmlns:base="clr-namespace:v2rayN.Base"
     xmlns:conv="clr-namespace:v2rayN.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dto="clr-namespace:ServiceLib.Models.Dto;assembly=ServiceLib"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
@@ -184,6 +185,36 @@
                                     ToolTip="{x:Static resx:ResUI.AppRulesRemove}">
                                     <materialDesign:PackIcon Width="18" Height="18" Kind="Close" />
                                 </Button>
+                                <Button
+                                    x:Name="Route"
+                                    Width="184"
+                                    Margin="12,0,6,0"
+                                    AutomationProperties.Name="{Binding RouteName}"
+                                    Click="BtnRoute_Click"
+                                    DockPanel.Dock="Right"
+                                    Style="{StaticResource UtRouteButton}"
+                                    ToolTip="{Binding RouteName}">
+                                    <DockPanel>
+                                        <materialDesign:PackIcon
+                                            x:Name="RouteIcon"
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Earth" />
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Margin="6,0,0,0"
+                                            VerticalAlignment="Center"
+                                            DockPanel.Dock="Right"
+                                            Kind="ChevronDown" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Text="{Binding RouteText}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </Button>
                                 <materialDesign:PackIcon
                                     x:Name="Icon"
                                     Width="20"
@@ -207,6 +238,13 @@
                                         Style="{StaticResource ListItemSubTitle2}"
                                         Text="{Binding Detail}"
                                         TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        x:Name="RouteNote"
+                                        HorizontalAlignment="Left"
+                                        Foreground="{DynamicResource Ut.Slow}"
+                                        Style="{StaticResource ListItemSubTitle2}"
+                                        Text="{Binding RouteNote}"
+                                        TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                             <DataTemplate.Triggers>
@@ -215,6 +253,17 @@
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsFolder}" Value="True">
                                     <Setter TargetName="Icon" Property="Kind" Value="FolderOutline" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding RouteKind}" Value="{x:Static dto:EAppRouteKind.Direct}">
+                                    <Setter TargetName="RouteIcon" Property="Kind" Value="Ethernet" />
+                                    <Setter TargetName="Route" Property="Foreground" Value="{DynamicResource Ut.Good}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding RouteKind}" Value="{x:Static dto:EAppRouteKind.Main}">
+                                    <Setter TargetName="RouteIcon" Property="Kind" Value="ShieldCheckOutline" />
+                                    <Setter TargetName="Route" Property="Foreground" Value="{DynamicResource Ut.Text}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding RouteNote}" Value="{x:Null}">
+                                    <Setter TargetName="RouteNote" Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>

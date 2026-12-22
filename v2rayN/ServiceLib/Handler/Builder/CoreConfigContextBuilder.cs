@@ -22,7 +22,7 @@ public record CoreConfigContextBuilderAllResult(
     /// </summary>
     public NodeValidatorResult CombinedValidatorResult => new(
         [.. MainResult.ValidatorResult.Errors, .. PreSocksResult?.ValidatorResult.Errors ?? []],
-        [.. MainResult.ValidatorResult.Warnings, .. PreSocksResult?.ValidatorResult.Warnings ?? []]);
+        MainResult.ValidatorResult.Warnings.Concat(PreSocksResult?.ValidatorResult.Warnings ?? []).Distinct().ToList());
 }
 
 public class CoreConfigContextBuilder
@@ -98,6 +98,8 @@ public class CoreConfigContextBuilder
             }
         }
 
+        validatorResult.Warnings.AddRange(await AddAppServersAsync(context, config, node));
+
         if (context.IsTunEnabled && context.AppConfig.TunModeItem.RouteExcludeAddress is { Count: > 0 })
         {
             var appConfig = JsonUtils.DeepCopy(config);
@@ -136,6 +138,44 @@ public class CoreConfigContextBuilder
         }
 
         return new CoreConfigContextBuilderResult(context, validatorResult);
+    }
+
+    /// <summary>
+    ///     ByPass: adds the servers that were chosen for single apps to the proxy map. An app whose
+    ///     server is missing or does not work with this core uses the main server, never a direct
+    ///     connection.
+    /// </summary>
+    /// <returns>Warnings</returns>
+    private static async Task<List<string>> AddAppServersAsync(CoreConfigContext context, Config config, ProfileItem node)
+    {
+        var warnings = new List<string>();
+        // The core in front of the main one gets a node without an id
+        var mainId = node.IndexId.IsNullOrEmpty() ? config.IndexId : node.IndexId;
+        foreach (var steps in AppRouteHandler.GetSteps(config.TunModeItem)
+                     .Where(t => t.Route?.HasServer() == true)
+                     .GroupBy(t => AppRouteHandler.GetKey(t.Route)))
+        {
+            var route = steps.First().Route!;
+            var apps = string.Join(", ", steps.SelectMany(t => t.Entries));
+            var server = await AppRouteHandler.FindServer(route);
+            if (server == null)
+            {
+                warnings.Add(string.Format(ResUI.MsgAppRouteNotFound, apps, route.ServerName));
+                continue;
+            }
+            if (server.IndexId == mainId)
+            {
+                continue;
+            }
+            var (actServer, result) = await ResolveNodeAsync(context, server, false);
+            if (!result.Success)
+            {
+                warnings.Add(string.Format(ResUI.MsgAppRouteError, apps, server.Remarks, string.Join("; ", result.Errors)));
+                continue;
+            }
+            context.AllProxiesMap[steps.Key] = actServer;
+        }
+        return warnings;
     }
 
     /// <summary>

@@ -2147,6 +2147,11 @@ public static class ConfigHandler
         if (lstOriSub != null)
         {
             var lstSub = await AppManager.Instance.ProfileItems(subid);
+            //The servers of the ByPass apps have new ids too
+            if (AppRouteHandler.ReplaceServers(config.TunModeItem, lstOriSub, t => FindMatchedProfileItem(lstSub, t)))
+            {
+                await SaveConfig(config);
+            }
             foreach (var item in lstSub)
             {
                 var existItem = FindMatchedProfileItem(lstOriSub, item);

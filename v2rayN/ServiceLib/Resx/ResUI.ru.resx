@@ -1912,7 +1912,7 @@
     <value>Выбранные приложения идут мимо VPN</value>
   </data>
   <data name="AppRulesBypassTip" xml:space="preserve">
-    <value>Они подключаются напрямую, остальное идёт через VPN.</value>
+    <value>Они подключаются напрямую, если не выбран другой маршрут. Остальное идёт через VPN.</value>
   </data>
   <data name="AppRulesOnly" xml:space="preserve">
     <value>Через VPN идут только выбранные приложения</value>
@@ -1945,7 +1945,7 @@
     <value>Приложения не выбраны, поэтому всё идёт через VPN.</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>Работает в режиме TUN и для приложений, использующих системный прокси. У каждого режима свой список.</value>
+    <value>У каждого приложения может быть свой сервер. Работает в режиме TUN и для приложений, использующих системный прокси. У каждого режима свой список.</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>Все программы в этой папке</value>
@@ -2024,5 +2024,32 @@
   </data>
   <data name="MsgUpdateFileInUse" xml:space="preserve">
     <value>файл занят другой программой</value>
+  </data>
+  <data name="AppRouteDirect" xml:space="preserve">
+    <value>Напрямую</value>
+  </data>
+  <data name="AppRouteMain" xml:space="preserve">
+    <value>Основной сервер</value>
+  </data>
+  <data name="AppRouteChoose" xml:space="preserve">
+    <value>Выбрать сервер…</value>
+  </data>
+  <data name="AppRouteName" xml:space="preserve">
+    <value>Маршрут: {0}</value>
+  </data>
+  <data name="AppRouteMissing" xml:space="preserve">
+    <value>Этого сервера больше нет, поэтому приложение использует основной.</value>
+  </data>
+  <data name="AppRouteUnsupported" xml:space="preserve">
+    <value>Текущее ядро не поддерживает этот сервер, поэтому приложение использует основной.</value>
+  </data>
+  <data name="AppRouteNotInTun" xml:space="preserve">
+    <value>При включённом TUN приложение использует основной сервер: sing-box не поддерживает этот.</value>
+  </data>
+  <data name="MsgAppRouteNotFound" xml:space="preserve">
+    <value>ByPass, {0}: сервер {1} не найден, используется основной.</value>
+  </data>
+  <data name="MsgAppRouteError" xml:space="preserve">
+    <value>ByPass, {0}: это ядро не может использовать сервер {1}, используется основной. {2}</value>
   </data>
 </root>

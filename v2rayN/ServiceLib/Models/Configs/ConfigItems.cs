@@ -162,6 +162,28 @@ public class TunModeItem
 
     public List<string>? DirectProcesses { get; set; }
     public List<string>? ProxyProcesses { get; set; }
+
+    // Apps with another route than the usual one of their list. In the bypass mode they are only here and
+    // not in DirectProcesses, so that everything in that list really is direct.
+    public List<AppRouteItem>? AppRoutes { get; set; }
+}
+
+[Serializable]
+public class AppRouteItem
+{
+    public EAppRuleMode Mode { get; set; }
+    public string Entry { get; set; }
+
+    // No server: the main one. The id changes when a subscription is updated, so the name is kept as well.
+    public string? ServerId { get; set; }
+
+    public string? ServerName { get; set; }
+    public string? ServerSubId { get; set; }
+
+    public bool HasServer()
+    {
+        return ServerId.IsNotEmpty() || ServerName.IsNotEmpty();
+    }
 }
 
 [Serializable]

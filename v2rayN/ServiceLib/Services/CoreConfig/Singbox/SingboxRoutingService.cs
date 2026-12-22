@@ -303,25 +303,34 @@ public partial class CoreConfigSingboxService
     private void GenAppRules()
     {
         var rules = _coreConfig.route.rules;
-        var directRegex = TunDirectProcessUtils.ToSingboxRegex(
-            TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.Bypass));
-        if (directRegex.Count > 0)
+        foreach (var step in AppRouteHandler.GetSteps(_config.TunModeItem))
         {
+            var regex = TunDirectProcessUtils.ToSingboxRegex(step.Entries);
             if (context.IsTunEnabled)
             {
-                // Their own DNS packets are answered by sing-box (see GenDnsRules, direct DNS server),
-                // instead of being sent "direct" to the TUN-side DNS address where nothing answers.
+                // Their own DNS packets are answered by sing-box (see GenDnsRules), instead of being sent
+                // to the TUN-side DNS address where nothing answers.
                 rules.Add(new()
                 {
                     port = [53],
                     action = "hijack-dns",
-                    process_path_regex = directRegex,
+                    process_path_regex = regex,
+                });
+            }
+            if (step.Route != null)
+            {
+                // The router and other devices at home cannot be reached through a server
+                rules.Add(new()
+                {
+                    ip_is_private = true,
+                    outbound = Global.DirectTag,
+                    process_path_regex = regex,
                 });
             }
             rules.Add(new()
             {
-                outbound = Global.DirectTag,
-                process_path_regex = directRegex,
+                outbound = step.Route == null ? Global.DirectTag : GenAppRouteOutbound(step.Route),
+                process_path_regex = regex,
             });
         }
 
@@ -652,8 +661,19 @@ public partial class CoreConfigSingboxService
             return outboundTag;
         }
 
-        var node = context.AllProxiesMap.GetValueOrDefault($"remark:{outboundTag}");
+        return GenNodeOutbound(context.AllProxiesMap.GetValueOrDefault($"remark:{outboundTag}"));
+    }
 
+    private string GenAppRouteOutbound(AppRouteItem route)
+    {
+        return GenNodeOutbound(context.AllProxiesMap.GetValueOrDefault(AppRouteHandler.GetKey(route)));
+    }
+
+    /// <summary>
+    /// Adds the outbounds of another server. Without a usable one it is the main server.
+    /// </summary>
+    private string GenNodeOutbound(ProfileItem? node)
+    {
         if (node == null
             || (!Global.SingboxSupportConfigType.Contains(node.ConfigType)
             && !node.ConfigType.IsGroupType()

@@ -1780,7 +1780,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>برنامه‌های انتخابی از VPN رد نشوند</value>
   </data>
   <data name="AppRulesBypassTip" xml:space="preserve">
-    <value>مستقیم وصل می‌شوند و بقیه از VPN استفاده می‌کنند.</value>
+    <value>مستقیم وصل می‌شوند، مگر مسیر دیگری انتخاب کنید. بقیه از VPN استفاده می‌کنند.</value>
   </data>
   <data name="AppRulesOnly" xml:space="preserve">
     <value>فقط برنامه‌های انتخابی از VPN استفاده کنند</value>
@@ -1813,7 +1813,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>هنوز برنامه‌ای انتخاب نشده، پس همه از VPN استفاده می‌کنند.</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>در حالت TUN و برای برنامه‌هایی که از پروکسی سیستم استفاده می‌کنند کار می‌کند. هر حالت فهرست خودش را دارد.</value>
+    <value>هر برنامه می‌تواند سرور خودش را داشته باشد. در حالت TUN و برای برنامه‌هایی که از پروکسی سیستم استفاده می‌کنند کار می‌کند. هر حالت فهرست خودش را دارد.</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>همهٔ برنامه‌های داخل این پوشه</value>
@@ -1892,5 +1892,32 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgUpdateFileInUse" xml:space="preserve">
     <value>یک فایل در برنامهٔ دیگری باز است</value>
+  </data>
+  <data name="AppRouteDirect" xml:space="preserve">
+    <value>مستقیم</value>
+  </data>
+  <data name="AppRouteMain" xml:space="preserve">
+    <value>سرور اصلی</value>
+  </data>
+  <data name="AppRouteChoose" xml:space="preserve">
+    <value>انتخاب سرور…</value>
+  </data>
+  <data name="AppRouteName" xml:space="preserve">
+    <value>مسیر: {0}</value>
+  </data>
+  <data name="AppRouteMissing" xml:space="preserve">
+    <value>این سرور دیگر وجود ندارد، پس برنامه از سرور اصلی می‌رود.</value>
+  </data>
+  <data name="AppRouteUnsupported" xml:space="preserve">
+    <value>هستهٔ فعلی از این سرور پشتیبانی نمی‌کند، پس برنامه از سرور اصلی می‌رود.</value>
+  </data>
+  <data name="AppRouteNotInTun" xml:space="preserve">
+    <value>با TUN روشن، برنامه از سرور اصلی می‌رود، چون sing-box از این سرور پشتیبانی نمی‌کند.</value>
+  </data>
+  <data name="MsgAppRouteNotFound" xml:space="preserve">
+    <value>ByPass، {0}: سرور {1} پیدا نشد و از سرور اصلی استفاده می‌شود.</value>
+  </data>
+  <data name="MsgAppRouteError" xml:space="preserve">
+    <value>ByPass، {0}: این هسته نمی‌تواند از سرور {1} استفاده کند و سرور اصلی به کار می‌رود. {2}</value>
   </data>
 </root>

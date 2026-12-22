@@ -1912,7 +1912,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>Selected apps skip the VPN</value>
   </data>
   <data name="AppRulesBypassTip" xml:space="preserve">
-    <value>They connect directly. Everything else uses the VPN.</value>
+    <value>They connect directly, unless you choose another route. Everything else uses the VPN.</value>
   </data>
   <data name="AppRulesOnly" xml:space="preserve">
     <value>Only selected apps use the VPN</value>
@@ -1945,7 +1945,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>No apps selected yet, so everything uses the VPN.</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list.</value>
+    <value>Each app can have its own server. Works in TUN mode, and for apps that use the system proxy. Each mode keeps its own list.</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>Every program in this folder</value>
@@ -2030,5 +2030,32 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgUpdateFileInUse" xml:space="preserve">
     <value>a file is in use by another program</value>
+  </data>
+  <data name="AppRouteDirect" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="AppRouteMain" xml:space="preserve">
+    <value>Main server</value>
+  </data>
+  <data name="AppRouteChoose" xml:space="preserve">
+    <value>Choose a server…</value>
+  </data>
+  <data name="AppRouteName" xml:space="preserve">
+    <value>Route: {0}</value>
+  </data>
+  <data name="AppRouteMissing" xml:space="preserve">
+    <value>This server no longer exists, so the app uses the main server.</value>
+  </data>
+  <data name="AppRouteUnsupported" xml:space="preserve">
+    <value>The running core cannot use this server, so the app uses the main server.</value>
+  </data>
+  <data name="AppRouteNotInTun" xml:space="preserve">
+    <value>When TUN is on, the app uses the main server, because sing-box does not support this server.</value>
+  </data>
+  <data name="MsgAppRouteNotFound" xml:space="preserve">
+    <value>ByPass, {0}: server {1} was not found, the main server is used.</value>
+  </data>
+  <data name="MsgAppRouteError" xml:space="preserve">
+    <value>ByPass, {0}: server {1} cannot be used by this core, the main server is used. {2}</value>
   </data>
 </root>

@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using MaterialDesignThemes.Wpf;
 
 namespace v2rayN.Views;
 
@@ -30,6 +31,10 @@ public partial class AppRulesWindow
 
         Loaded += async (_, _) =>
         {
+            if (ViewModel != null)
+            {
+                await ViewModel.LoadServersAsync();
+            }
             var names = await Task.Run(() => InstalledAppsScanner.ScanRunning()
                 .Concat(InstalledAppsScanner.Scan())
                 .Where(a => !a.IsFolder)
@@ -87,6 +92,52 @@ public partial class AppRulesWindow
             e.Handled = true;
             ViewModel.NewName = txtName.Text;
             ViewModel.AddNameCmd.Execute().Subscribe();
+        }
+    }
+
+    private void BtnRoute_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: AppRuleItem item } button || ViewModel is not { } vm)
+        {
+            return;
+        }
+        // On one of several selected apps it changes all of them
+        var entries = lstApps.SelectedItems.Contains(item)
+            ? lstApps.SelectedItems.Cast<AppRuleItem>().Select(t => t.Entry).ToList()
+            : [item.Entry];
+
+        var menu = new ContextMenu
+        {
+            Style = (Style)FindResource("DefContextMenu"),
+            PlacementTarget = button,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+        };
+        if (vm.Mode == EAppRuleMode.Bypass)
+        {
+            Add(ServiceLib.Resx.ResUI.AppRouteDirect, PackIconKind.Ethernet, () => vm.SetRoute(entries, null));
+        }
+        Add(ServiceLib.Resx.ResUI.AppRouteMain, PackIconKind.ShieldCheckOutline,
+            () => vm.SetRoute(entries, vm.Mode == EAppRuleMode.Bypass ? new AppRouteItem() : null));
+        menu.Items.Add(new Separator());
+        foreach (var (route, name) in vm.GetUsedServers())
+        {
+            Add(name, PackIconKind.Earth, () => vm.SetRoute(entries, route));
+        }
+        Add(ServiceLib.Resx.ResUI.AppRouteChoose, PackIconKind.Magnify, async () => await vm.ChooseServerAsync(entries));
+        menu.IsOpen = true;
+
+        void Add(string text, PackIconKind icon, Action action)
+        {
+            var menuItem = new MenuItem
+            {
+                // Not the text itself: an underscore in the name of a server would become a shortcut key
+                Header = new TextBlock { Text = text, MaxWidth = 340, TextTrimming = TextTrimming.CharacterEllipsis },
+                Icon = new PackIcon { Kind = icon },
+                Height = (double)FindResource("MenuItemHeight"),
+            };
+            System.Windows.Automation.AutomationProperties.SetName(menuItem, text);
+            menuItem.Click += (_, _) => action();
+            menu.Items.Add(menuItem);
         }
     }
 

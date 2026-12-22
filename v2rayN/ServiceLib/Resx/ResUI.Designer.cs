@@ -5563,6 +5563,87 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Direct 的本地化字符串。
+        /// </summary>
+        public static string AppRouteDirect {
+            get {
+                return ResourceManager.GetString("AppRouteDirect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Main server 的本地化字符串。
+        /// </summary>
+        public static string AppRouteMain {
+            get {
+                return ResourceManager.GetString("AppRouteMain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Choose a server… 的本地化字符串。
+        /// </summary>
+        public static string AppRouteChoose {
+            get {
+                return ResourceManager.GetString("AppRouteChoose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Route: {0} 的本地化字符串。
+        /// </summary>
+        public static string AppRouteName {
+            get {
+                return ResourceManager.GetString("AppRouteName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 This server no longer exists, so the app uses the main server. 的本地化字符串。
+        /// </summary>
+        public static string AppRouteMissing {
+            get {
+                return ResourceManager.GetString("AppRouteMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The running core cannot use this server, so the app uses the main server. 的本地化字符串。
+        /// </summary>
+        public static string AppRouteUnsupported {
+            get {
+                return ResourceManager.GetString("AppRouteUnsupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 When TUN is on, the app uses the main server, because sing-box does not support this server. 的本地化字符串。
+        /// </summary>
+        public static string AppRouteNotInTun {
+            get {
+                return ResourceManager.GetString("AppRouteNotInTun", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 ByPass, {0}: server {1} was not found, the main server is used. 的本地化字符串。
+        /// </summary>
+        public static string MsgAppRouteNotFound {
+            get {
+                return ResourceManager.GetString("MsgAppRouteNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 ByPass, {0}: server {1} cannot be used by this core, the main server is used. {2} 的本地化字符串。
+        /// </summary>
+        public static string MsgAppRouteError {
+            get {
+                return ResourceManager.GetString("MsgAppRouteError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 a file is in use by another program 的本地化字符串。
         /// </summary>
         public static string MsgUpdateFileInUse {

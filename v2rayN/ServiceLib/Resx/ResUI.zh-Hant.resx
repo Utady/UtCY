@@ -1910,7 +1910,7 @@
     <value>所選應用程式不走 VPN</value>
   </data>
   <data name="AppRulesBypassTip" xml:space="preserve">
-    <value>它們直接連線，其餘全部走 VPN。</value>
+    <value>它們直接連線，除非您選擇其他路線。其餘全部走 VPN。</value>
   </data>
   <data name="AppRulesOnly" xml:space="preserve">
     <value>僅所選應用程式走 VPN</value>
@@ -1943,7 +1943,7 @@
     <value>尚未選擇應用程式，因此全部走 VPN。</value>
   </data>
   <data name="AppRulesTip" xml:space="preserve">
-    <value>適用於 TUN 模式以及使用系統代理的應用程式。每種模式有各自的清單。</value>
+    <value>每個應用程式都可以使用自己的伺服器。適用於 TUN 模式以及使用系統代理的應用程式。每種模式有各自的清單。</value>
   </data>
   <data name="AppRulesWholeFolder" xml:space="preserve">
     <value>此資料夾中的所有程式</value>
@@ -2022,5 +2022,32 @@
   </data>
   <data name="MsgUpdateFileInUse" xml:space="preserve">
     <value>檔案正由其他程式使用</value>
+  </data>
+  <data name="AppRouteDirect" xml:space="preserve">
+    <value>直連</value>
+  </data>
+  <data name="AppRouteMain" xml:space="preserve">
+    <value>主伺服器</value>
+  </data>
+  <data name="AppRouteChoose" xml:space="preserve">
+    <value>選擇伺服器…</value>
+  </data>
+  <data name="AppRouteName" xml:space="preserve">
+    <value>路線：{0}</value>
+  </data>
+  <data name="AppRouteMissing" xml:space="preserve">
+    <value>該伺服器已不存在，應用程式將使用主伺服器。</value>
+  </data>
+  <data name="AppRouteUnsupported" xml:space="preserve">
+    <value>目前的核心不支援該伺服器，應用程式將使用主伺服器。</value>
+  </data>
+  <data name="AppRouteNotInTun" xml:space="preserve">
+    <value>開啟 TUN 時應用程式將使用主伺服器，因為 sing-box 不支援該伺服器。</value>
+  </data>
+  <data name="MsgAppRouteNotFound" xml:space="preserve">
+    <value>ByPass，{0}：找不到伺服器 {1}，將使用主伺服器。</value>
+  </data>
+  <data name="MsgAppRouteError" xml:space="preserve">
+    <value>ByPass，{0}：該核心無法使用伺服器 {1}，將使用主伺服器。{2}</value>
   </data>
 </root>

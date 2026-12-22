@@ -38,15 +38,25 @@ public partial class CoreConfigV2rayService
             if (_coreConfig.routing?.rules != null)
             {
                 // Per-app rules, after the DNS rule above. They also cover apps that use the system proxy.
-                var directProcesses = TunDirectProcessUtils.ToXrayProcess(
-                    TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.Bypass));
-                if (directProcesses.Count > 0)
+                foreach (var step in AppRouteHandler.GetSteps(_config.TunModeItem))
                 {
+                    var processes = TunDirectProcessUtils.ToXrayProcess(step.Entries);
+                    if (step.Route != null)
+                    {
+                        // The router and other devices at home cannot be reached through a server
+                        _coreConfig.routing.rules.Add(new()
+                        {
+                            type = "field",
+                            ip = [.. Global.PrivateIPs],
+                            process = processes,
+                            outboundTag = Global.DirectTag,
+                        });
+                    }
                     _coreConfig.routing.rules.Add(new()
                     {
                         type = "field",
-                        process = directProcesses,
-                        outboundTag = Global.DirectTag,
+                        process = processes,
+                        outboundTag = step.Route == null ? Global.DirectTag : GenAppRouteOutbound(step.Route),
                     });
                 }
                 var userRulesStart = _coreConfig.routing.rules.Count;
@@ -250,8 +260,19 @@ public partial class CoreConfigV2rayService
             return outboundTag;
         }
 
-        var node = context.AllProxiesMap.GetValueOrDefault($"remark:{outboundTag}");
+        return GenNodeOutbound(context.AllProxiesMap.GetValueOrDefault($"remark:{outboundTag}"));
+    }
 
+    private string GenAppRouteOutbound(AppRouteItem route)
+    {
+        return GenNodeOutbound(context.AllProxiesMap.GetValueOrDefault(AppRouteHandler.GetKey(route)));
+    }
+
+    /// <summary>
+    /// Adds the outbounds of another server. Without a usable one it is the main server.
+    /// </summary>
+    private string GenNodeOutbound(ProfileItem? node)
+    {
         if (node == null
             || (!Global.XraySupportConfigType.Contains(node.ConfigType)
             && !node.ConfigType.IsGroupType()

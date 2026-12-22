@@ -17,6 +17,8 @@ here and not to them.
   format if it is available. You can change it under Theme.
 - **ByPass.** A page of its own for per-app rules, with two modes: the apps you pick skip the VPN, or only the
   apps you pick use it. Add installed or running apps, a program file, a name, or a whole game folder.
+- **A server for each app.** On the ByPass page an app can also use a server of its own, for example the browser one in the
+  Netherlands and a chat app one in Germany, while everything else stays on the main server.
 - **Servers in groups.** The All list is grouped by subscription, and servers without one are under No Sub.
   Groups can be collapsed and moved up or down.
 - **Safer updates.** A new core is downloaded, compared with its published hash and tried with your configuration before
@@ -90,7 +92,7 @@ UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. �
 
 این برنامه نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
-**تفاوت‌ها:** رابط جدید با تم تیره و روشن، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند)، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
+**تفاوت‌ها:** رابط جدید با تم تیره و روشن، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
 
 **نصب:** فایل `UtCY-Setup-x64.exe` را از [صفحهٔ انتشار](https://github.com/Utady/UtCY/releases/latest) بگیرید و اجرا کنید. چون فایل امضای دیجیتال پولی ندارد، ممکن است ویندوز هشدار بدهد. در این صورت *More info* و بعد *Run anyway* را بزنید.
 
