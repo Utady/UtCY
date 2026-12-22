@@ -22,7 +22,7 @@ here and not to them.
 - **A server for each app.** On the ByPass page an app can also use a server of its own, for example the browser one in the
   Netherlands and a chat app one in Germany, while everything else stays on the main server.
 - **Servers in groups.** The All list is grouped by subscription, and servers without one are under No Sub.
-  Groups can be collapsed and moved up or down.
+  Each group is a drawer that can be closed and moved up or down, and UtCY remembers which ones were closed.
 - **Safer updates.** A new core is downloaded, compared with its published hash and tried with your configuration before
   it replaces the old one. If anything fails, the old one stays. Rule files are checked one by one.
 - **Less memory in the tray.** See the numbers below.

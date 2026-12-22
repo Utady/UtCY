@@ -190,6 +190,19 @@
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Setter Property="ItemContainerStyle" Value="{StaticResource UtComboItem}" />
             </Style>
+            <!--  In the bar at the top, with its label inside the box (UtBarLabel)  -->
+            <Style
+                x:Key="UtBarComboBox"
+                BasedOn="{StaticResource DefComboBox}"
+                TargetType="{x:Type ComboBox}">
+                <Setter Property="Height" Value="{StaticResource Ut.BarHeight}" />
+                <Setter Property="Padding" Value="14,27,8,6" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
+                <Setter Property="Background" Value="{DynamicResource Ut.Hover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ut.SwitchOff}" />
+                <Setter Property="materialDesign:TextFieldAssist.TextFieldCornerRadius" Value="12" />
+            </Style>
             <Style
                 x:Key="DefDataGrid"
                 BasedOn="{StaticResource MaterialDesignDataGrid}"

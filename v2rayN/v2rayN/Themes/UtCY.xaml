@@ -473,61 +473,75 @@
     </Style>
 
     <!--  Large TUN button. Both texts take their space, so the width does not change with the state  -->
+    <!--  Bar at the top: the TUN button and the two drop-downs have the same box  -->
+    <system:Double x:Key="Ut.BarHeight">56</system:Double>
+
+    <Style x:Key="UtBarLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="Margin" Value="15,9,30,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ut.TextMuted}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
     <Style x:Key="UtTunButton" TargetType="{x:Type ToggleButton}">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="MinWidth" Value="224" />
-        <Setter Property="Height" Value="64" />
+        <Setter Property="Height" Value="{StaticResource Ut.BarHeight}" />
         <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
-                    <Border
-                        x:Name="Ring"
-                        Padding="2"
-                        BorderBrush="Transparent"
-                        BorderThickness="2"
-                        CornerRadius="16">
-                        <Grid>
-                            <Border
-                                x:Name="Off"
-                                Background="{DynamicResource Ut.Hover}"
-                                BorderBrush="{DynamicResource Ut.SwitchOff}"
-                                BorderThickness="1"
-                                CornerRadius="12" />
-                            <Border
-                                x:Name="On"
-                                Background="{DynamicResource Ut.Accent}"
-                                CornerRadius="12"
-                                Opacity="0" />
-                            <StackPanel
-                                Margin="18,0,22,0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Orientation="Horizontal">
+                    <Grid x:Name="Box">
+                        <Border
+                            x:Name="Ring"
+                            Margin="-4"
+                            BorderBrush="Transparent"
+                            BorderThickness="2"
+                            CornerRadius="16" />
+                        <Border
+                            x:Name="Off"
+                            Background="{DynamicResource Ut.Hover}"
+                            BorderBrush="{DynamicResource Ut.SwitchOff}"
+                            BorderThickness="1"
+                            CornerRadius="12" />
+                        <Border
+                            x:Name="On"
+                            Background="{DynamicResource Ut.Accent}"
+                            CornerRadius="12"
+                            Opacity="0" />
+                        <!--  Gets smaller instead of being cut off in a narrow window  -->
+                        <Viewbox
+                            Margin="10,0,14,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            StretchDirection="DownOnly">
+                            <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon
                                     x:Name="Icon"
-                                    Width="26"
-                                    Height="26"
-                                    Margin="0,0,12,0"
+                                    Width="24"
+                                    Height="24"
+                                    Margin="0,0,10,0"
                                     VerticalAlignment="Center"
                                     Kind="Power" />
                                 <Grid VerticalAlignment="Center">
                                     <TextBlock
                                         x:Name="OffText"
-                                        FontSize="18"
+                                        FontSize="17"
                                         FontWeight="SemiBold"
                                         Text="{x:Static resx:ResUI.TbTunDisabled}" />
                                     <TextBlock
                                         x:Name="OnText"
-                                        FontSize="18"
+                                        FontSize="17"
                                         FontWeight="SemiBold"
                                         Text="{x:Static resx:ResUI.TbTunEnabled}"
                                         Visibility="Hidden" />
                                 </Grid>
                             </StackPanel>
-                        </Grid>
-                    </Border>
+                        </Viewbox>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Off" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
@@ -561,13 +575,13 @@
                             <Setter TargetName="OnText" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Ring" Property="Opacity" Value="0.85" />
+                            <Setter TargetName="Box" Property="Opacity" Value="0.85" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Ring" Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Box" Property="Opacity" Value="0.4" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -639,17 +653,13 @@
 
     <!--  Tables  -->
     <Style x:Key="UtDataGridRow" TargetType="{x:Type DataGridRow}">
+        <Setter Property="Padding" Value="0,1" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="MinHeight" Value="34" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DataGridRow}">
-                    <Border
-                        x:Name="DGR_Border"
-                        Margin="0,1"
-                        Background="{TemplateBinding Background}"
-                        CornerRadius="{StaticResource Ut.Radius}"
-                        SnapsToDevicePixels="True">
+                    <Border Background="Transparent" SnapsToDevicePixels="True">
                         <SelectiveScrollingGrid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -659,6 +669,19 @@
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
+                            <!--  Stays in view while the columns are scrolled sideways, Padding keeps it off the edges  -->
+                            <Grid
+                                Grid.RowSpan="2"
+                                Grid.ColumnSpan="2"
+                                Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                HorizontalAlignment="Left"
+                                SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical">
+                                <Border
+                                    x:Name="DGR_Border"
+                                    Margin="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{StaticResource Ut.Radius}" />
+                            </Grid>
                             <DataGridCellsPresenter
                                 Grid.Column="1"
                                 ItemsPanel="{TemplateBinding ItemsPanel}"
@@ -683,6 +706,18 @@
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{DynamicResource Ut.Accent}" />
             </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  List of servers: inside the drawer of a group when there are groups  -->
+    <Style
+        x:Key="UtServerRow"
+        BasedOn="{StaticResource UtDataGridRow}"
+        TargetType="{x:Type DataGridRow}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsGrouping, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" Value="True">
+                <Setter Property="Padding" Value="16,1" />
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 
@@ -796,7 +831,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DataGridRowHeader}">
-                    <Grid Background="Transparent">
+                    <Grid x:Name="Host" Background="Transparent">
                         <ContentPresenter
                             x:Name="Number"
                             HorizontalAlignment="Center"
@@ -812,6 +847,9 @@
                             Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsGrouping, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" Value="True">
+                            <Setter TargetName="Host" Property="Margin" Value="14,0,0,0" />
+                        </DataTrigger>
                         <DataTrigger Binding="{Binding IsActive}" Value="True">
                             <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
@@ -842,40 +880,55 @@
     </Style>
 
     <!--  Header of a server group, click to collapse  -->
+    <!--  A subscription in the list of servers: a bar, and its servers in a drawer that comes out from under it  -->
     <Style x:Key="UtGroupHeader" TargetType="{x:Type ToggleButton}">
         <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="Height" Value="40" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
                     <Border
                         x:Name="Bg"
-                        Padding="6,4,10,4"
-                        Background="Transparent"
-                        BorderBrush="Transparent"
-                        BorderThickness="1.5"
-                        CornerRadius="{StaticResource Ut.Radius}"
+                        Padding="12,0,76,0"
+                        Background="{DynamicResource Ut.Card}"
+                        BorderBrush="{DynamicResource Ut.Border}"
+                        BorderThickness="1"
+                        CornerRadius="10"
                         TextElement.Foreground="{TemplateBinding Foreground}">
-                        <StackPanel Orientation="Horizontal">
+                        <DockPanel VerticalAlignment="Center">
                             <materialDesign:PackIcon
                                 x:Name="Chevron"
-                                Width="18"
-                                Height="18"
+                                Width="20"
+                                Height="20"
                                 Margin="0,0,8,0"
                                 VerticalAlignment="Center"
                                 Foreground="{DynamicResource Ut.Accent}"
-                                Kind="ChevronDown" />
+                                Kind="ChevronRight" />
+                            <materialDesign:PackIcon
+                                x:Name="Folder"
+                                Width="18"
+                                Height="18"
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource Ut.Accent}"
+                                Kind="FolderOutline" />
                             <ContentPresenter VerticalAlignment="Center" />
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="FlowDirection" Value="RightToLeft">
+                            <Setter TargetName="Chevron" Property="Kind" Value="ChevronLeft" />
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Chevron" Property="Kind" Value="ChevronUp" />
+                            <Setter TargetName="Chevron" Property="Kind" Value="ChevronDown" />
+                            <Setter TargetName="Folder" Property="Kind" Value="FolderOpenOutline" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Hover}" />
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Ut.SwitchOff}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Ut.Hover}" />
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
@@ -896,11 +949,49 @@
                         <!--  The list looks for this name to measure the header while it virtualizes  -->
                         <Border
                             x:Name="HeaderSite"
-                            Padding="4,6,4,2"
+                            Padding="0,8,0,0"
                             Background="Transparent">
-                            <ContentPresenter ContentSource="Header" />
+                            <SelectiveScrollingGrid>
+                                <ContentPresenter
+                                    Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                    HorizontalAlignment="Left"
+                                    ContentSource="Header"
+                                    SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" />
+                            </SelectiveScrollingGrid>
                         </Border>
-                        <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" />
+                        <SelectiveScrollingGrid x:Name="ExpandSite" Visibility="Collapsed">
+                            <!--  The drawer is as wide as the view, only the columns scroll sideways in it  -->
+                            <Grid
+                                Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                HorizontalAlignment="Left"
+                                SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical">
+                                <Border
+                                    Margin="12,0"
+                                    Background="{DynamicResource Ut.Window}"
+                                    CornerRadius="0,0,12,12" />
+                            </Grid>
+                            <ContentPresenter Margin="0,4" />
+                            <Grid
+                                Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
+                                HorizontalAlignment="Left"
+                                IsHitTestVisible="False"
+                                SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical">
+                                <Border
+                                    Width="4"
+                                    Margin="0,0,12,12"
+                                    HorizontalAlignment="Right"
+                                    Background="{DynamicResource Ut.Window}" />
+                                <Border
+                                    Width="12"
+                                    HorizontalAlignment="Right"
+                                    Background="{DynamicResource Ut.Card}" />
+                                <Border
+                                    Margin="12,0"
+                                    BorderBrush="{DynamicResource Ut.SwitchOff}"
+                                    BorderThickness="1,0,1,1"
+                                    CornerRadius="0,0,12,12" />
+                            </Grid>
+                        </SelectiveScrollingGrid>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsExpanded" Value="True">

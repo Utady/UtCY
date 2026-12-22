@@ -38,6 +38,22 @@ public class ServerGroupTests
     }
 
     [Test]
+    [Arguments(null, "", "")]
+    [Arguments(null, "a", "a")]
+    [Arguments("a", "", "")]
+    [Arguments("b", "a", "b,a")]
+    [Arguments("b,-", "", "b")]
+    [Arguments("deleted,b", "-", "b,-")]
+    public async Task GetCollapsed_ShouldKeepGroupsThatAreNotListed(string? saved, string collapsed, string expected)
+    {
+        // B has no server right now, so the list does not show it and the user cannot have opened it
+        var listed = new[] { "a", "c", ServerGroupHandler.NoSubId }
+            .Select(id => new ServerGroupModel { Id = id, IsExpanded = !collapsed.Split(',').Contains(id.Length == 0 ? "-" : id) });
+
+        await Show(ServerGroupHandler.GetCollapsed(saved?.Split(',').Select(t => t == "-" ? "" : t), listed, _subs)).Should().BeEqualTo(expected);
+    }
+
+    [Test]
     public async Task Move_ShouldSkipGroupsWithoutServers()
     {
         var order = ServerGroupHandler.GetOrder(_subs, null);

@@ -118,7 +118,7 @@
                 Focusable="True"
                 HeadersVisibility="All"
                 IsReadOnly="True"
-                RowHeaderWidth="40"
+                RowHeaderWidth="48"
                 CellStyle="{StaticResource UtActiveCell}"
                 RowHeaderStyle="{StaticResource UtServerRowHeader}"
                 Style="{StaticResource DefDataGrid}"
@@ -133,46 +133,54 @@
                                             <!--  The expander makes the header reachable for screen readers  -->
                                             <Expander IsExpanded="{Binding Name.IsExpanded}" Style="{StaticResource UtGroupExpander}">
                                                 <Expander.Header>
-                                                    <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
+                                                    <Grid>
                                                         <ToggleButton
                                                             AutomationProperties.Name="{Binding Name.Name}"
                                                             IsChecked="{Binding Name.IsExpanded}"
                                                             Style="{StaticResource UtGroupHeader}">
-                                                            <StackPanel Orientation="Horizontal">
+                                                            <DockPanel HorizontalAlignment="Left">
                                                                 <TextBlock
-                                                                    FontSize="{DynamicResource StdFontSize}"
-                                                                    FontWeight="SemiBold"
-                                                                    Text="{Binding Name.Name}" />
-                                                                <TextBlock
+                                                                    DockPanel.Dock="Right"
                                                                     Margin="8,0,0,0"
                                                                     FontSize="{DynamicResource StdFontSize}"
                                                                     Foreground="{DynamicResource Ut.TextMuted}"
                                                                     Text="{Binding ItemCount}" />
-                                                            </StackPanel>
+                                                                <TextBlock
+                                                                    FontSize="{DynamicResource StdFontSize}"
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{Binding Name.Name}"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                            </DockPanel>
                                                         </ToggleButton>
-                                                        <Button
-                                                            Width="26"
-                                                            Height="26"
-                                                            AutomationProperties.Name="{x:Static resx:ResUI.GroupMoveUp}"
-                                                            Click="GroupMoveUp_Click"
-                                                            IsEnabled="{Binding Name.CanMoveUp}"
-                                                            Style="{StaticResource UtIconButton}"
-                                                            Tag="{Binding Name}"
-                                                            ToolTip="{x:Static resx:ResUI.GroupMoveUp}">
-                                                            <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowUp" />
-                                                        </Button>
-                                                        <Button
-                                                            Width="26"
-                                                            Height="26"
-                                                            AutomationProperties.Name="{x:Static resx:ResUI.GroupMoveDown}"
-                                                            Click="GroupMoveDown_Click"
-                                                            IsEnabled="{Binding Name.CanMoveDown}"
-                                                            Style="{StaticResource UtIconButton}"
-                                                            Tag="{Binding Name}"
-                                                            ToolTip="{x:Static resx:ResUI.GroupMoveDown}">
-                                                            <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowDown" />
-                                                        </Button>
-                                                    </StackPanel>
+                                                        <StackPanel
+                                                            Margin="0,0,10,0"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            Orientation="Horizontal">
+                                                            <Button
+                                                                Width="26"
+                                                                Height="26"
+                                                                AutomationProperties.Name="{x:Static resx:ResUI.GroupMoveUp}"
+                                                                Click="GroupMoveUp_Click"
+                                                                IsEnabled="{Binding Name.CanMoveUp}"
+                                                                Style="{StaticResource UtIconButton}"
+                                                                Tag="{Binding Name}"
+                                                                ToolTip="{x:Static resx:ResUI.GroupMoveUp}">
+                                                                <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowUp" />
+                                                            </Button>
+                                                            <Button
+                                                                Width="26"
+                                                                Height="26"
+                                                                AutomationProperties.Name="{x:Static resx:ResUI.GroupMoveDown}"
+                                                                Click="GroupMoveDown_Click"
+                                                                IsEnabled="{Binding Name.CanMoveDown}"
+                                                                Style="{StaticResource UtIconButton}"
+                                                                Tag="{Binding Name}"
+                                                                ToolTip="{x:Static resx:ResUI.GroupMoveDown}">
+                                                                <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowDown" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
                                                 </Expander.Header>
                                                 <ItemsPresenter />
                                             </Expander>
@@ -340,7 +348,7 @@
                     </ContextMenu>
                 </DataGrid.ContextMenu>
                 <DataGrid.RowStyle>
-                    <Style BasedOn="{StaticResource UtDataGridRow}" TargetType="DataGridRow">
+                    <Style BasedOn="{StaticResource UtServerRow}" TargetType="DataGridRow">
                         <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick" />
                     </Style>
                 </DataGrid.RowStyle>

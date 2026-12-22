@@ -23,6 +23,22 @@ public static class ServerGroupHandler
     }
 
     /// <summary>
+    /// Ids of the collapsed groups. A group that was not listed so far, because it has no server right now
+    /// or none that matches the filter, keeps its state. Deleted subscriptions are left out.
+    /// </summary>
+    public static List<string> GetCollapsed(IEnumerable<string>? saved, IEnumerable<ServerGroupModel> listed, IEnumerable<SubItem> subItems)
+    {
+        var groups = listed.ToList();
+        var known = subItems.Select(t => t.Id).Append(NoSubId).ToHashSet();
+        return (saved ?? [])
+            .Where(id => groups.All(t => t.Id != id))
+            .Concat(groups.Where(t => !t.IsExpanded).Select(t => t.Id))
+            .Where(known.Contains)
+            .Distinct()
+            .ToList();
+    }
+
+    /// <summary>
     /// Moves a group past its nearest neighbour that is visible. Returns null when it is already at the edge.
     /// </summary>
     public static List<string>? Move(List<string> order, ICollection<string> visibleIds, string id, bool up)

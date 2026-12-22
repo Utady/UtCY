@@ -472,7 +472,8 @@ public partial class ProfilesViewModel : MyReactiveObject
     /// </summary>
     private async Task SaveGroupState()
     {
-        _config.UiItem.CollapsedGroups = _groups.Values.Where(t => !t.IsExpanded).Select(t => t.Id).ToList();
+        _config.UiItem.CollapsedGroups = ServerGroupHandler.GetCollapsed(
+            _config.UiItem.CollapsedGroups, _groups.Values, await AppManager.Instance.SubItems() ?? []);
         await ConfigHandler.SaveConfig(_config);
     }
 
