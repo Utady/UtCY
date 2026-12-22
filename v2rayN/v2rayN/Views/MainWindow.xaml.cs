@@ -12,12 +12,14 @@ public partial class MainWindow
     private readonly SingleReplaceableDisposable _layoutBindingsDisposable = new();
     private CheckUpdateView? _checkUpdateView;
     private BackupAndRestoreView? _backupAndRestoreView;
+    private bool _isLogShown;
 
     public MainWindow()
     {
         InitializeComponent();
 
         _config = AppManager.Instance.Config;
+        _isLogShown = _config.UiItem.ShowLog;
         ThreadPool.RegisterWaitForSingleObject(App.ProgramStarted, OnProgramStarted, null, -1, false);
 
         App.Current.SessionEnding += Current_SessionEnding;
@@ -85,6 +87,12 @@ public partial class MainWindow
             this.WhenAnyValue(v => v.ViewModel.MainGirdOrientation)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(UpdateLayout)
+                .DisposeWith(disposables);
+
+            this.Bind(ViewModel, vm => vm.ShowLog, v => v.menuShowLog.IsChecked).DisposeWith(disposables);
+            this.WhenAnyValue(v => v.ViewModel.ShowLog)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(ShowLogPanel)
                 .DisposeWith(disposables);
 
             this.WhenAnyValue(v => v.ViewModel.StatusBarViewModel)
@@ -347,32 +355,71 @@ public partial class MainWindow
 
     private void RestoreUI()
     {
-        if (_config.UiItem.MainGirdHeight1 > 0 && _config.UiItem.MainGirdHeight2 > 0)
+        var isSaved = _config.UiItem.MainGirdHeight1 > 0 && _config.UiItem.MainGirdHeight2 > 0;
+        var visibility = _isLogShown ? Visibility.Visible : Visibility.Collapsed;
+        var gap = new GridLength(_isLogShown ? 12 : 0);
+
+        if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
         {
-            if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
+            gridMain.ColumnDefinitions[0].Width = new GridLength(isSaved ? _config.UiItem.MainGirdHeight1 : 1, GridUnitType.Star);
+            gridMain.ColumnDefinitions[1].Width = gap;
+            gridMain.ColumnDefinitions[2].Width = GetLogSize(1);
+            splitLog.Visibility = bdLog.Visibility = visibility;
+        }
+        else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
+        {
+            gridMain1.RowDefinitions[0].Height = new GridLength(isSaved ? _config.UiItem.MainGirdHeight1 : 2, GridUnitType.Star);
+            gridMain1.RowDefinitions[1].Height = gap;
+            gridMain1.RowDefinitions[2].Height = GetLogSize(1);
+            splitLog1.Visibility = bdLog1.Visibility = visibility;
+        }
+        else
+        {
+            tabMsgView2.Visibility = visibility;
+            if (!_isLogShown && tabMain2.SelectedItem == tabMsgView2)
             {
-                gridMain.ColumnDefinitions[0].Width = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
-                gridMain.ColumnDefinitions[2].Width = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
-            }
-            else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
-            {
-                gridMain1.RowDefinitions[0].Height = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
-                gridMain1.RowDefinitions[2].Height = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
+                tabMain2.SelectedItem = tabProfiles2;
             }
         }
+
+        GridLength GetLogSize(double standard)
+        {
+            return _isLogShown ? new GridLength(isSaved ? _config.UiItem.MainGirdHeight2 : standard, GridUnitType.Star) : new GridLength(0);
+        }
+    }
+
+    /// <summary>
+    /// Without the log the servers get the whole space. The size of the log is kept for the next time.
+    /// </summary>
+    private void ShowLogPanel(bool show)
+    {
+        if (_isLogShown == show)
+        {
+            return;
+        }
+        StorageGridSize();
+        _isLogShown = show;
+        RestoreUI();
     }
 
     private void StorageUI()
     {
         ConfigHandler.SaveWindowSizeItem(_config, GetType().Name, Width, Height);
+        StorageGridSize();
+    }
 
-        if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
+    private void StorageGridSize()
+    {
+        var (servers, log) = _config.UiItem.MainGirdOrientation switch
         {
-            ConfigHandler.SaveMainGirdHeight(_config, gridMain.ColumnDefinitions[0].ActualWidth, gridMain.ColumnDefinitions[2].ActualWidth);
-        }
-        else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
+            EGirdOrientation.Horizontal => (gridMain.ColumnDefinitions[0].ActualWidth, gridMain.ColumnDefinitions[2].ActualWidth),
+            EGirdOrientation.Vertical => (gridMain1.RowDefinitions[0].ActualHeight, gridMain1.RowDefinitions[2].ActualHeight),
+            _ => (0, 0)
+        };
+        // Both are 0 before the window is drawn, and the log is 0 while it is hidden
+        if (_isLogShown && servers > 0 && log > 0)
         {
-            ConfigHandler.SaveMainGirdHeight(_config, gridMain1.RowDefinitions[0].ActualHeight, gridMain1.RowDefinitions[2].ActualHeight);
+            ConfigHandler.SaveMainGirdHeight(_config, servers, log);
         }
     }
 

@@ -5725,6 +5725,24 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Show Log 的本地化字符串。
+        /// </summary>
+        public static string menuShowLog {
+            get {
+                return ResourceManager.GetString("menuShowLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No answer 的本地化字符串。
+        /// </summary>
+        public static string PingNoAnswer {
+            get {
+                return ResourceManager.GetString("PingNoAnswer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 The file could not be verified, so it was not installed. 的本地化字符串。
         /// </summary>
         public static string MsgUpdateNoHash {

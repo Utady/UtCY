@@ -34,7 +34,7 @@ public partial class MsgViewModel : MyReactiveObject
         this.WhenActivated(disposables =>
         {
             Signal.Every(TimeSpan.FromSeconds(1))
-                .Where(_ => AutoRefresh && AppManager.Instance.ShowInTaskbar)
+                .Where(_ => AutoRefresh && AppManager.Instance.ShowInTaskbar && _config.UiItem.ShowLog)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(_ => FlushQueueToView())
                 .DisposeWith(disposables);

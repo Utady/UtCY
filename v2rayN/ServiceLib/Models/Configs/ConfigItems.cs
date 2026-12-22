@@ -105,6 +105,11 @@ public class UIItem
     public List<WindowSizeItem> WindowSizeItem { get; set; }
     public bool HideColumnIpInfo { get; set; }
 
+    /// <summary>
+    /// The panel with the log under or next to the servers
+    /// </summary>
+    public bool ShowLog { get; set; } = true;
+
     // Groups of the "All" list. The order is SubItem.Sort, this is the place of "No Sub" in it (null = last)
     public int? NoSubGroupSort { get; set; }
 

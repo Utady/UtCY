@@ -1990,6 +1990,12 @@
   <data name="MsgUpdateDamaged" xml:space="preserve">
     <value>下載的檔案已損毀</value>
   </data>
+  <data name="menuShowLog" xml:space="preserve">
+    <value>顯示日誌</value>
+  </data>
+  <data name="PingNoAnswer" xml:space="preserve">
+    <value>無回應</value>
+  </data>
   <data name="MsgUpdateNoHash" xml:space="preserve">
     <value>無法驗證檔案，因此未安裝。</value>
   </data>

@@ -1,9 +1,16 @@
-; UtCY installer. Built by tools/build-installer.ps1, which prepares the "stage" folder.
+; UtCY installers. Built by tools/build-installer.ps1, which prepares the "stage" folder:
+;   app      the files of UtCY, in both installers
+;   runtime  .NET, only in the full installer
+;   bin      cores and rule files, only in the full installer
+; With /DUpdateOnly it makes the small installer for a folder that has the last two already.
 #ifndef AppVersion
   #error Pass /DAppVersion=x.y.z
 #endif
 #ifndef Stage
   #error Pass /DStage=<folder with the files to install>
+#endif
+#ifndef RuntimeId
+  #error Pass /DRuntimeId=<text of runtime\runtime.id>
 #endif
 
 [Setup]
@@ -21,13 +28,18 @@ VersionInfoDescription=UtCY Setup
 DefaultDirName={localappdata}\Programs\UtCY
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
+#ifdef UpdateOnly
+DisableDirPage=yes
+OutputBaseFilename=UtCY-Update-x64
+#else
 DisableDirPage=auto
-DisableWelcomePage=no
 LicenseFile=..\LICENSE
+OutputBaseFilename=UtCY-Setup-x64
+#endif
+DisableWelcomePage=no
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.17763
-OutputBaseFilename=UtCY-Setup-x64
 SetupIconFile=..\v2rayN\v2rayN\Resources\UtCY.ico
 UninstallDisplayIcon={app}\UtCY.exe
 UninstallDisplayName=UtCY
@@ -44,11 +56,14 @@ RestartApplications=no
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "\bin\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Stage}\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+#ifndef UpdateOnly
+Source: "{#Stage}\runtime\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Cores and rule files are updated from inside the app, so an upgrade leaves the existing ones alone.
 Source: "{#Stage}\bin\*"; DestDir: "{app}\bin"; Excludes: "\mihomo\*"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
 ; The update of mihomo inside the app brings an exe with another name.
 Source: "{#Stage}\bin\mihomo\*"; DestDir: "{app}\bin\mihomo"; Flags: onlyifdoesntexist; Check: not HasNewerMihomo
+#endif
 
 [Icons]
 Name: "{autoprograms}\UtCY"; Filename: "{app}\UtCY.exe"; WorkingDir: "{app}"
@@ -111,9 +126,31 @@ end;
 const
   RunningText = 'UtCY is running. Right-click its icon next to the clock, choose Exit, and then click Retry.';
 
+#ifdef UpdateOnly
+// What the small installer leaves out must be there already, and be the .NET it was built for.
+function IsComplete: Boolean;
+var
+  Id: AnsiString;
+  Bin: String;
+begin
+  Bin := ExpandConstant('{app}\bin\');
+  Result := FileExists(ExpandConstant('{app}\UtCY.exe'))
+    and LoadStringFromFile(ExpandConstant('{app}\runtime.id'), Id) and (Trim(String(Id)) = '{#RuntimeId}')
+    and FileExists(Bin + 'xray\xray.exe') and FileExists(Bin + 'sing_box\sing-box.exe')
+    and (FileExists(Bin + 'mihomo\mihomo.exe') or HasNewerMihomo);
+end;
+#endif
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
+#ifdef UpdateOnly
+  if not IsComplete then
+  begin
+    Result := 'This small update does not fit the installed version. Please use UtCY-Setup-x64.exe, it keeps your servers and settings.';
+    exit;
+  end;
+#endif
   if WizardSilent then
   begin
     if not WaitForExit(30) then
@@ -130,11 +167,49 @@ end;
 
 var
   Installed: Boolean;
+  OldFiles: TArrayOfString;
+
+// files.txt lists the files of UtCY and .NET. Whatever the previous version had and this one has not is deleted,
+// so the folder does not grow with every update. Cores, rule files and settings are never in the list.
+procedure RemoveOldFiles;
+var
+  NewFiles: TArrayOfString;
+  I, J: Integer;
+  Name: String;
+  Found: Boolean;
+begin
+  if not LoadStringsFromFile(ExpandConstant('{app}\files.txt'), NewFiles) or (GetArrayLength(NewFiles) = 0) then
+    exit;
+  for I := 0 to GetArrayLength(OldFiles) - 1 do
+  begin
+    Name := Lowercase(Trim(OldFiles[I]));
+    if (Name = '') or (Pos('..', Name) > 0) or (Pos(':', Name) > 0) or (Pos('\', Name) = 1) or (Pos('/', Name) > 0)
+      or (Pos('bin\', Name) = 1) or (Pos('gui', Name) = 1) then
+      continue;
+    Found := False;
+    for J := 0 to GetArrayLength(NewFiles) - 1 do
+      if Lowercase(Trim(NewFiles[J])) = Name then
+      begin
+        Found := True;
+        break;
+      end;
+    if Found then
+      continue;
+    DeleteFile(ExpandConstant('{app}\') + Name);
+    if Pos('\', Name) > 0 then
+      RemoveDir(ExtractFileDir(ExpandConstant('{app}\') + Name));
+  end;
+end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssInstall then
+    LoadStringsFromFile(ExpandConstant('{app}\files.txt'), OldFiles);
   if CurStep = ssPostInstall then
+  begin
     Installed := True;
+    RemoveOldFiles;
+  end;
 end;
 
 // The app has closed itself for the update, so it is opened again when the update could not be installed.

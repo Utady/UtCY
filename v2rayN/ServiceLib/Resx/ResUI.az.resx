@@ -1899,4 +1899,10 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
   <data name="TbSortingProcess" xml:space="preserve">
     <value>Proses</value>
   </data>
+  <data name="menuShowLog" xml:space="preserve">
+    <value>Jurnalı göstər</value>
+  </data>
+  <data name="PingNoAnswer" xml:space="preserve">
+    <value>Cavab yoxdur</value>
+  </data>
 </root>

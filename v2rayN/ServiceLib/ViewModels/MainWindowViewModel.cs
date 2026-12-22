@@ -85,6 +85,8 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     [Reactive] public partial EGirdOrientation MainGirdOrientation { get; set; }
 
+    [Reactive] public partial bool ShowLog { get; set; }
+
     #endregion Menu
 
     #region Init
@@ -94,8 +96,12 @@ public partial class MainWindowViewModel : MyReactiveObject
         _config = AppManager.Instance.Config;
         BlIsWindows = Utils.IsWindows();
         MainGirdOrientation = _config.UiItem.MainGirdOrientation;
+        ShowLog = _config.UiItem.ShowLog;
 
         #region WhenAnyValue && ReactiveCommand
+
+        this.WhenAnyValue(x => x.ShowLog)
+            .SubscribeAsync(async _ => await SaveShowLog());
 
         //servers
         AddVmessServerCmd = ReactiveCommand.CreateFromTask(async () =>
@@ -589,6 +595,16 @@ public partial class MainWindowViewModel : MyReactiveObject
     #endregion Subscription
 
     #region Setting
+
+    private async Task SaveShowLog()
+    {
+        if (_config.UiItem.ShowLog == ShowLog)
+        {
+            return;
+        }
+        _config.UiItem.ShowLog = ShowLog;
+        await ConfigHandler.SaveConfig(_config);
+    }
 
     private async Task OptionSettingAsync()
     {

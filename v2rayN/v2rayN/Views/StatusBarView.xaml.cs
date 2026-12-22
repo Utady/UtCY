@@ -18,6 +18,7 @@ public partial class StatusBarView
         menuExit.Click += menuExit_Click;
         txtRunningServerDisplay.PreviewMouseDown += txtRunningInfoDisplay_MouseDoubleClick;
         txtRunningInfoDisplay.PreviewMouseDown += txtRunningInfoDisplay_MouseDoubleClick;
+        btnPing.Click += (_, _) => ViewModel?.TestServerAvailability();
 
         togEnableTun.Checked += (_, _) => ShowTun(true);
         togEnableTun.Unchecked += (_, _) => ShowTun(false);
@@ -61,7 +62,10 @@ public partial class StatusBarView
             this.OneWayBind(ViewModel, vm => vm.InboundDisplay, v => v.txtInboundDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.InboundLanDisplay, v => v.txtInboundLanDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.RunningServerDisplay, v => v.txtRunningServerDisplay.Text).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.RunningInfoDisplay, v => v.txtRunningInfoDisplay.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.RunningIpDisplay, v => v.txtRunningInfoDisplay.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.PingDisplay, v => v.btnPing.Content).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.PingLevel, v => v.btnPing.Tag).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.RunningInfoDisplay, v => v.btnPing.ToolTip).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.SpeedProxyDisplay, v => v.txtSpeedProxyDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.SpeedDirectDisplay, v => v.txtSpeedDirectDisplay.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.EnableTun, v => v.togEnableTun.IsChecked).DisposeWith(disposables);

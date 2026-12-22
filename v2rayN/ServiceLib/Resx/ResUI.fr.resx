@@ -1854,6 +1854,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgUpdateDamaged" xml:space="preserve">
     <value>le fichier téléchargé est endommagé</value>
   </data>
+  <data name="menuShowLog" xml:space="preserve">
+    <value>Afficher le journal</value>
+  </data>
+  <data name="PingNoAnswer" xml:space="preserve">
+    <value>Pas de réponse</value>
+  </data>
   <data name="MsgUpdateNoHash" xml:space="preserve">
     <value>Le fichier n’a pas pu être vérifié, il n’a donc pas été installé.</value>
   </data>

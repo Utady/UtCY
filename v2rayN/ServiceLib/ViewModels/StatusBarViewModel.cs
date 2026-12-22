@@ -11,6 +11,10 @@ public partial class StatusBarViewModel : MyReactiveObject
     private static readonly Lazy<StatusBarViewModel> _instance = new(() => new());
     public static StatusBarViewModel Instance => _instance.Value;
 
+    private const string PingTitle = "Ping";
+    private int _pingRun;
+    private string? _pingServerId;
+
     public EventChannel<string> SetDefaultServerRequested { get; } = new();
     public EventChannel<RxVoid> ReloadRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaScanRequested { get; } = new();
@@ -90,6 +94,15 @@ public partial class StatusBarViewModel : MyReactiveObject
     public partial string RunningInfoDisplay { get; set; }
 
     [Reactive]
+    public partial string RunningIpDisplay { get; set; }
+
+    [Reactive]
+    public partial string PingDisplay { get; set; }
+
+    [Reactive]
+    public partial EPingLevel PingLevel { get; set; }
+
+    [Reactive]
     public partial string SpeedProxyDisplay { get; set; }
 
     [Reactive]
@@ -109,6 +122,8 @@ public partial class StatusBarViewModel : MyReactiveObject
         SelectedRouting = new();
         SelectedServer = new();
         RunningServerToolTipText = GetRunningServerToolTipText("-");
+        RunningIpDisplay = string.Empty;
+        PingDisplay = PingTitle;
         BlSystemProxyPacVisible = Utils.IsWindows();
         BlIsNonWindows = Utils.IsNonWindows();
 
@@ -276,6 +291,13 @@ public partial class StatusBarViewModel : MyReactiveObject
             RunningServerDisplay = ResUI.CheckServerSettings;
             RunningServerToolTipText = GetRunningServerToolTipText(RunningServerDisplay);
         }
+
+        if (_pingServerId != running?.IndexId)
+        {
+            // The delay of another server must not stay next to the new name
+            _pingServerId = running?.IndexId;
+            ShowPing(Interlocked.Increment(ref _pingRun), EPingLevel.None, PingTitle, string.Empty);
+        }
     }
 
     private string GetRunningServerToolTipText(string serverInfo)
@@ -323,12 +345,16 @@ public partial class StatusBarViewModel : MyReactiveObject
             return null;
         }
 
+        _pingServerId = item.IndexId;
+        var run = Interlocked.Increment(ref _pingRun);
+        ShowPing(run, EPingLevel.Testing, ResUI.Speedtesting, string.Empty);
         await TestServerAvailabilitySub(ResUI.Speedtesting);
 
-        var result = await Task.Run(ConnectionHandler.RunAvailabilityCheck);
+        var result = await Task.Run(() => ConnectionHandler.RunAvailabilityCheck(delay => ShowDelay(run, delay)));
         var msg = string.Format(ResUI.TestMeOutput, result.Time, result.Ip);
 
         var ip = result.GetValidIp();
+        ShowDelay(run, result.Time, ip);
         if (ip.IsNotEmpty())
         {
             ProfileExManager.Instance.SetTestIpInfo(item.IndexId, ip);
@@ -341,6 +367,28 @@ public partial class StatusBarViewModel : MyReactiveObject
         NoticeManager.Instance.SendMessageEx(msg);
         await TestServerAvailabilitySub(msg);
         return result;
+    }
+
+    private void ShowDelay(int run, int delay, string? ip = null)
+    {
+        ShowPing(run, ConnectionHandler.GetPingLevel(delay), delay > 0 ? $"{delay} ms" : ResUI.PingNoAnswer, ip ?? string.Empty);
+    }
+
+    /// <summary>
+    /// A test that a newer one or another server has overtaken no longer changes the display
+    /// </summary>
+    private void ShowPing(int run, EPingLevel level, string text, string ip)
+    {
+        RxSchedulers.MainThreadScheduler.Schedule(() =>
+        {
+            if (run != _pingRun)
+            {
+                return;
+            }
+            PingLevel = level;
+            PingDisplay = text;
+            RunningIpDisplay = ip;
+        });
     }
 
     private async Task TestServerAvailabilitySub(string msg)

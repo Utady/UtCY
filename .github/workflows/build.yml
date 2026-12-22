@@ -49,4 +49,6 @@ jobs:
           path: |
             artifacts/UtCY-Setup-x64.exe
             artifacts/UtCY-Setup-x64.exe.sha256
+            artifacts/UtCY-Update-x64.exe
+            artifacts/UtCY-Update-x64.exe.sha256
           if-no-files-found: error

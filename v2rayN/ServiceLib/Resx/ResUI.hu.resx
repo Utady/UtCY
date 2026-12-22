@@ -1770,4 +1770,10 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuNewUpdate" xml:space="preserve">
     <value>New Update</value>
   </data>
+  <data name="menuShowLog" xml:space="preserve">
+    <value>Napló megjelenítése</value>
+  </data>
+  <data name="PingNoAnswer" xml:space="preserve">
+    <value>Nincs válasz</value>
+  </data>
 </root>

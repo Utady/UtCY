@@ -228,6 +228,39 @@ public static class FileUtils
     }
 
     /// <summary>
+    /// Deletes files and folders that were last changed before the given time.
+    /// </summary>
+    public static void DeleteLeftovers(string sourceDir, DateTime before)
+    {
+        if (!Directory.Exists(sourceDir))
+        {
+            return;
+        }
+        foreach (var entry in new DirectoryInfo(sourceDir).GetFileSystemInfos())
+        {
+            try
+            {
+                if (entry.LastWriteTime >= before || entry.CreationTime >= before)
+                {
+                    continue;
+                }
+                if (entry is DirectoryInfo folder)
+                {
+                    folder.Delete(true);
+                }
+                else
+                {
+                    entry.Delete();
+                }
+            }
+            catch
+            {
+                // Still in use, the next start tries again
+            }
+        }
+    }
+
+    /// <summary>
     /// Creates a Linux shell file with the specified contents.
     /// </summary>
     /// <param name="fileName"></param>

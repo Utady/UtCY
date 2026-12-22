@@ -12,7 +12,8 @@ here and not to them.
 ## What is different from v2rayN
 
 - **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
-  the top. That bar is dark green while TUN is on.
+  the top. That bar is dark green while TUN is on, and the ping is a large coloured badge in it.
+- **Show Log.** One tick in the sidebar hides the log, and the server list takes its place.
 - **Eight colour themes.** Navy + Orange, Dark, Light, Violet, Emerald, Sky, Ruby and Sand, or the choice of Windows.
   What is selected or switched on has the strong colour of the theme.
 - **Right-to-left layout in Persian.** On the first start UtCY uses the language of your Windows regional
@@ -26,7 +27,8 @@ here and not to them.
 - **Safer updates.** A new core is downloaded, compared with its published hash and tried with your configuration before
   it replaces the old one. If anything fails, the old one stays. Rule files are checked one by one.
 - **Less memory in the tray.** See the numbers below.
-- **One installer.** Cores and rule files are included. Updates from inside the app keep your servers and settings.
+- **One installer, small updates.** Cores and rule files are included in the installer. Later updates replace only the
+  files of the app itself (about 11 MB instead of more than 100 MB), and keep your servers, settings, cores and rule files.
 
 The protocols, subscriptions, routing, DNS, policy groups, speed tests, hotkeys and backups are the ones from v2rayN.
 Only the promotion link was removed from the menu.
@@ -38,7 +40,7 @@ Only the promotion link was removed from the menu.
 
 ## Install
 
-1. Download `UtCY-Setup-x64.exe` from [Releases](https://github.com/Utady/UtCY/releases/latest).
+1. Download `UtCY-Setup-x64.exe` (not `UtCY-Update-x64.exe`, which only updates an installed UtCY) from [Releases](https://github.com/Utady/UtCY/releases/latest).
 2. Run it. It installs for your user account and does not need administrator rights.
 
 You need 64-bit Windows 10 (1809) or later. TUN asks for administrator rights when you turn it on.
@@ -93,7 +95,7 @@ UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. �
 
 این برنامه نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
-**تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
+**تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، نمایش بزرگ و رنگی پینگ، پنهان کردن لاگ با یک تیک، آپدیت‌های کم‌حجم (حدود ۱۱ مگابایت)، و یک فایل نصب که همه‌چیز داخل آن است.
 
 **نصب:** فایل `UtCY-Setup-x64.exe` را از [صفحهٔ انتشار](https://github.com/Utady/UtCY/releases/latest) بگیرید و اجرا کنید. چون فایل امضای دیجیتال پولی ندارد، ممکن است ویندوز هشدار بدهد. در این صورت *More info* و بعد *Run anyway* را بزنید.
 

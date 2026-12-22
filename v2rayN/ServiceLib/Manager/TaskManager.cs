@@ -21,6 +21,7 @@ public class TaskManager
 
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
         var numOfExecuted = 1;
+        var started = DateTime.Now;
         while (await timer.WaitForNextTickAsync().ConfigureAwait(false))
         {
             //Execute once 1 minute
@@ -31,6 +32,12 @@ public class TaskManager
             catch (Exception ex)
             {
                 Logging.SaveLog("ScheduledTasks - UpdateTaskRunSubscription", ex);
+            }
+
+            //Execute once after the start, an installer that has opened the app is done by then
+            if (numOfExecuted == 1)
+            {
+                AppUpdateHandler.CleanUp(started);
             }
 
             //Execute once 20 minute

@@ -1992,6 +1992,12 @@
   <data name="MsgUpdateDamaged" xml:space="preserve">
     <value>загруженный файл повреждён</value>
   </data>
+  <data name="menuShowLog" xml:space="preserve">
+    <value>Показать журнал</value>
+  </data>
+  <data name="PingNoAnswer" xml:space="preserve">
+    <value>Нет ответа</value>
+  </data>
   <data name="MsgUpdateNoHash" xml:space="preserve">
     <value>Файл не удалось проверить, поэтому он не установлен.</value>
   </data>

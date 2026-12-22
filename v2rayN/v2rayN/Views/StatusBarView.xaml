@@ -82,6 +82,12 @@
                             Style="{StaticResource StatusbarItem}" />
                     </StackPanel>
 
+                    <Button
+                        x:Name="btnPing"
+                        Margin="16,0,8,0"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource UtPingButton}" />
+
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock
                             x:Name="txtRunningServerDisplay"
@@ -95,9 +101,20 @@
                             x:Name="txtRunningInfoDisplay"
                             Margin="0,3,0,0"
                             Cursor="Hand"
+                            HorizontalAlignment="Left"
+                            FlowDirection="LeftToRight"
                             Foreground="{DynamicResource Ut.TextMuted}"
-                            Style="{StaticResource StatusbarItem}"
-                            TextTrimming="CharacterEllipsis" />
+                            TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style BasedOn="{StaticResource StatusbarItem}" TargetType="{x:Type TextBlock}">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                 </DockPanel>
 

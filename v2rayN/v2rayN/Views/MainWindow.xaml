@@ -310,6 +310,16 @@
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem
+                            x:Name="menuShowLog"
+                            AutomationProperties.Name="{x:Static resx:ResUI.menuShowLog}"
+                            Header="{x:Static resx:ResUI.menuShowLog}"
+                            IsCheckable="True"
+                            Style="{StaticResource UtNavItem}">
+                            <MenuItem.Icon>
+                                <materialDesign:PackIcon Width="20" Height="20" Kind="TextBoxOutline" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem
                             x:Name="menuHelp"
                             AutomationProperties.Name="{x:Static resx:ResUI.menuHelp}"
                             Header="{x:Static resx:ResUI.menuHelp}"
@@ -342,10 +352,14 @@
                                 <ContentControl x:Name="tabProfiles" Focusable="False" />
                             </Border>
                             <GridSplitter
+                                x:Name="splitLog"
                                 Grid.Column="1"
                                 HorizontalAlignment="Stretch"
                                 Background="Transparent" />
-                            <Border Grid.Column="2" Style="{StaticResource UtCard}">
+                            <Border
+                                x:Name="bdLog"
+                                Grid.Column="2"
+                                Style="{StaticResource UtCard}">
                                 <TabControl x:Name="tabMain" Style="{StaticResource UtTabControl}">
                                     <TabItem x:Name="tabMsgView">
                                         <TabItem.Header>
@@ -384,10 +398,14 @@
                                 <ContentControl x:Name="tabProfiles1" Focusable="False" />
                             </Border>
                             <GridSplitter
+                                x:Name="splitLog1"
                                 Grid.Row="1"
                                 HorizontalAlignment="Stretch"
                                 Background="Transparent" />
-                            <Border Grid.Row="2" Style="{StaticResource UtCard}">
+                            <Border
+                                x:Name="bdLog1"
+                                Grid.Row="2"
+                                Style="{StaticResource UtCard}">
                                 <TabControl x:Name="tabMain1" Style="{StaticResource UtTabControl}">
                                     <TabItem x:Name="tabMsgView1">
                                         <TabItem.Header>

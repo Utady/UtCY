@@ -22,6 +22,12 @@ public partial class UpdateService(Config config, Func<bool, string, Task> updat
             return null;
         }
 
+        if (type == ECoreType.v2rayN)
+        {
+            result.Url = await AppUpdateHandler.PickInstaller(result.Url,
+                async url => (await downloadHandle.TryGetText(url, blProxy, cancellationToken)).Item1);
+        }
+
         var ext = result.Url.EndsWith(".tar.gz") ? ".tar.gz" : Path.GetExtension(result.Url);
         var fileName = Utils.GetTempPath(Utils.GetGuid() + ext);
         await UpdateFunc(false, $"{ResUI.Downloading} {name} {result.Version}");

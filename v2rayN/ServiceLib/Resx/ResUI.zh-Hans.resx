@@ -1984,6 +1984,12 @@
   <data name="MsgUpdateDamaged" xml:space="preserve">
     <value>下载的文件已损坏</value>
   </data>
+  <data name="menuShowLog" xml:space="preserve">
+    <value>显示日志</value>
+  </data>
+  <data name="PingNoAnswer" xml:space="preserve">
+    <value>无响应</value>
+  </data>
   <data name="MsgUpdateNoHash" xml:space="preserve">
     <value>无法验证文件，因此未安装。</value>
   </data>

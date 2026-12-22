@@ -15,6 +15,9 @@
 		<SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<CETCompat>false</CETCompat>
+		<!-- Separate files, so that an update brings only the ones that have changed and .NET stays -->
+		<PublishSingleFile>false</PublishSingleFile>
+		<SatelliteResourceLanguages>az;fa;fr;hu;id;ru;zh-Hans;zh-Hant</SatelliteResourceLanguages>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -43,5 +46,23 @@
 	<ItemGroup>
 		<ProjectReference Include="..\ServiceLib\ServiceLib.csproj" />
 	</ItemGroup>
+
+	<!--
+		Left out of the installer: the projection of the Windows SDK (25 MB, neither the app nor its packages use a
+		WinRT type) and the parts of .NET that only a debugger needs.
+	-->
+	<PropertyGroup>
+		<UnusedRuntimeFiles>;Microsoft.Windows.SDK.NET.dll;WinRT.Runtime.dll;createdump.exe;mscordbi.dll;mscordaccore.dll;Microsoft.DiaSymReader.Native.amd64.dll;</UnusedRuntimeFiles>
+	</PropertyGroup>
+	<Target Name="DropUnusedRuntimeAssets" AfterTargets="ResolveRuntimePackAssets">
+		<ItemGroup>
+			<RuntimePackAsset Remove="@(RuntimePackAsset)" Condition="$(UnusedRuntimeFiles.Contains(';%(Filename)%(Extension);')) Or $([System.String]::Copy('%(Filename)').StartsWith('mscordaccore_'))" />
+		</ItemGroup>
+	</Target>
+	<Target Name="DropUnusedPublishFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+		<ItemGroup>
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$(UnusedRuntimeFiles.Contains(';%(Filename)%(Extension);')) Or $([System.String]::Copy('%(Filename)').StartsWith('mscordaccore_'))" />
+		</ItemGroup>
+	</Target>
 
 </Project>

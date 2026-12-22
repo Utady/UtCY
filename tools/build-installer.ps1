@@ -1,5 +1,5 @@
 <#
-  Builds UtCY-Setup-x64.exe.
+  Builds UtCY-Setup-x64.exe (everything) and UtCY-Update-x64.exe (only what changes from version to version).
   -CoreBundle  v2rayN-windows-64.zip from https://github.com/2dust/v2rayN-core-bin (Xray, sing-box, mihomo, rule files)
   -Iscc        path of ISCC.exe from Inno Setup
 #>
@@ -16,9 +16,30 @@ $Out = (Resolve-Path $Out).Path
 $stage = Join-Path $Out 'stage'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 
-dotnet publish "$root\v2rayN\v2rayN\v2rayN.csproj" -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o $stage
+$app = Join-Path $stage 'app'
+$runtime = Join-Path $stage 'runtime'
+dotnet publish "$root\v2rayN\v2rayN\v2rayN.csproj" -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o $app
 if ($LASTEXITCODE) { throw 'publish failed' }
-Get-ChildItem $stage -Recurse -Filter *.pdb | Remove-Item -Force
+Get-ChildItem $app -Recurse -Filter *.pdb | Remove-Item -Force
+
+# .NET goes into a folder of its own. The list of its files is in the deps file of the app.
+New-Item -ItemType Directory $runtime | Out-Null
+$deps = Get-Content "$app\UtCY.deps.json" -Raw | ConvertFrom-Json
+$packs = @($deps.targets.($deps.runtimeTarget.name).PSObject.Properties | Where-Object Name -like 'runtimepack.*')
+if ($packs.Count -lt 2) { throw 'The .NET files were not found in the deps file' }
+foreach ($pack in $packs) {
+    foreach ($kind in 'runtime', 'native') {
+        foreach ($file in $pack.Value.$kind.PSObject.Properties.Name) { Move-Item "$app\$(Split-Path $file -Leaf)" $runtime }
+    }
+}
+# Names these files. The small installer and the update inside the app only go ahead when the installed ones are the same.
+$names = [string[]](Get-ChildItem $runtime -File | ForEach-Object Name)
+[Array]::Sort($names, [StringComparer]::Ordinal)
+$list = ($names | ForEach-Object { "$_ $((Get-FileHash "$runtime\$_" -Algorithm SHA256).Hash)" }) -join "`n"
+$sha = [Security.Cryptography.SHA256]::Create()
+$short = -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($list))[0..5] | ForEach-Object { $_.ToString('x2') })
+$runtimeId = "$(($packs[0].Name -split '/')[1])-$short"
+[IO.File]::WriteAllText("$runtime\runtime.id", $runtimeId)
 
 # Only the bin folder of the bundle, file by file, so that nothing unexpected gets in
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -35,16 +56,27 @@ try {
 }
 finally { $zip.Dispose() }
 
-foreach ($needed in 'UtCY.exe', 'bin\xray\xray.exe', 'bin\xray\wintun.dll', 'bin\sing_box\sing-box.exe', 'bin\mihomo\mihomo.exe', 'bin\geoip.dat', 'bin\geosite.dat') {
+foreach ($needed in 'app\UtCY.exe', 'app\UtCY.dll', 'runtime\coreclr.dll', 'bin\xray\xray.exe', 'bin\xray\wintun.dll', 'bin\sing_box\sing-box.exe', 'bin\mihomo\mihomo.exe', 'bin\geoip.dat', 'bin\geosite.dat') {
     if (-not (Test-Path "$stage\$needed")) { throw "Missing: $needed" }
 }
-Copy-Item "$root\LICENSE", "$root\THIRD-PARTY.md" $stage
-Copy-Item "$root\licenses" $stage -Recurse
+Copy-Item "$root\LICENSE", "$root\THIRD-PARTY.md" $app
+Copy-Item "$root\licenses" $app -Recurse
 
-& $Iscc /Qp "/DAppVersion=$version" "/DStage=$stage" "/O$Out" "$root\installer\UtCY.iss"
-if ($LASTEXITCODE) { throw 'Inno Setup failed' }
+# The next installer deletes the files of this list that it does not have itself
+$files = foreach ($folder in $app, $runtime) { Get-ChildItem $folder -Recurse -File | ForEach-Object { $_.FullName.Substring($folder.Length + 1) } }
+[IO.File]::WriteAllLines("$app\files.txt", [string[]](@($files) + 'files.txt' | Sort-Object))
 
-$setup = Join-Path $Out 'UtCY-Setup-x64.exe'
-$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
-"$hash  UtCY-Setup-x64.exe" | Out-File "$setup.sha256" -Encoding ascii
-"UtCY $version  $([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB  sha256 $hash"
+foreach ($name in 'UtCY-Setup-x64', 'UtCY-Update-x64') {
+    $options = @('/Qp', "/DAppVersion=$version", "/DStage=$stage", "/DRuntimeId=$runtimeId", "/O$Out")
+    if ($name -like '*Update*') { $options += '/DUpdateOnly' }
+    & $Iscc @options "$root\installer\UtCY.iss"
+    if ($LASTEXITCODE) { throw 'Inno Setup failed' }
+
+    $setup = Join-Path $Out "$name.exe"
+    $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+    $lines = @("$hash  $name.exe")
+    # Read by the update inside the app
+    if ($name -like '*Update*') { $lines += "runtime $runtimeId" }
+    $lines | Out-File "$setup.sha256" -Encoding ascii
+    "$name $version  $([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB  sha256 $hash  runtime $runtimeId"
+}

@@ -7,12 +7,24 @@ public static class ConnectionHandler
     /// <summary>
     /// Runs ping and IP checks.
     /// </summary>
-    public static async Task<AvailabilityCheckResult> RunAvailabilityCheck()
+    /// <param name="onDelay">Gets the delay as soon as it is known, the IP takes longer</param>
+    public static async Task<AvailabilityCheckResult> RunAvailabilityCheck(Action<int>? onDelay = null)
     {
         var time = await GetRealPingTimeInfo();
+        onDelay?.Invoke(time);
         var ip = time > 0 ? await GetIPInfo() : Global.None;
 
         return new AvailabilityCheckResult(time, ip);
+    }
+
+    public static EPingLevel GetPingLevel(int delay)
+    {
+        return delay switch
+        {
+            <= 0 => EPingLevel.Failed,
+            <= 500 => EPingLevel.Good,
+            _ => EPingLevel.Slow
+        };
     }
 
     /// <summary>

@@ -1998,6 +1998,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgUpdateDamaged" xml:space="preserve">
     <value>the downloaded file is damaged</value>
   </data>
+  <data name="menuShowLog" xml:space="preserve">
+    <value>Show Log</value>
+  </data>
+  <data name="PingNoAnswer" xml:space="preserve">
+    <value>No answer</value>
+  </data>
   <data name="MsgUpdateNoHash" xml:space="preserve">
     <value>The file could not be verified, so it was not installed.</value>
   </data>
