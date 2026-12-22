@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:conv="clr-namespace:v2rayN.Converters"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:system="clr-namespace:System;assembly=mscorlib">
 
     <ResourceDictionary.MergedDictionaries>
@@ -427,6 +428,109 @@
         </Setter>
     </Style>
 
+    <!--  Large TUN button. Both texts take their space, so the width does not change with the state  -->
+    <Style x:Key="UtTunButton" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="MinWidth" Value="224" />
+        <Setter Property="Height" Value="64" />
+        <Setter Property="Foreground" Value="{DynamicResource Ut.Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border
+                        x:Name="Ring"
+                        Padding="2"
+                        BorderBrush="Transparent"
+                        BorderThickness="2"
+                        CornerRadius="16">
+                        <Grid>
+                            <Border
+                                x:Name="Off"
+                                Background="{DynamicResource Ut.Hover}"
+                                BorderBrush="{DynamicResource Ut.SwitchOff}"
+                                BorderThickness="1"
+                                CornerRadius="12" />
+                            <Border
+                                x:Name="On"
+                                Background="{DynamicResource Ut.Accent}"
+                                CornerRadius="12"
+                                Opacity="0" />
+                            <StackPanel
+                                Margin="18,0,22,0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    x:Name="Icon"
+                                    Width="26"
+                                    Height="26"
+                                    Margin="0,0,12,0"
+                                    VerticalAlignment="Center"
+                                    Kind="Power" />
+                                <Grid VerticalAlignment="Center">
+                                    <TextBlock
+                                        x:Name="OffText"
+                                        FontSize="18"
+                                        FontWeight="SemiBold"
+                                        Text="{x:Static resx:ResUI.TbTunDisabled}" />
+                                    <TextBlock
+                                        x:Name="OnText"
+                                        FontSize="18"
+                                        FontWeight="SemiBold"
+                                        Text="{x:Static resx:ResUI.TbTunEnabled}"
+                                        Visibility="Hidden" />
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Off" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="On"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="On"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0"
+                                            Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+                            <Setter TargetName="Icon" Property="Kind" Value="ShieldCheck" />
+                            <Setter TargetName="OffText" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="OnText" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Ring" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Ut.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Ring" Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!--  Tabs  -->
     <Style x:Key="UtTabItem" TargetType="{x:Type TabItem}">
         <!--  Foreground is inherited by the page content, so the header colour is set in the template  -->
@@ -544,6 +648,13 @@
         <Setter Property="Foreground" Value="{DynamicResource Ut.TextMuted}" />
         <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}" />
         <Setter Property="Padding" Value="8,7" />
+    </Style>
+
+    <Style
+        x:Key="UtDataGridColumnHeaderCenter"
+        BasedOn="{StaticResource UtDataGridColumnHeader}"
+        TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
 
     <!--  Header of a server group, click to collapse  -->

@@ -5563,6 +5563,168 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 a file is in use by another program 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateFileInUse {
+            get {
+                return ResourceManager.GetString("MsgUpdateFileInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Tested, installing at the end 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateReady {
+            get {
+                return ResourceManager.GetString("MsgUpdateReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Tun Enabled 的本地化字符串。
+        /// </summary>
+        public static string TbTunEnabled {
+            get {
+                return ResourceManager.GetString("TbTunEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Tun Disabled 的本地化字符串。
+        /// </summary>
+        public static string TbTunDisabled {
+            get {
+                return ResourceManager.GetString("TbTunDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Could not check for updates: {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateCheckFailed {
+            get {
+                return ResourceManager.GetString("MsgUpdateCheckFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 no public release was found 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateNoRelease {
+            get {
+                return ResourceManager.GetString("MsgUpdateNoRelease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 the server did not answer in time 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateTimeout {
+            get {
+                return ResourceManager.GetString("MsgUpdateTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Download failed, nothing was changed: {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateDownloadFailed {
+            get {
+                return ResourceManager.GetString("MsgUpdateDownloadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 the downloaded file is damaged 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateDamaged {
+            get {
+                return ResourceManager.GetString("MsgUpdateDamaged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The file could not be verified, so it was not installed. 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateNoHash {
+            get {
+                return ResourceManager.GetString("MsgUpdateNoHash", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Testing the new version... 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateTesting {
+            get {
+                return ResourceManager.GetString("MsgUpdateTesting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Installing. The app closes and opens again by itself. 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateInstalling {
+            get {
+                return ResourceManager.GetString("MsgUpdateInstalling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Updated to {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateDone {
+            get {
+                return ResourceManager.GetString("MsgUpdateDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Not updated, the previous version was kept: {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateKeptOld {
+            get {
+                return ResourceManager.GetString("MsgUpdateKeptOld", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 the new version does not start 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateCoreNoStart {
+            get {
+                return ResourceManager.GetString("MsgUpdateCoreNoStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 the new version cannot read your current configuration ({0}) 的本地化字符串。
+        /// </summary>
+        public static string MsgUpdateCoreConfig {
+            get {
+                return ResourceManager.GetString("MsgUpdateCoreConfig", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Rule files: {0} updated, {1} already up to date 的本地化字符串。
+        /// </summary>
+        public static string MsgGeoUpdated {
+            get {
+                return ResourceManager.GetString("MsgGeoUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Not updated: {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgGeoFailed {
+            get {
+                return ResourceManager.GetString("MsgGeoFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Not found among the installed and running apps. Type it exactly, including capital letters. 的本地化字符串。
         /// </summary>
         public static string AppRulesUnknown {

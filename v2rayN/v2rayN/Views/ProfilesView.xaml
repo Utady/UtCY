@@ -399,10 +399,11 @@
                         Binding="{Binding DelayVal}"
                         ExName="DelayVal"
                         Header="{x:Static resx:ResUI.LvTestDelay}"
+                        HeaderStyle="{StaticResource UtDataGridColumnHeaderCenter}"
                         SortMemberPath="Delay">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="{x:Type TextBlock}">
-                                <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="HorizontalAlignment" Value="Center" />
                                 <Setter Property="Foreground" Value="{Binding Delay, Converter={StaticResource DelayColorConverter}}" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>

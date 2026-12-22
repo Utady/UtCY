@@ -442,8 +442,14 @@ public partial class StatusBarViewModel : MyReactiveObject
             // When running as a non-administrator, reboot to administrator mode
             if (Utils.IsWindows())
             {
-                _config.TunModeItem.EnableTun = false;
-                await AppManager.Instance.RebootAsAdmin();
+                // Saved first, so TUN is on when the app comes back as administrator
+                await ConfigHandler.SaveConfig(_config);
+                if (!await AppManager.Instance.RebootAsAdmin())
+                {
+                    _config.TunModeItem.EnableTun = false;
+                    EnableTun = false;
+                    await ConfigHandler.SaveConfig(_config);
+                }
                 return;
             }
             else
@@ -452,6 +458,7 @@ public partial class StatusBarViewModel : MyReactiveObject
                 if (password.IsNullOrEmpty())
                 {
                     _config.TunModeItem.EnableTun = false;
+                    EnableTun = false;
                     return;
                 }
             }

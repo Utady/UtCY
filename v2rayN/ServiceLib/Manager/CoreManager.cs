@@ -14,6 +14,7 @@ public class CoreManager
 
     private ProcessService? _processService;
     private ProcessService? _processPreService;
+    private readonly ConcurrentDictionary<ECoreType, string> _configInUse = new();
     private bool _linuxSudo = false;
     private Func<bool, string, Task>? _updateFunc;
     private const string _tag = "CoreHandler";
@@ -91,6 +92,7 @@ public class CoreManager
             await WindowsUtils.RemoveTunDevice();
         }
 
+        _configInUse.Clear();
         await CoreStart(mainContext);
         await WaitForProxyPort(preContext);
         await CoreStartPreService(preContext);
@@ -144,6 +146,14 @@ public class CoreManager
         return await RunProcess(coreInfo, fileName, true, false);
     }
 
+    /// <summary>
+    /// The configuration file this core was last started with, or null.
+    /// </summary>
+    public string? GetConfigInUse(ECoreType coreType)
+    {
+        return _configInUse.GetValueOrDefault(coreType);
+    }
+
     public async Task CoreStop()
     {
         try
@@ -189,6 +199,7 @@ public class CoreManager
             return;
         }
         _processService = proc;
+        _configInUse[coreType] = Utils.GetBinConfigPath(Global.CoreConfigFileName);
     }
 
     private async Task CoreStartPreService(CoreConfigContext? preContext)
@@ -207,6 +218,7 @@ public class CoreManager
                     return;
                 }
                 _processPreService = proc;
+                _configInUse[preCoreType] = fileName;
             }
         }
     }

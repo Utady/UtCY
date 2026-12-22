@@ -152,10 +152,17 @@ public sealed class AppManager
         AppEvents.ShutdownRequested.Publish(byUser);
     }
 
-    public async Task RebootAsAdmin()
+    /// <summary>
+    /// Returns false when the user has declined the administrator prompt. The app keeps running then.
+    /// </summary>
+    public async Task<bool> RebootAsAdmin()
     {
-        ProcUtils.RebootAsAdmin();
+        if (!ProcUtils.RebootAsAdmin())
+        {
+            return false;
+        }
         await AppManager.Instance.AppExitAsync(true);
+        return true;
     }
 
     #endregion App

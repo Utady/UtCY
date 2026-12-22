@@ -1839,4 +1839,52 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="AppRulesUnknown" xml:space="preserve">
     <value>Introuvable parmi les applications installées et ouvertes. Saisissez le nom exact, majuscules comprises.</value>
   </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>Impossible de vérifier les mises à jour : {0}</value>
+  </data>
+  <data name="MsgUpdateNoRelease" xml:space="preserve">
+    <value>aucune version publique trouvée</value>
+  </data>
+  <data name="MsgUpdateTimeout" xml:space="preserve">
+    <value>le serveur n’a pas répondu à temps</value>
+  </data>
+  <data name="MsgUpdateDownloadFailed" xml:space="preserve">
+    <value>Échec du téléchargement, rien n’a été modifié : {0}</value>
+  </data>
+  <data name="MsgUpdateDamaged" xml:space="preserve">
+    <value>le fichier téléchargé est endommagé</value>
+  </data>
+  <data name="MsgUpdateNoHash" xml:space="preserve">
+    <value>Le fichier n’a pas pu être vérifié, il n’a donc pas été installé.</value>
+  </data>
+  <data name="MsgUpdateTesting" xml:space="preserve">
+    <value>Test de la nouvelle version...</value>
+  </data>
+  <data name="MsgUpdateInstalling" xml:space="preserve">
+    <value>Installation en cours. L’application se ferme puis se rouvre seule.</value>
+  </data>
+  <data name="MsgUpdateDone" xml:space="preserve">
+    <value>Mis à jour vers {0}</value>
+  </data>
+  <data name="MsgUpdateKeptOld" xml:space="preserve">
+    <value>Pas de mise à jour, la version précédente est conservée : {0}</value>
+  </data>
+  <data name="MsgUpdateCoreNoStart" xml:space="preserve">
+    <value>la nouvelle version ne démarre pas</value>
+  </data>
+  <data name="MsgUpdateCoreConfig" xml:space="preserve">
+    <value>la nouvelle version ne peut pas lire votre configuration actuelle ({0})</value>
+  </data>
+  <data name="MsgGeoUpdated" xml:space="preserve">
+    <value>Fichiers de règles : {0} mis à jour, {1} déjà à jour</value>
+  </data>
+  <data name="MsgGeoFailed" xml:space="preserve">
+    <value>Non mis à jour : {0}</value>
+  </data>
+  <data name="MsgUpdateReady" xml:space="preserve">
+    <value>Testée, installation à la fin</value>
+  </data>
+  <data name="MsgUpdateFileInUse" xml:space="preserve">
+    <value>un fichier est utilisé par un autre programme</value>
+  </data>
 </root>

@@ -46,7 +46,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "\bin\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Cores and rule files are updated from inside the app, so an upgrade leaves the existing ones alone.
-Source: "{#Stage}\bin\*"; DestDir: "{app}\bin"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
+Source: "{#Stage}\bin\*"; DestDir: "{app}\bin"; Excludes: "\mihomo\*"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
+; The update of mihomo inside the app brings an exe with another name.
+Source: "{#Stage}\bin\mihomo\*"; DestDir: "{app}\bin\mihomo"; Flags: onlyifdoesntexist; Check: not HasNewerMihomo
 
 [Icons]
 Name: "{autoprograms}\UtCY"; Filename: "{app}\UtCY.exe"; WorkingDir: "{app}"
@@ -61,6 +63,11 @@ Filename: "{app}\UtCY.exe"; WorkingDir: "{app}"; Flags: nowait; Check: IsSelfUpd
 function IsSelfUpdate: Boolean;
 begin
   Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
+function HasNewerMihomo: Boolean;
+begin
+  Result := FileExists(ExpandConstant('{app}\bin\mihomo\mihomo-windows-amd64-v1.exe'));
 end;
 
 // A running exe cannot be opened for writing.
@@ -84,7 +91,8 @@ begin
   Result := IsLocked(ExpandConstant('{app}\UtCY.exe'))
     or IsLocked(ExpandConstant('{app}\bin\xray\xray.exe'))
     or IsLocked(ExpandConstant('{app}\bin\sing_box\sing-box.exe'))
-    or IsLocked(ExpandConstant('{app}\bin\mihomo\mihomo.exe'));
+    or IsLocked(ExpandConstant('{app}\bin\mihomo\mihomo.exe'))
+    or IsLocked(ExpandConstant('{app}\bin\mihomo\mihomo-windows-amd64-v1.exe'));
 end;
 
 function WaitForExit(Seconds: Integer): Boolean;
@@ -118,6 +126,26 @@ begin
       Result := 'UtCY is still running.';
       exit;
     end;
+end;
+
+var
+  Installed: Boolean;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    Installed := True;
+end;
+
+// The app has closed itself for the update, so it is opened again when the update could not be installed.
+procedure DeinitializeSetup;
+var
+  App: String;
+  Code: Integer;
+begin
+  App := ExpandConstant('{param:DIR|}') + '\UtCY.exe';
+  if IsSelfUpdate and not Installed and FileExists(App) and not IsLocked(App) then
+    Exec(App, '', ExtractFileDir(App), SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
 function InitializeUninstall: Boolean;

@@ -1977,4 +1977,52 @@
   <data name="AppRulesUnknown" xml:space="preserve">
     <value>Не найдено среди установленных и запущенных. Введите имя точно, с учётом регистра.</value>
   </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>Не удалось проверить обновления: {0}</value>
+  </data>
+  <data name="MsgUpdateNoRelease" xml:space="preserve">
+    <value>публичный выпуск не найден</value>
+  </data>
+  <data name="MsgUpdateTimeout" xml:space="preserve">
+    <value>сервер не ответил вовремя</value>
+  </data>
+  <data name="MsgUpdateDownloadFailed" xml:space="preserve">
+    <value>Загрузка не удалась, ничего не изменено: {0}</value>
+  </data>
+  <data name="MsgUpdateDamaged" xml:space="preserve">
+    <value>загруженный файл повреждён</value>
+  </data>
+  <data name="MsgUpdateNoHash" xml:space="preserve">
+    <value>Файл не удалось проверить, поэтому он не установлен.</value>
+  </data>
+  <data name="MsgUpdateTesting" xml:space="preserve">
+    <value>Проверка новой версии...</value>
+  </data>
+  <data name="MsgUpdateInstalling" xml:space="preserve">
+    <value>Установка. Приложение закроется и откроется само.</value>
+  </data>
+  <data name="MsgUpdateDone" xml:space="preserve">
+    <value>Обновлено до {0}</value>
+  </data>
+  <data name="MsgUpdateKeptOld" xml:space="preserve">
+    <value>Не обновлено, оставлена прежняя версия: {0}</value>
+  </data>
+  <data name="MsgUpdateCoreNoStart" xml:space="preserve">
+    <value>новая версия не запускается</value>
+  </data>
+  <data name="MsgUpdateCoreConfig" xml:space="preserve">
+    <value>новая версия не может прочитать текущую конфигурацию ({0})</value>
+  </data>
+  <data name="MsgGeoUpdated" xml:space="preserve">
+    <value>Файлы правил: обновлено {0}, уже актуальны {1}</value>
+  </data>
+  <data name="MsgGeoFailed" xml:space="preserve">
+    <value>Не обновлено: {0}</value>
+  </data>
+  <data name="MsgUpdateReady" xml:space="preserve">
+    <value>Проверено, установка в конце</value>
+  </data>
+  <data name="MsgUpdateFileInUse" xml:space="preserve">
+    <value>файл занят другой программой</value>
+  </data>
 </root>

@@ -1977,4 +1977,58 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="AppRulesUnknown" xml:space="preserve">
     <value>Not found among the installed and running apps. Type it exactly, including capital letters.</value>
   </data>
+  <data name="TbTunEnabled" xml:space="preserve">
+    <value>Tun Enabled</value>
+  </data>
+  <data name="TbTunDisabled" xml:space="preserve">
+    <value>Tun Disabled</value>
+  </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates: {0}</value>
+  </data>
+  <data name="MsgUpdateNoRelease" xml:space="preserve">
+    <value>no public release was found</value>
+  </data>
+  <data name="MsgUpdateTimeout" xml:space="preserve">
+    <value>the server did not answer in time</value>
+  </data>
+  <data name="MsgUpdateDownloadFailed" xml:space="preserve">
+    <value>Download failed, nothing was changed: {0}</value>
+  </data>
+  <data name="MsgUpdateDamaged" xml:space="preserve">
+    <value>the downloaded file is damaged</value>
+  </data>
+  <data name="MsgUpdateNoHash" xml:space="preserve">
+    <value>The file could not be verified, so it was not installed.</value>
+  </data>
+  <data name="MsgUpdateTesting" xml:space="preserve">
+    <value>Testing the new version...</value>
+  </data>
+  <data name="MsgUpdateInstalling" xml:space="preserve">
+    <value>Installing. The app closes and opens again by itself.</value>
+  </data>
+  <data name="MsgUpdateDone" xml:space="preserve">
+    <value>Updated to {0}</value>
+  </data>
+  <data name="MsgUpdateKeptOld" xml:space="preserve">
+    <value>Not updated, the previous version was kept: {0}</value>
+  </data>
+  <data name="MsgUpdateCoreNoStart" xml:space="preserve">
+    <value>the new version does not start</value>
+  </data>
+  <data name="MsgUpdateCoreConfig" xml:space="preserve">
+    <value>the new version cannot read your current configuration ({0})</value>
+  </data>
+  <data name="MsgGeoUpdated" xml:space="preserve">
+    <value>Rule files: {0} updated, {1} already up to date</value>
+  </data>
+  <data name="MsgGeoFailed" xml:space="preserve">
+    <value>Not updated: {0}</value>
+  </data>
+  <data name="MsgUpdateReady" xml:space="preserve">
+    <value>Tested, installing at the end</value>
+  </data>
+  <data name="MsgUpdateFileInUse" xml:space="preserve">
+    <value>a file is in use by another program</value>
+  </data>
 </root>

@@ -1969,4 +1969,52 @@
   <data name="AppRulesUnknown" xml:space="preserve">
     <value>未在已安装或正在运行的应用中找到。请准确输入，包括大小写。</value>
   </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>无法检查更新：{0}</value>
+  </data>
+  <data name="MsgUpdateNoRelease" xml:space="preserve">
+    <value>未找到公开版本</value>
+  </data>
+  <data name="MsgUpdateTimeout" xml:space="preserve">
+    <value>服务器响应超时</value>
+  </data>
+  <data name="MsgUpdateDownloadFailed" xml:space="preserve">
+    <value>下载失败，未作任何更改：{0}</value>
+  </data>
+  <data name="MsgUpdateDamaged" xml:space="preserve">
+    <value>下载的文件已损坏</value>
+  </data>
+  <data name="MsgUpdateNoHash" xml:space="preserve">
+    <value>无法验证文件，因此未安装。</value>
+  </data>
+  <data name="MsgUpdateTesting" xml:space="preserve">
+    <value>正在测试新版本...</value>
+  </data>
+  <data name="MsgUpdateInstalling" xml:space="preserve">
+    <value>正在安装。应用会自动关闭并重新打开。</value>
+  </data>
+  <data name="MsgUpdateDone" xml:space="preserve">
+    <value>已更新到 {0}</value>
+  </data>
+  <data name="MsgUpdateKeptOld" xml:space="preserve">
+    <value>未更新，已保留先前版本：{0}</value>
+  </data>
+  <data name="MsgUpdateCoreNoStart" xml:space="preserve">
+    <value>新版本无法启动</value>
+  </data>
+  <data name="MsgUpdateCoreConfig" xml:space="preserve">
+    <value>新版本无法读取当前配置（{0}）</value>
+  </data>
+  <data name="MsgGeoUpdated" xml:space="preserve">
+    <value>规则文件：已更新 {0} 个，{1} 个已是最新</value>
+  </data>
+  <data name="MsgGeoFailed" xml:space="preserve">
+    <value>未更新：{0}</value>
+  </data>
+  <data name="MsgUpdateReady" xml:space="preserve">
+    <value>测试通过，最后安装</value>
+  </data>
+  <data name="MsgUpdateFileInUse" xml:space="preserve">
+    <value>文件正被其他程序使用</value>
+  </data>
 </root>

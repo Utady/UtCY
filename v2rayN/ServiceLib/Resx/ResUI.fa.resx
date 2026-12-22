@@ -1845,4 +1845,52 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="AppRulesUnknown" xml:space="preserve">
     <value>بین برنامه‌های نصب‌شده و در حال اجرا پیدا نشد. نام را دقیق بنویسید، حتی حروف بزرگ و کوچک.</value>
   </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>بررسی به‌روزرسانی انجام نشد: {0}</value>
+  </data>
+  <data name="MsgUpdateNoRelease" xml:space="preserve">
+    <value>نسخهٔ عمومی پیدا نشد</value>
+  </data>
+  <data name="MsgUpdateTimeout" xml:space="preserve">
+    <value>سرور به‌موقع پاسخ نداد</value>
+  </data>
+  <data name="MsgUpdateDownloadFailed" xml:space="preserve">
+    <value>دانلود انجام نشد و چیزی تغییر نکرد: {0}</value>
+  </data>
+  <data name="MsgUpdateDamaged" xml:space="preserve">
+    <value>فایل دانلودشده خراب است</value>
+  </data>
+  <data name="MsgUpdateNoHash" xml:space="preserve">
+    <value>درستی فایل تأیید نشد، برای همین نصب نشد.</value>
+  </data>
+  <data name="MsgUpdateTesting" xml:space="preserve">
+    <value>در حال آزمایش نسخهٔ جدید...</value>
+  </data>
+  <data name="MsgUpdateInstalling" xml:space="preserve">
+    <value>در حال نصب. برنامه بسته و خودش دوباره باز می‌شود.</value>
+  </data>
+  <data name="MsgUpdateDone" xml:space="preserve">
+    <value>به {0} به‌روز شد</value>
+  </data>
+  <data name="MsgUpdateKeptOld" xml:space="preserve">
+    <value>به‌روز نشد و نسخهٔ قبلی باقی ماند: {0}</value>
+  </data>
+  <data name="MsgUpdateCoreNoStart" xml:space="preserve">
+    <value>نسخهٔ جدید اجرا نمی‌شود</value>
+  </data>
+  <data name="MsgUpdateCoreConfig" xml:space="preserve">
+    <value>نسخهٔ جدید تنظیم فعلی شما را نمی‌خواند ({0})</value>
+  </data>
+  <data name="MsgGeoUpdated" xml:space="preserve">
+    <value>فایل‌های قوانین: {0} به‌روز شد، {1} از قبل به‌روز بود</value>
+  </data>
+  <data name="MsgGeoFailed" xml:space="preserve">
+    <value>به‌روز نشد: {0}</value>
+  </data>
+  <data name="MsgUpdateReady" xml:space="preserve">
+    <value>آزمایش شد و در پایان نصب می‌شود</value>
+  </data>
+  <data name="MsgUpdateFileInUse" xml:space="preserve">
+    <value>یک فایل در برنامهٔ دیگری باز است</value>
+  </data>
 </root>

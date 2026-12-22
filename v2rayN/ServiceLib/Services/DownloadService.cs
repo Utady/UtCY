@@ -7,8 +7,6 @@ namespace ServiceLib.Services;
 /// </summary>
 public class DownloadService
 {
-    public event EventHandler<UpdateResult>? UpdateCompleted;
-
     public event ErrorEventHandler? Error;
 
     public string? AcceptHeader { get; init; }
@@ -16,6 +14,12 @@ public class DownloadService
     public IReadOnlyDictionary<string, string>? RequestHeaders { get; init; }
 
     private static readonly string _tag = "DownloadService";
+    private static readonly TimeSpan _progressInterval = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// The way that worked last: true through the local proxy, false direct
+    /// </summary>
+    private bool? _workingRoute;
 
     /// <summary>
     /// Downloads data with the specified proxy and reports progress messages.
@@ -51,142 +55,145 @@ public class DownloadService
     }
 
     /// <summary>
-    /// Downloads a file and reports progress through events.
+    /// Downloads a file, through the proxy or direct, whichever works. Returns the reason when it failed,
+    /// or null when the whole file has arrived.
     /// </summary>
-    public async Task DownloadFileAsync(FileDownloadRequest request, bool blProxy, CancellationToken cancellationToken = default)
+    public async Task<string?> TryDownloadFile(FileDownloadRequest request, bool blProxy, Action<string>? onProgress = null, CancellationToken cancellationToken = default)
     {
-        try
+        var (_, error) = await TryBothRoutes(blProxy, async webProxy =>
         {
-            UpdateCompleted?.Invoke(this, new UpdateResult(false, $"{ResUI.Downloading}   {request.FileUrl}"));
+            FileDownloadState? last = null;
+            var clock = Stopwatch.StartNew();
+            await DownloaderHelper.Instance.DownloadFileAsync(webProxy, request, OnProgress, cancellationToken);
 
-            var webProxy = await GetWebProxy(blProxy, cancellationToken);
-            await DownloaderHelper.Instance.DownloadFileAsync(webProxy,
-                request,
-                OnProgress,
-                cancellationToken);
+            if (last?.Error != null)
+            {
+                throw last.Error;
+            }
+            var file = new FileInfo(request.FilePath);
+            if (last?.Completed != true || !file.Exists || file.Length == 0 || (last.TotalBytes > 0 && file.Length != last.TotalBytes))
+            {
+                throw new IOException(ResUI.MsgUpdateDamaged);
+            }
+            return request.FilePath;
 
             void OnProgress(FileDownloadState state)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                UpdateCompleted?.Invoke(this, new UpdateResult(state.Completed, $"{Utils.HumanFy((long)state.SpeedBytesPerSecond / 1024)}/s | {Utils.HumanFy(state.DownloadedBytes / 1024)}/{Utils.HumanFy(state.TotalBytes / 1024)}"));
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            Logging.SaveLog(_tag, ex);
-
-            Error?.Invoke(this, new ErrorEventArgs(ex));
-            if (ex.InnerException != null)
-            {
-                Error?.Invoke(this, new ErrorEventArgs(ex.InnerException));
-            }
-        }
-    }
-
-    public async Task DownloadSmallFilesAsync(List<FileDownloadRequest> requests, bool blProxy, CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            UpdateCompleted?.Invoke(this, new UpdateResult(false, $"{ResUI.Downloading} 0/{requests.Count}"));
-
-            var webProxy = await GetWebProxy(blProxy, cancellationToken);
-            await DownloaderHelper.Instance.DownloadSmallFilesAsync(webProxy,
-                requests,
-                OnProgress,
-                cancellationToken);
-
-            void OnProgress(ReadOnlyMemory<FileDownloadState> states)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var span = states.Span;
-                var completedCount = 0;
-                var downloadingStates = new List<FileDownloadState>();
-                foreach (ref readonly var item in span)
+                last = state;
+                if (!state.Completed && clock.Elapsed >= _progressInterval)
                 {
-                    if (item.Completed)
-                    {
-                        completedCount++;
-                    }
-                    else if (item.TotalBytes > 0)
-                    {
-                        downloadingStates.Add(item);
-                    }
+                    clock.Restart();
+                    onProgress?.Invoke($"{Utils.HumanFy((long)state.SpeedBytesPerSecond / 1024)}/s | {Utils.HumanFy(state.DownloadedBytes / 1024)}/{Utils.HumanFy(state.TotalBytes / 1024)}");
                 }
-                var totalSpeed = downloadingStates.Sum(x => x.SpeedBytesPerSecond);
-                var totalDownloadedBytes = downloadingStates.Sum(x => x.DownloadedBytes);
-                var totalTotalBytes = downloadingStates.Sum(x => x.TotalBytes);
-                var downloadingFileName = string.Join(", ", downloadingStates.Select(x => x.Request.FileName));
-                var allCompleted = completedCount == span.Length;
-                if (allCompleted)
-                {
-                    // check and throw errors if any
-                    FileDownloadState? failedState = null;
-                    foreach (ref readonly var item in span)
-                    {
-                        if (!item.IsFailed)
-                        {
-                            continue;
-                        }
-                        failedState = item;
-                        break;
-                    }
-                    if (failedState?.Error != null)
-                    {
-                        throw failedState.Error;
-                    }
-                }
-                UpdateCompleted?.Invoke(this, new UpdateResult(allCompleted, $"{completedCount}/{span.Length} | {Utils.HumanFy((long)totalSpeed / 1024)}/s {Utils.HumanFy(totalDownloadedBytes / 1024)}/{Utils.HumanFy(totalTotalBytes / 1024)} {downloadingFileName}"));
             }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        }, cancellationToken);
+        if (error != null)
         {
-            throw;
+            FileReplacer.TryDelete(request.FilePath);
+            // The name the download library uses until a file is complete
+            FileReplacer.TryDelete($"{request.FilePath}.download");
         }
-        catch (Exception ex)
-        {
-            Logging.SaveLog(_tag, ex);
-
-            Error?.Invoke(this, new ErrorEventArgs(ex));
-            if (ex.InnerException != null)
-            {
-                Error?.Invoke(this, new ErrorEventArgs(ex.InnerException));
-            }
-        }
+        return error;
     }
 
     /// <summary>
-    /// Gets redirect target URL without following redirects automatically.
+    /// The address a page redirects to, without opening it.
     /// </summary>
-    public async Task<string?> UrlRedirectAsync(string url, bool blProxy, CancellationToken cancellationToken = default)
+    public async Task<(string? Url, string? Error)> TryGetRedirect(string url, bool blProxy, CancellationToken cancellationToken = default)
     {
-        var webRequestHandler = new SocketsHttpHandler
+        return await TryBothRoutes(blProxy, async webProxy =>
         {
-            AllowAutoRedirect = false,
-            Proxy = await GetWebProxy(blProxy, cancellationToken)
+            using var client = CreateClient(webProxy, false);
+            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            return (int)response.StatusCode is >= 300 and < 400 && response.Headers.Location is { } location
+                ? new Uri(new Uri(url), location).AbsoluteUri
+                : throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Downloads a short text, through the proxy or direct, whichever works.
+    /// </summary>
+    public async Task<(string? Text, string? Error)> TryGetText(string url, bool blProxy, CancellationToken cancellationToken = default)
+    {
+        return await TryBothRoutes(blProxy, async webProxy =>
+        {
+            using var client = CreateClient(webProxy, true);
+            return await client.GetStringAsync(url, cancellationToken);
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tries the preferred way first and the other one when it fails. The local proxy is skipped when it is not running.
+    /// </summary>
+    private async Task<(T? Value, string? Error)> TryBothRoutes<T>(bool blProxy, Func<IWebProxy?, Task<T>> action, CancellationToken cancellationToken) where T : class
+    {
+        string? error = null;
+        var first = _workingRoute ?? blProxy;
+        foreach (var viaProxy in new[] { first, !first })
+        {
+            var webProxy = await GetWebProxy(viaProxy, cancellationToken);
+            if (viaProxy && webProxy == null)
+            {
+                continue;
+            }
+            try
+            {
+                var value = await action(webProxy);
+                _workingRoute = viaProxy;
+                return (value, null);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog(_tag, ex);
+                error = GetReason(ex);
+                if (ex is HttpRequestException { StatusCode: HttpStatusCode.NotFound })
+                {
+                    // The server has answered, the other way gives the same answer
+                    break;
+                }
+            }
+        }
+        return (null, error ?? ResUI.OperationFailed);
+    }
+
+    private static string GetReason(Exception ex)
+    {
+        while (ex.InnerException != null)
+        {
+            ex = ex.InnerException;
+        }
+        return ex switch
+        {
+            HttpRequestException { StatusCode: { } code } => $"HTTP {(int)code}",
+            OperationCanceledException or TimeoutException => ResUI.MsgUpdateTimeout,
+            _ => ex.Message,
+        };
+    }
+
+    private static HttpClient CreateClient(IWebProxy? webProxy, bool followRedirects)
+    {
+        var handler = new SocketsHttpHandler
+        {
+            AllowAutoRedirect = followRedirects,
+            AutomaticDecompression = DecompressionMethods.All,
+            Proxy = webProxy,
+            UseProxy = webProxy != null,
+            ConnectTimeout = webProxy is null ? Global.DirectDownloadConnect : Global.ProxyDownloadConnect,
         };
         var certificateChainPolicy = CertPemManager.Instance.BuildCertificateChainPolicy();
         if (certificateChainPolicy != null)
         {
-            webRequestHandler.SslOptions.CertificateChainPolicy = certificateChainPolicy;
-            webRequestHandler.SslOptions.RemoteCertificateValidationCallback = null;
+            handler.SslOptions.CertificateChainPolicy = certificateChainPolicy;
+            handler.SslOptions.RemoteCertificateValidationCallback = null;
         }
-        using var client = new HttpClient(webRequestHandler);
-
-        var response = await client.GetAsync(url, cancellationToken);
-        if (response.StatusCode == HttpStatusCode.Redirect && response.Headers.Location is not null)
-        {
-            return response.Headers.Location.ToString();
-        }
-        else
-        {
-            Error?.Invoke(this, new ErrorEventArgs(new Exception("StatusCode error: " + response.StatusCode)));
-            Logging.SaveLog("StatusCode error: " + url);
-            return null;
-        }
+        var client = new HttpClient(handler) { Timeout = webProxy is null ? Global.DirectFetch : Global.ProxyFetch };
+        client.DefaultRequestHeaders.UserAgent.TryParseAdd(Global.AppName);
+        return client;
     }
 
     /// <summary>

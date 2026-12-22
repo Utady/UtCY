@@ -4,7 +4,6 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 {
     private const string _geo = "GeoFiles";
     private readonly ECoreType _v2rayN = ECoreType.v2rayN;
-    private List<CheckUpdateModel> _lstUpdated = [];
     private static readonly string _tag = "CheckUpdateViewModel";
 
     public EventChannel<RxVoid> ReloadRequested { get; } = new();
@@ -151,15 +150,9 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 
             await UpdateView(item.CoreType, "...");
 
-            if (item.IsGeoFile || item.CoreType == null)
-            {
-                await UpdateView(item.CoreType, ResUI.menuCheckOnly + $" ({ResUI.MsgNotSupport})");
-                continue;
-            }
-
             if (item.CoreType == null)
             {
-                await UpdateView(item.CoreType, ResUI.MsgNotSupport);
+                await UpdateView(item.CoreType, ResUI.menuCheckOnly + $" ({ResUI.MsgNotSupport})");
                 continue;
             }
 
@@ -167,7 +160,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             var result = await updateService.CheckHasUpdateOnly(item.CoreType.Value, item.IsCheckPreRelease, EnableUpdateViaProxy);
             if (result.Success && result.Version != null)
             {
-                await UpdateView(item.CoreType, string.Format(ResUI.MsgCheckUpdateHasNewVersion, item.CoreType, result.Version));
+                await UpdateView(item.CoreType, string.Format(ResUI.MsgCheckUpdateHasNewVersion, item.DisplayName, result.Version));
             }
             else
             {
@@ -176,183 +169,92 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         }
     }
 
+    /// <summary>
+    /// Everything is downloaded and tried first, while the connection keeps working. The core is stopped only
+    /// when there is something to install, and it is started again whatever happens.
+    /// </summary>
     private async Task CheckUpdateTask()
     {
-        _lstUpdated.Clear();
-        _lstUpdated = CheckUpdateModels
-            .Where(x => x.IsSelected == true)
-            .Select(x => new CheckUpdateModel()
-            {
-                CoreType = x.CoreType,
-                IsGeoFile = x.IsGeoFile
-            })
-            .ToList();
         await SaveSelectedCoreTypes();
 
-        for (var k = CheckUpdateModels.Count - 1; k >= 0; k--)
+        var cores = new List<PreparedCore>();
+        UpdatePackage? app = null;
+        var geoUpdated = false;
+        var allDone = true;
+        foreach (var item in CheckUpdateModels.Where(t => t.IsSelected == true).Reverse().ToList())
         {
-            var item = CheckUpdateModels[k];
-            if (item.IsSelected != true)
+            await UpdateView(item.CoreType, "...");
+
+            if (item.IsGeoFile || item.CoreType is not { } coreType)
             {
+                geoUpdated = await new UpdateService(_config, (_, msg) => UpdateView(null, msg)).UpdateGeoFileAll(EnableUpdateViaProxy);
+                continue;
+            }
+            if (coreType == _v2rayN && Utils.IsPackagedInstall())
+            {
+                await UpdateView(coreType, ResUI.MsgNotSupport);
                 continue;
             }
 
-            await UpdateView(item.CoreType, "...");
-
-            if (item.IsGeoFile)
+            var isLatest = false;
+            var package = await new UpdateService(_config, (success, msg) =>
             {
-                await CheckUpdateGeo();
-            }
-            else if (item.CoreType == _v2rayN)
+                isLatest |= success;
+                return UpdateView(coreType, msg);
+            }).DownloadUpdate(coreType, item.IsCheckPreRelease, EnableUpdateViaProxy);
+            allDone &= isLatest || package != null;
+            if (package == null)
             {
-                if (Utils.IsPackagedInstall())
-                {
-                    await UpdateView(_v2rayN, ResUI.MsgNotSupport);
-                    continue;
-                }
-                await CheckUpdateN(item.IsCheckPreRelease);
+                continue;
             }
-            else if (item.CoreType.HasValue)
+            if (coreType == _v2rayN)
             {
-                await CheckUpdateCore(item, item.IsCheckPreRelease);
+                app = package;
+                continue;
             }
-        }
 
-        await UpdateFinished();
-    }
-
-    private void UpdatedPlusPlus(ECoreType? coreType, string fileName)
-    {
-        var item = _lstUpdated.FirstOrDefault(x => x.CoreType == coreType);
-        if (item == null)
-        {
-            return;
-        }
-        item.IsFinished = true;
-        if (!fileName.IsNullOrEmpty())
-        {
-            item.FileName = fileName;
-        }
-    }
-
-    private async Task CheckUpdateGeo()
-    {
-        async Task _updateUI(bool success, string msg)
-        {
-            await UpdateView(null, msg);
-            if (success)
+            await UpdateView(coreType, ResUI.MsgUpdateTesting);
+            var (core, error) = await CoreInstallHandler.Prepare(package, CoreManager.Instance.GetConfigInUse(coreType));
+            if (core == null)
             {
-                UpdatedPlusPlus(null, "");
+                allDone = false;
+                await UpdateView(coreType, string.Format(ResUI.MsgUpdateKeptOld, error));
+                continue;
             }
-        }
-        await new UpdateService(_config, _updateUI).UpdateGeoFileAll(EnableUpdateViaProxy)
-            .ContinueWith(t => UpdatedPlusPlus(null, ""));
-    }
-
-    private async Task CheckUpdateN(bool preRelease)
-    {
-        async Task _updateUI(bool success, string msg)
-        {
-            await UpdateView(_v2rayN, msg);
-            if (success)
-            {
-                await UpdateView(_v2rayN, ResUI.OperationSuccess);
-                UpdatedPlusPlus(_v2rayN, msg);
-            }
-        }
-        await new UpdateService(_config, _updateUI).CheckUpdateGuiN(preRelease, EnableUpdateViaProxy)
-            .ContinueWith(t => UpdatedPlusPlus(_v2rayN, ""));
-    }
-
-    private async Task CheckUpdateCore(CheckUpdateModel model, bool preRelease)
-    {
-        async Task _updateUI(bool success, string msg)
-        {
-            await UpdateView(model.CoreType, msg);
-            if (success)
-            {
-                await UpdateView(model.CoreType, ResUI.MsgUpdateV2rayCoreSuccessfullyMore);
-                UpdatedPlusPlus(model.CoreType, msg);
-            }
+            cores.Add(core);
+            await UpdateView(coreType, ResUI.MsgUpdateReady);
         }
 
-        if (model.CoreType.HasValue)
-        {
-            await new UpdateService(_config, _updateUI).CheckUpdateCore(model.CoreType.Value, preRelease, EnableUpdateViaProxy)
-                .ContinueWith(t => UpdatedPlusPlus(model.CoreType, ""));
-        }
-    }
-
-    private async Task UpdateFinished()
-    {
-        if (_lstUpdated.Count > 0 && _lstUpdated.Count(x => x.IsFinished == true) == _lstUpdated.Count)
-        {
-            await UpdateFinishedSub(false);
-            await Task.Delay(2000);
-            await UpgradeCore();
-
-            if (_lstUpdated.Any(x => x.CoreType == _v2rayN && x.IsFinished == true))
-            {
-                await Task.Delay(1000);
-                await UpgradeN();
-            }
-            await Task.Delay(1000);
-            await UpdateFinishedSub(true);
-        }
-    }
-
-    private async Task UpdateFinishedSub(bool blReload)
-    {
-        RxSchedulers.MainThreadScheduler.Schedule(() =>
-        {
-            _ = UpdateFinishedResult(blReload);
-        });
-        await Task.CompletedTask;
-    }
-
-    public async Task UpdateFinishedResult(bool blReload)
-    {
-        if (blReload)
-        {
-            ReloadRequested.Publish();
-        }
-        else
-        {
-            await CoreManager.Instance.CoreStop();
-        }
-    }
-
-    private async Task UpgradeN()
-    {
+        var isExiting = false;
         try
         {
-            var fileName = _lstUpdated.FirstOrDefault(x => x.CoreType == _v2rayN)?.FileName;
-            if (fileName.IsNullOrEmpty())
+            if (cores.Count > 0)
             {
-                return;
+                await CoreManager.Instance.CoreStop();
+                foreach (var core in cores)
+                {
+                    var error = await CoreInstallHandler.Install(core);
+                    allDone &= error == null;
+                    await UpdateView(core.CoreType, error == null
+                        ? string.Format(ResUI.MsgUpdateDone, core.Version.ToStandardVersionString("v"))
+                        : string.Format(ResUI.MsgUpdateKeptOld, error));
+                }
             }
-            if (Utils.IsWindows())
+            if (app != null)
             {
-                await RunInstaller(fileName);
-                return;
-            }
-            if (!Utils.UpgradeAppExists(out var upgradeFileName))
-            {
-                await UpdateView(_v2rayN, ResUI.UpgradeAppNotExistTip);
-                NoticeManager.Instance.SendMessageAndEnqueue(ResUI.UpgradeAppNotExistTip);
-                Logging.SaveLog("UpgradeApp does not exist");
-                return;
-            }
-
-            var id = ProcUtils.ProcessStart(upgradeFileName, fileName, Utils.StartupPath());
-            if (id > 0)
-            {
-                await AppManager.Instance.AppExitAsync(true);
+                isExiting = await RunInstaller(app.FileName);
             }
         }
-        catch (Exception ex)
+        finally
         {
-            await UpdateView(_v2rayN, ex.Message);
+            if (!isExiting && (cores.Count > 0 || geoUpdated))
+            {
+                ReloadRequested.Publish();
+            }
+        }
+        if (allDone)
+        {
+            AppEvents.HasUpdateNotified.Publish(false);
         }
     }
 
@@ -360,79 +262,33 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     /// UtCY ships as an installer. It upgrades the existing folder in place, keeps the
     /// configuration, and starts the app again.
     /// </summary>
-    private static async Task RunInstaller(string downloadedFile)
+    private async Task<bool> RunInstaller(string downloadedFile)
     {
-        var source = File.Exists(downloadedFile) ? downloadedFile : Uri.UnescapeDataString(downloadedFile);
-        var installer = Utils.GetTempPath($"{Global.AppName}-Setup.exe");
-        File.Move(source, installer, true);
+        try
+        {
+            await UpdateView(_v2rayN, ResUI.MsgUpdateInstalling);
+            var installer = Utils.GetTempPath($"{Global.AppName}-Setup.exe");
+            File.Move(downloadedFile, installer, true);
 
-        var target = Utils.GetBaseDirectory().TrimEnd('\\', '/');
-        // ProcUtils.ProcessStart quotes the whole argument string, which the installer cannot parse
-        using var process = Process.Start(new ProcessStartInfo(installer, $"/SILENT /NORESTART /RELAUNCH=1 /DIR=\"{target}\"")
-        {
-            UseShellExecute = true,
-        });
-        if (process != null)
-        {
+            var target = Utils.GetBaseDirectory().TrimEnd('\\', '/');
+            // ProcUtils.ProcessStart quotes the whole argument string, which the installer cannot parse
+            using var process = Process.Start(new ProcessStartInfo(installer, $"/SILENT /NORESTART /RELAUNCH=1 /DIR=\"{target}\"")
+            {
+                UseShellExecute = true,
+            });
+            if (process == null)
+            {
+                await UpdateView(_v2rayN, ResUI.OperationFailed);
+                return false;
+            }
             await AppManager.Instance.AppExitAsync(true);
+            return true;
         }
-    }
-
-    private async Task UpgradeCore()
-    {
-        foreach (var item in _lstUpdated)
+        catch (Exception ex)
         {
-            if (item.FileName.IsNullOrEmpty() || item.IsGeoFile)
-            {
-                continue;
-            }
-
-            var fileName = item.FileName;
-            if (!File.Exists(fileName))
-            {
-                continue;
-            }
-
-            var coreTypeStr = item.CoreType?.ToString() ?? "";
-            var toPath = Utils.GetBinPath("", coreTypeStr);
-
-            if (fileName.Contains(".tar.gz"))
-            {
-                FileUtils.DecompressTarFile(fileName, toPath);
-                var dir = new DirectoryInfo(toPath);
-                if (dir.Exists)
-                {
-                    foreach (var subDir in dir.GetDirectories())
-                    {
-                        FileUtils.CopyDirectory(subDir.FullName, toPath, false, true);
-                        subDir.Delete(true);
-                    }
-                }
-            }
-            else if (fileName.Contains(".gz"))
-            {
-                FileUtils.DecompressFile(fileName, toPath, coreTypeStr);
-            }
-            else
-            {
-                FileUtils.ZipExtractToFile(fileName, toPath, "geo");
-            }
-
-            if (Utils.IsNonWindows())
-            {
-                var filesList = new DirectoryInfo(toPath).GetFiles().Select(u => u.FullName).ToList();
-                foreach (var file in filesList)
-                {
-                    await Utils.SetLinuxChmod(Path.Combine(toPath, coreTypeStr.ToLower()));
-                }
-            }
-
-            await UpdateView(item.CoreType, ResUI.MsgUpdateV2rayCoreSuccessfully);
-
-            if (File.Exists(fileName))
-            {
-                File.Delete(fileName);
-            }
+            Logging.SaveLog(_tag, ex);
+            await UpdateView(_v2rayN, ex.Message);
+            return false;
         }
     }
 
@@ -460,6 +316,10 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             return;
         }
         found.Remarks = model.Remarks;
+        if (model.CoreType is { } coreType)
+        {
+            AppManager.Instance.SetLastCheckUpdateResult(coreType, model.Remarks ?? "");
+        }
         await Task.CompletedTask;
     }
 }

@@ -19,6 +19,8 @@ here and not to them.
   apps you pick use it. Add installed or running apps, a program file, a name, or a whole game folder.
 - **Servers in groups.** The All list is grouped by subscription, and servers without one are under No Sub.
   Groups can be collapsed and moved up or down.
+- **Safer updates.** A new core is downloaded, compared with its published hash and tried with your configuration before
+  it replaces the old one. If anything fails, the old one stays. Rule files are checked one by one.
 - **Less memory in the tray.** See the numbers below.
 - **One installer.** Cores and rule files are included. Updates from inside the app keep your servers and settings.
 

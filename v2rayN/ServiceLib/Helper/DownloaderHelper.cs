@@ -176,90 +176,12 @@ public class DownloaderHelper
             state = state with
             {
                 Completed = true,
-                Error = value.Error,
+                Error = value.Error ?? (value.Cancelled ? new OperationCanceledException() : null),
             };
             onProgress.Invoke(state);
         };
 
         await downloader.DownloadFileTaskAsync(request.FileUrl, request.FilePath, cancellationToken);
-    }
-
-    public async Task DownloadSmallFilesAsync(IWebProxy? webProxy, List<FileDownloadRequest> requests, Action<ReadOnlyMemory<FileDownloadState>> onProgress, CancellationToken cancellationToken = default)
-    {
-        if (requests is not { Count: > 0 })
-        {
-            throw new ArgumentNullException(nameof(requests));
-        }
-
-        var states = new FileDownloadState[requests.Count];
-        for (var i = 0; i < requests.Count; i++)
-        {
-            states[i] = new FileDownloadState
-            {
-                Request = requests[i],
-            };
-        }
-        var readOnlyStates = new ReadOnlyMemory<FileDownloadState>(states);
-
-        var requestConfiguration = new RequestConfiguration()
-        {
-            ConnectTimeout = GetConnectTimeoutMs(webProxy != null),
-            Proxy = webProxy,
-
-            KeepAlive = true,
-        };
-        using var socketsHttpHandler = GetSocketsHttpHandler(requestConfiguration);
-
-        var parallelOptions = new ParallelOptions
-        {
-            MaxDegreeOfParallelism = 4,
-            CancellationToken = cancellationToken,
-        };
-
-        await Parallel.ForEachAsync(Enumerable.Range(0, requests.Count), parallelOptions, async (index, parallelCancellationToken) =>
-        {
-            var request = requests[index];
-            var downloadOpt = new DownloadConfiguration()
-            {
-                RequestConfiguration = requestConfiguration,
-                // ReSharper disable once AccessToDisposedClosure
-                CustomHttpMessageHandlerFactory = () => socketsHttpHandler,
-            };
-            await using var downloader = new Downloader.DownloadService(downloadOpt);
-            downloader.DownloadStarted += (sender, value) =>
-            {
-                states[index] = states[index] with
-                {
-                    DownloadedBytes = 0,
-                    TotalBytes = value.TotalBytesToReceive,
-                    SpeedBytesPerSecond = 0,
-                    Completed = false,
-                };
-                onProgress.Invoke(readOnlyStates);
-            };
-            downloader.DownloadProgressChanged += (sender, value) =>
-            {
-                states[index] = states[index] with
-                {
-                    DownloadedBytes = value.ReceivedBytesSize,
-                    TotalBytes = value.TotalBytesToReceive,
-                    SpeedBytesPerSecond = value.BytesPerSecondSpeed,
-                    Completed = false,
-                };
-                onProgress.Invoke(readOnlyStates);
-            };
-            downloader.DownloadFileCompleted += (sender, value) =>
-            {
-                var newState = states[index] with { Completed = true };
-                if (value.Error != null)
-                {
-                    newState = newState with { Error = value.Error };
-                }
-                states[index] = newState;
-                onProgress.Invoke(readOnlyStates);
-            };
-            await downloader.DownloadFileTaskAsync(request.FileUrl, request.FilePath, parallelCancellationToken);
-        });
     }
 
     // https://github.com/bezzad/Downloader/blob/a75a6e431acd6cbba6293f7afdcf676544a09174/src/Downloader/SocketClient.cs#L45
