@@ -15,8 +15,10 @@ here and not to them.
   the top. There is a dark and a light theme.
 - **Right-to-left layout in Persian.** On the first start UtCY uses the language of your Windows regional
   format if it is available. You can change it under Theme.
-- **Direct apps.** Pick apps or whole game folders that should skip TUN and use your normal connection:
-  Settings → Tun Mode settings.
+- **ByPass.** A page of its own for per-app rules, with two modes: the apps you pick skip the VPN, or only the
+  apps you pick use it. Add installed or running apps, a program file, a name, or a whole game folder.
+- **Servers in groups.** The All list is grouped by subscription, and servers without one are under No Sub.
+  Groups can be collapsed and moved up or down.
 - **Less memory in the tray.** See the numbers below.
 - **One installer.** Cores and rule files are included. Updates from inside the app keep your servers and settings.
 
@@ -27,7 +29,7 @@ Only the promotion link was removed from the menu.
 | --- | --- |
 | ![Light theme](docs/light.png) | ![Persian](docs/farsi.png) |
 
-![Direct apps in the Tun Mode settings](docs/tun.png)
+![The ByPass page](docs/bypass.png)
 
 ## Install
 
@@ -53,11 +55,11 @@ memory of the app itself, without the cores:
 
 | | v2rayN 7.25.6 | UtCY 1.0.0 |
 | --- | --- | --- |
-| Window open | 120 MB | 120 MB |
-| Hidden in the tray | 115 MB | 88 MB |
+| Window open | 139 MB | 139 MB |
+| Hidden in the tray | 135 MB | 112 MB |
 
-Processor use while idle is close to zero in both. Connection speed depends on the cores, which are the same programs in
-both apps.
+The numbers differ from computer to computer, so compare the two columns. Processor use while idle is close to zero in
+both. Connection speed depends on the cores, which are the same programs in both apps.
 
 ## Build
 
@@ -86,7 +88,7 @@ UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. �
 
 این برنامه نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
-**تفاوت‌ها:** رابط جدید با تم تیره و روشن، چیدمان راست‌به‌چپ برای فارسی، بخش «Direct apps» برای برنامه‌ها و بازی‌هایی که نباید از TUN رد شوند، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
+**تفاوت‌ها:** رابط جدید با تم تیره و روشن، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند)، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، و یک فایل نصب که همه‌چیز داخل آن است.
 
 **نصب:** فایل `UtCY-Setup-x64.exe` را از [صفحهٔ انتشار](https://github.com/Utady/UtCY/releases/latest) بگیرید و اجرا کنید. چون فایل امضای دیجیتال پولی ندارد، ممکن است ویندوز هشدار بدهد. در این صورت *More info* و بعد *Run anyway* را بزنید.
 
