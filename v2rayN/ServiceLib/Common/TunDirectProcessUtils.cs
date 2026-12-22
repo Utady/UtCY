@@ -94,13 +94,7 @@ public static class TunDirectProcessUtils
             if (!IsPath(item))
             {
                 // exe name: match the file name of any path, ".exe" optional
-                var name = item;
-                var hasExe = name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
-                if (hasExe)
-                {
-                    name = name[..^4];
-                }
-                result.Add($@"(?i)(^|[\\/]){Escape(name)}(\.exe)?$");
+                result.Add($@"(?i)(^|[\\/]){Escape(TrimExe(item))}(\.exe)?$");
                 continue;
             }
 
@@ -120,23 +114,94 @@ public static class TunDirectProcessUtils
     }
 
     /// <summary>
-    /// Entries for the "process" field of an Xray rule. Xray compares with the exact case, so the
-    /// lower case form is added as well. A folder has to end with a slash.
+    /// Entries for the "process" field of an Xray rule. Xray compares with the exact case of the file on
+    /// the disk, so the real spelling is looked up and the usual ones are added. A folder ends with a slash.
     /// </summary>
     public static List<string> ToXrayProcess(IEnumerable<string>? items)
     {
         var result = new List<string>();
+        ILookup<string, string>? running = null;
         foreach (var item in Normalize(items))
         {
-            var entry = item.Replace('\\', '/');
-            if (IsFolder(item))
+            if (IsPath(item))
             {
-                entry = entry.TrimEnd('/') + "/";
+                foreach (var path in new[] { item, GetDiskSpelling(item) })
+                {
+                    var entry = path.Replace('\\', '/');
+                    result.Add(IsFolder(item) ? entry.TrimEnd('/') + "/" : entry);
+                }
+                continue;
             }
-            result.Add(entry);
-            result.Add(entry.ToLowerInvariant());
+
+            var lower = item.ToLowerInvariant();
+            result.AddRange([item, lower, char.ToUpperInvariant(lower[0]) + lower[1..], item.ToUpperInvariant()]);
+            running ??= GetRunningNames().ToLookup(t => t, StringComparer.OrdinalIgnoreCase);
+            result.AddRange(running[TrimExe(item)].Select(t => t + ".exe"));
         }
         return result.Distinct().ToList();
+    }
+
+    /// <summary>
+    /// The path as it is spelled on the disk. Parts that cannot be found stay as they are.
+    /// </summary>
+    public static string GetDiskSpelling(string path)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(path);
+            if (!Utils.IsWindows() || !Path.IsPathFullyQualified(path) || root.IsNullOrEmpty())
+            {
+                return path;
+            }
+            var result = root.Replace('/', '\\').ToUpperInvariant();
+            foreach (var part in path[root.Length..].Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries))
+            {
+                result = Path.Combine(result, FindOnDisk(result, part) ?? part);
+            }
+            return result;
+        }
+        catch
+        {
+            return path;
+        }
+    }
+
+    private static string? FindOnDisk(string folder, string name)
+    {
+        try
+        {
+            return Path.GetFileName(Directory.EnumerateFileSystemEntries(folder, name).FirstOrDefault());
+        }
+        catch
+        {
+            // Not there, or not allowed to list this folder
+            return null;
+        }
+    }
+
+    private static List<string> GetRunningNames()
+    {
+        var names = new List<string>();
+        foreach (var process in Process.GetProcesses())
+        {
+            using (process)
+            {
+                try
+                {
+                    names.Add(process.ProcessName);
+                }
+                catch
+                {
+                    // It has just exited
+                }
+            }
+        }
+        return names.Distinct().ToList();
+    }
+
+    public static string TrimExe(string name)
+    {
+        return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
     }
 
     /// <summary>

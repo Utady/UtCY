@@ -1966,4 +1966,7 @@
   <data name="GroupMoveDown" xml:space="preserve">
     <value>下移分组</value>
   </data>
+  <data name="AppRulesUnknown" xml:space="preserve">
+    <value>未在已安装或正在运行的应用中找到。请准确输入，包括大小写。</value>
+  </data>
 </root>

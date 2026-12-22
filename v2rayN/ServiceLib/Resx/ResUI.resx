@@ -1974,4 +1974,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="GroupMoveDown" xml:space="preserve">
     <value>Move group down</value>
   </data>
+  <data name="AppRulesUnknown" xml:space="preserve">
+    <value>Not found among the installed and running apps. Type it exactly, including capital letters.</value>
+  </data>
 </root>

@@ -27,6 +27,16 @@ public partial class AppRulesWindow
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
         });
         WindowsUtils.SetDarkBorder(this, AppManager.Instance.Config.UiItem.CurrentTheme);
+
+        Loaded += async (_, _) =>
+        {
+            var names = await Task.Run(() => InstalledAppsScanner.ScanRunning()
+                .Concat(InstalledAppsScanner.Scan())
+                .Where(a => !a.IsFolder)
+                .Select(a => Path.GetFileName(TunDirectProcessUtils.GetDiskSpelling(a.Path)))
+                .ToList());
+            ViewModel?.SetKnownNames(names);
+        };
     }
 
     private void SetMode(EAppRuleMode mode)

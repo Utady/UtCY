@@ -5563,6 +5563,15 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Not found among the installed and running apps. Type it exactly, including capital letters. 的本地化字符串。
+        /// </summary>
+        public static string AppRulesUnknown {
+            get {
+                return ResourceManager.GetString("AppRulesUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Search 的本地化字符串。
         /// </summary>
         public static string AppPickerSearch {

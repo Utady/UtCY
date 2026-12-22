@@ -8,6 +8,7 @@ public partial class AppRulesViewModel : MyReactiveObject, ICloseable
     public event EventHandler? RequestClose;
 
     private readonly Dictionary<EAppRuleMode, List<string>> _entries;
+    private Dictionary<string, string>? _knownNames;
 
     public BulkObservableCollection<AppRuleItem> Items { get; } = [];
 
@@ -44,8 +45,40 @@ public partial class AppRulesViewModel : MyReactiveObject, ICloseable
 
     public void AddEntries(IEnumerable<string> entries)
     {
-        _entries[Mode] = TunDirectProcessUtils.Normalize([.. _entries[Mode], .. entries]);
+        _entries[Mode] = TunDirectProcessUtils.Normalize([.. _entries[Mode], .. entries.Select(GetRealSpelling)]);
         RefreshItems();
+    }
+
+    /// <summary>
+    /// File names of the apps on this computer. Xray tells upper and lower case apart, so typed names
+    /// take the spelling of the real file.
+    /// </summary>
+    public void SetKnownNames(IEnumerable<string> fileNames)
+    {
+        _knownNames = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in fileNames)
+        {
+            _knownNames.TryAdd(TunDirectProcessUtils.TrimExe(name), name);
+        }
+        foreach (var mode in _entries.Keys.ToList())
+        {
+            _entries[mode] = TunDirectProcessUtils.Normalize(_entries[mode].Select(GetRealSpelling));
+        }
+        RefreshItems();
+    }
+
+    private string GetRealSpelling(string entry)
+    {
+        return TunDirectProcessUtils.IsPath(entry)
+            ? entry
+            : _knownNames?.GetValueOrDefault(TunDirectProcessUtils.TrimExe(entry)) ?? entry;
+    }
+
+    private bool IsUnknown(string entry)
+    {
+        return _knownNames != null
+            && !TunDirectProcessUtils.IsPath(entry)
+            && !_knownNames.ContainsKey(TunDirectProcessUtils.TrimExe(entry));
     }
 
     public void RemoveEntries(IEnumerable<string> entries)
@@ -57,7 +90,7 @@ public partial class AppRulesViewModel : MyReactiveObject, ICloseable
 
     private void RefreshItems()
     {
-        Items.ReplaceRange(_entries[Mode].Select(t => new AppRuleItem(t)).ToList());
+        Items.ReplaceRange(_entries[Mode].Select(t => new AppRuleItem(t, IsUnknown(t))).ToList());
     }
 
     private async Task SaveSettingAsync()

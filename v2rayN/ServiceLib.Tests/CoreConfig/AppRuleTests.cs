@@ -134,7 +134,7 @@ public class AppRuleTests
 
         var direct = rules.FindIndex(r => r.process?.Contains("Picked.exe") == true);
         await rules[direct].outboundTag.Should().BeEqualTo(Global.DirectTag);
-        await string.Join("|", rules[direct].process!).Should().BeEqualTo("Picked.exe|picked.exe|C:/Games/Foo/|c:/games/foo/");
+        await string.Join("|", rules[direct].process!).Should().BeEqualTo("Picked.exe|picked.exe|PICKED.EXE|C:/Games/Foo/");
         await direct.Should().BeLessThan(rules.FindIndex(r => r.domain?.Contains("domain:ads.example") == true));
     }
 
@@ -165,6 +165,33 @@ public class AppRuleTests
         // Other devices keep the rules as they were
         var original = rules.FindLastIndex(r => r.domain?.Contains("domain:ads.example") == true && r.process == null);
         await (original > local).Should().BeEqualTo(lan);
+    }
+
+    [Test]
+    public async Task Xray_ShouldGetTheSpellingOfTheRealFile()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "UtCY Spelling Test");
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var file = Path.Combine(folder, "MyGame.exe");
+            await File.WriteAllTextAsync(file, "x");
+            var real = TunDirectProcessUtils.GetDiskSpelling(file).Replace('\\', '/');
+            await real.Should().EndWith("/UtCY Spelling Test/MyGame.exe");
+
+            await TunDirectProcessUtils.ToXrayProcess([file.ToLowerInvariant()]).Should().Contain(real);
+            await TunDirectProcessUtils.ToXrayProcess([folder.ToUpperInvariant() + @"\"]).Should()
+                .Contain(real[..(real.LastIndexOf('/') + 1)]);
+            await TunDirectProcessUtils.ToXrayProcess(["telegram.exe"]).Should().Contain("Telegram.exe");
+
+            // This test program is running, so its real name is found from any spelling
+            var self = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
+            await TunDirectProcessUtils.ToXrayProcess([self.ToUpperInvariant() + ".exe"]).Should().Contain(self + ".exe");
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
     }
 
     [Test]

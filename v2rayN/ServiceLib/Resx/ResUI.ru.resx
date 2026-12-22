@@ -1974,4 +1974,7 @@
   <data name="GroupMoveDown" xml:space="preserve">
     <value>Переместить группу ниже</value>
   </data>
+  <data name="AppRulesUnknown" xml:space="preserve">
+    <value>Не найдено среди установленных и запущенных. Введите имя точно, с учётом регистра.</value>
+  </data>
 </root>

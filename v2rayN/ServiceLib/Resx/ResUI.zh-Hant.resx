@@ -1972,4 +1972,7 @@
   <data name="GroupMoveDown" xml:space="preserve">
     <value>下移群組</value>
   </data>
+  <data name="AppRulesUnknown" xml:space="preserve">
+    <value>未在已安裝或執行中的應用程式中找到。請準確輸入，包括大小寫。</value>
+  </data>
 </root>

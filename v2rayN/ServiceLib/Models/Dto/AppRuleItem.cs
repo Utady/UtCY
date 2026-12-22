@@ -3,7 +3,7 @@ namespace ServiceLib.Models.Dto;
 /// <summary>
 /// One line of the ByPass list
 /// </summary>
-public class AppRuleItem(string entry)
+public class AppRuleItem(string entry, bool isUnknown = false)
 {
     public string Entry { get; } = entry;
 
@@ -13,7 +13,9 @@ public class AppRuleItem(string entry)
 
     public string Name { get; } = GetName(entry);
 
-    public string Detail { get; } = TunDirectProcessUtils.IsPath(entry) ? entry : ResUI.AppRulesByName;
+    public string Detail { get; } = TunDirectProcessUtils.IsPath(entry) ? entry
+        : isUnknown ? ResUI.AppRulesUnknown
+        : ResUI.AppRulesByName;
 
     public string? Hint => IsFolder ? ResUI.AppRulesWholeFolder : null;
 

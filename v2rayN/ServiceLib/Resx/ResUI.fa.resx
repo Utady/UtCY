@@ -1842,4 +1842,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="GroupMoveDown" xml:space="preserve">
     <value>انتقال گروه به پایین</value>
   </data>
+  <data name="AppRulesUnknown" xml:space="preserve">
+    <value>بین برنامه‌های نصب‌شده و در حال اجرا پیدا نشد. نام را دقیق بنویسید، حتی حروف بزرگ و کوچک.</value>
+  </data>
 </root>
