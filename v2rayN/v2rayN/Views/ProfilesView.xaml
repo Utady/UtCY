@@ -17,6 +17,45 @@
     mc:Ignorable="d">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+        <DataTemplate x:Key="ColumnTitle">
+            <TextBlock
+                Text="{Binding}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="Wrap" />
+        </DataTemplate>
+        <Style
+            x:Key="ColumnHeader"
+            BasedOn="{StaticResource UtDataGridColumnHeader}"
+            TargetType="{x:Type DataGridColumnHeader}">
+            <Setter Property="ContentTemplate" Value="{StaticResource ColumnTitle}" />
+            <EventSetter Event="Click" Handler="LstProfiles_ColumnHeader_Click" />
+        </Style>
+        <Style
+            x:Key="ColumnHeaderCenter"
+            BasedOn="{StaticResource ColumnHeader}"
+            TargetType="{x:Type DataGridColumnHeader}">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="CellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="Margin" Value="2,0" />
+            <!--  Names are mostly in Latin letters, the dots belong at their end in a right to left window too  -->
+            <Setter Property="FlowDirection" Value="LeftToRight" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            <EventSetter Event="ToolTipOpening" Handler="CellText_ToolTipOpening" />
+        </Style>
+        <!--  For a chip and for the header of a group, SubMenu_Opening sets what it is about  -->
+        <ContextMenu x:Key="SubMenu" Style="{StaticResource DefContextMenu}">
+            <MenuItem
+                Height="{StaticResource MenuItemHeight}"
+                Click="SubUpdateViaProxy_Click"
+                Header="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}" />
+            <MenuItem
+                Height="{StaticResource MenuItemHeight}"
+                Click="SubUpdate_Click"
+                Header="{x:Static resx:ResUI.menuSubGroupUpdate}" />
+        </ContextMenu>
     </UserControl.Resources>
     <Grid>
         <DockPanel>
@@ -74,8 +113,14 @@
                         MaxHeight="110"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
                         FontSize="{DynamicResource StdFontSize}"
-                        ItemContainerStyle="{StaticResource UtChipItem}"
                         Style="{StaticResource UtChipList}">
+                        <ListBox.ItemContainerStyle>
+                            <Style BasedOn="{StaticResource UtChipItem}" TargetType="{x:Type ListBoxItem}">
+                                <Setter Property="ContextMenu" Value="{StaticResource SubMenu}" />
+                                <EventSetter Event="ContextMenuOpening" Handler="SubMenu_Opening" />
+                                <EventSetter Event="PreviewMouseRightButtonDown" Handler="Chip_PreviewMouseRightButtonDown" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Remarks}" />
@@ -120,6 +165,7 @@
                 IsReadOnly="True"
                 RowHeaderWidth="48"
                 CellStyle="{StaticResource UtActiveCell}"
+                ColumnHeaderStyle="{StaticResource ColumnHeader}"
                 RowHeaderStyle="{StaticResource UtServerRowHeader}"
                 Style="{StaticResource DefDataGrid}"
                 VirtualizingPanel.IsVirtualizingWhenGrouping="True">
@@ -133,7 +179,7 @@
                                             <!--  The expander makes the header reachable for screen readers  -->
                                             <Expander IsExpanded="{Binding Name.IsExpanded}" Style="{StaticResource UtGroupExpander}">
                                                 <Expander.Header>
-                                                    <Grid>
+                                                    <Grid ContextMenu="{StaticResource SubMenu}" ContextMenuOpening="SubMenu_Opening">
                                                         <ToggleButton
                                                             AutomationProperties.Name="{Binding Name.Name}"
                                                             IsChecked="{Binding Name.IsExpanded}"
@@ -156,7 +202,8 @@
                                                             Margin="0,0,10,0"
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Center"
-                                                            Orientation="Horizontal">
+                                                            Orientation="Horizontal"
+                                                            Visibility="{Binding ViewModel.HasSeveralGroups, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Converter={StaticResource BoolToVisConverter}}">
                                                             <Button
                                                                 Width="26"
                                                                 Height="26"
@@ -352,11 +399,6 @@
                         <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick" />
                     </Style>
                 </DataGrid.RowStyle>
-                <DataGrid.ColumnHeaderStyle>
-                    <Style BasedOn="{StaticResource UtDataGridColumnHeader}" TargetType="DataGridColumnHeader">
-                        <EventSetter Event="Click" Handler="LstProfiles_ColumnHeader_Click" />
-                    </Style>
-                </DataGrid.ColumnHeaderStyle>
                 <DataGrid.Columns>
                     <base:MyDGTextColumn
                         Width="80"
@@ -366,6 +408,7 @@
                     <base:MyDGTextColumn
                         Width="220"
                         Binding="{Binding Remarks}"
+                        ElementStyle="{StaticResource CellText}"
                         ExName="Remarks"
                         Header="{x:Static resx:ResUI.LvRemarks}" />
                     <base:MyDGTextColumn
@@ -381,6 +424,7 @@
                     <base:MyDGTextColumn
                         Width="100"
                         Binding="{Binding SubRemarks}"
+                        ElementStyle="{StaticResource CellText}"
                         ExName="SubRemarks"
                         Header="{x:Static resx:ResUI.LvSubscription}" />
                     <base:MyDGTextColumn
@@ -388,8 +432,9 @@
                         Binding="{Binding DelayVal}"
                         ExName="DelayVal"
                         Header="{x:Static resx:ResUI.LvTestDelay}"
-                        HeaderStyle="{StaticResource UtDataGridColumnHeaderCenter}"
-                        ElementStyle="{StaticResource UtDelayText}"
+                        HeaderStyle="{StaticResource ColumnHeaderCenter}"
+                        CellStyle="{StaticResource UtDelayCell}"
+                        ElementStyle="{StaticResource UtDelayBadgeText}"
                         SortMemberPath="Delay" />
                     <base:MyDGTextColumn
                         Width="100"
@@ -414,6 +459,7 @@
                         x:Name="colIpInfo"
                         Width="100"
                         Binding="{Binding IpInfo}"
+                        ElementStyle="{StaticResource CellText}"
                         ExName="IpInfo"
                         Header="{x:Static resx:ResUI.LvTestIpInfo}" />
 

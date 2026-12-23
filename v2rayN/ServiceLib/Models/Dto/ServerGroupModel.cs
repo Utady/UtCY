@@ -1,7 +1,7 @@
 namespace ServiceLib.Models.Dto;
 
 /// <summary>
-/// A subscription as a group of the "All" list. The id is empty for servers without a subscription.
+/// A subscription as a group of the server list. The id is empty for servers without a subscription.
 /// </summary>
 public partial class ServerGroupModel : ReactiveObject
 {
@@ -18,6 +18,11 @@ public partial class ServerGroupModel : ReactiveObject
 
     [Reactive]
     public partial bool CanMoveDown { get; set; }
+
+    /// <summary>
+    /// It has a link to get servers from
+    /// </summary>
+    public bool CanUpdate { get; set; }
 
     // Read out by screen readers
     public override string ToString() => Name;

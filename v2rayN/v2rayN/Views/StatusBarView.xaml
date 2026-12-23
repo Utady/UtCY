@@ -14,6 +14,11 @@
     x:TypeArguments="vms:StatusBarViewModel"
     Style="{StaticResource ViewGlobal}"
     mc:Ignorable="d">
+    <UserControl.Resources>
+        <DataTemplate x:Key="BarText">
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+    </UserControl.Resources>
     <Grid>
         <Border Style="{StaticResource UtCard}" />
         <!--  Fades in while TUN is on  -->
@@ -28,8 +33,17 @@
             x:Name="bdBar"
             Padding="17,15,17,7"
             TextElement.Foreground="{DynamicResource Ut.Text}">
-            <StackPanel>
-                <DockPanel Margin="0,0,0,12">
+            <!--  The right column holds two boxes of one width: the ping and the local ports  -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" MinWidth="160" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,16,12">
                     <Border
                         Width="42"
                         Height="42"
@@ -82,12 +96,6 @@
                             Style="{StaticResource StatusbarItem}" />
                     </StackPanel>
 
-                    <Button
-                        x:Name="btnPing"
-                        Margin="16,0,8,0"
-                        DockPanel.Dock="Right"
-                        Style="{StaticResource UtPingButton}" />
-
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock
                             x:Name="txtRunningServerDisplay"
@@ -118,70 +126,127 @@
                     </StackPanel>
                 </DockPanel>
 
-                <DockPanel>
-                    <StackPanel
-                        Margin="0,0,0,12"
-                        VerticalAlignment="Bottom"
-                        DockPanel.Dock="Right">
+                <Button
+                    x:Name="btnPing"
+                    Grid.Column="1"
+                    Margin="0,0,0,12"
+                    Style="{StaticResource UtPingButton}" />
+
+                <!--  Not visible, they keep the column from changing its width with the text of the ping  -->
+                <TextBlock
+                    Grid.Column="1"
+                    Height="0"
+                    Margin="62,0,0,0"
+                    VerticalAlignment="Top"
+                    FontSize="15"
+                    FontWeight="Bold"
+                    Text="{x:Static resx:ResUI.Speedtesting}"
+                    Visibility="Hidden" />
+                <TextBlock
+                    Grid.Column="1"
+                    Height="0"
+                    Margin="62,0,0,0"
+                    VerticalAlignment="Top"
+                    FontSize="15"
+                    FontWeight="Bold"
+                    Text="{x:Static resx:ResUI.PingNoAnswer}"
+                    Visibility="Hidden" />
+
+                <Border
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Height="{StaticResource Ut.BarHeight}"
+                    Margin="0,0,0,8"
+                    Padding="14,0"
+                    Background="{DynamicResource Ut.Hover}"
+                    BorderBrush="{DynamicResource Ut.SwitchOff}"
+                    BorderThickness="1"
+                    CornerRadius="12">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="4" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            Margin="0,0,12,0"
+                            Foreground="{DynamicResource Ut.TextMuted}"
+                            Style="{StaticResource StatusbarItem}"
+                            Text="{x:Static resx:ResUI.LabLocal}" />
                         <TextBlock
                             x:Name="txtInboundDisplay"
+                            Grid.Column="1"
                             HorizontalAlignment="Right"
+                            FlowDirection="LeftToRight"
+                            Foreground="{DynamicResource Ut.Text}"
+                            Style="{StaticResource StatusbarItem}" />
+                        <TextBlock
+                            Grid.Row="2"
+                            Margin="0,0,12,0"
                             Foreground="{DynamicResource Ut.TextMuted}"
-                            Style="{StaticResource ListItemSubTitle2}" />
+                            Style="{StaticResource StatusbarItem}"
+                            Text="{x:Static resx:ResUI.LabLAN}" />
                         <TextBlock
                             x:Name="txtInboundLanDisplay"
-                            Margin="0,3,0,0"
+                            Grid.Row="2"
+                            Grid.Column="1"
                             HorizontalAlignment="Right"
-                            Foreground="{DynamicResource Ut.TextMuted}"
-                            Style="{StaticResource ListItemSubTitle2}" />
-                    </StackPanel>
-                    <!--  Three boxes of one size, they get narrower together  -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" MaxWidth="708" />
-                        </Grid.ColumnDefinitions>
-                        <UniformGrid Margin="0,0,0,8" Rows="1">
-                            <ToggleButton
-                                x:Name="togEnableTun"
-                                Margin="0,0,12,0"
-                                AutomationProperties.Name="{x:Static resx:ResUI.TbEnableTunAs}"
-                                Style="{StaticResource UtTunButton}" />
-
-                            <Grid Margin="0,0,12,0">
-                                <ComboBox
-                                    x:Name="cmbSystemProxy"
-                                    AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}"
-                                    Style="{StaticResource UtBarComboBox}">
-                                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
-                                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}" />
-                                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}" />
-                                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}" />
-                                </ComboBox>
-                                <TextBlock Style="{StaticResource UtBarLabel}" Text="{x:Static resx:ResUI.menuSystemproxy}" />
-                            </Grid>
-
-                            <Grid Margin="0,0,12,0" Visibility="{Binding ElementName=cmbRoutings2, Path=Visibility}">
-                                <ComboBox
-                                    x:Name="cmbRoutings2"
-                                    AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}"
-                                    Style="{StaticResource UtBarComboBox}"
-                                    TextSearch.TextPath="Remarks">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock
-                                                HorizontalAlignment="Left"
-                                                FlowDirection="LeftToRight"
-                                                Text="{Binding Remarks}"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBlock Style="{StaticResource UtBarLabel}" Text="{x:Static resx:ResUI.menuRouting}" />
-                            </Grid>
-                        </UniformGrid>
+                            FlowDirection="LeftToRight"
+                            Foreground="{DynamicResource Ut.Text}"
+                            Style="{StaticResource StatusbarItem}" />
                     </Grid>
-                </DockPanel>
-            </StackPanel>
+                </Border>
+
+                <!--  Three boxes of one size, they get narrower together  -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="708" />
+                    </Grid.ColumnDefinitions>
+                    <UniformGrid Margin="0,0,0,8" Rows="1">
+                        <ToggleButton
+                            x:Name="togEnableTun"
+                            Margin="0,0,12,0"
+                            AutomationProperties.Name="{x:Static resx:ResUI.TbEnableTunAs}"
+                            Style="{StaticResource UtTunButton}" />
+
+                        <Grid Margin="0,0,12,0">
+                            <ComboBox
+                                x:Name="cmbSystemProxy"
+                                AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}"
+                                Style="{StaticResource UtBarComboBox}">
+                                <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" ContentTemplate="{StaticResource BarText}" />
+                                <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}" ContentTemplate="{StaticResource BarText}" />
+                                <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}" ContentTemplate="{StaticResource BarText}" />
+                                <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}" ContentTemplate="{StaticResource BarText}" />
+                            </ComboBox>
+                            <TextBlock Style="{StaticResource UtBarLabel}" Text="{x:Static resx:ResUI.menuSystemproxy}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,12,0" Visibility="{Binding ElementName=cmbRoutings2, Path=Visibility}">
+                            <ComboBox
+                                x:Name="cmbRoutings2"
+                                AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}"
+                                Style="{StaticResource UtBarComboBox}"
+                                TextSearch.TextPath="Remarks">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock
+                                            HorizontalAlignment="Left"
+                                            FlowDirection="LeftToRight"
+                                            Text="{Binding Remarks}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Style="{StaticResource UtBarLabel}" Text="{x:Static resx:ResUI.menuRouting}" />
+                        </Grid>
+                    </UniformGrid>
+                </Grid>
+            </Grid>
         </Border>
 
         <tb:TaskbarIcon

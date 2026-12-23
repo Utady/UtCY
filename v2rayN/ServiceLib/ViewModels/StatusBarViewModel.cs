@@ -545,24 +545,21 @@ public partial class StatusBarViewModel : MyReactiveObject
     public async Task InboundDisplayStatus()
     {
         StringBuilder sb = new();
-        sb.Append($"[{EInboundProtocol.mixed}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}");
+        sb.Append($"{EInboundProtocol.mixed}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}");
         if (_config.Inbound.First().SecondLocalPortEnabled)
         {
             sb.Append($",{AppManager.Instance.GetLocalPort(EInboundProtocol.socks2)}");
         }
-        sb.Append(']');
-        InboundDisplay = $"{ResUI.LabLocal}:{sb}";
+        InboundDisplay = sb.ToString();
 
         if (_config.Inbound.First().AllowLANConn)
         {
-            var lan = _config.Inbound.First().NewPort4LAN
-                ? $"[{EInboundProtocol.mixed}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks3)}]"
-                : $"[{EInboundProtocol.mixed}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}]";
-            InboundLanDisplay = $"{ResUI.LabLAN}:{lan}";
+            var port = _config.Inbound.First().NewPort4LAN ? EInboundProtocol.socks3 : EInboundProtocol.socks;
+            InboundLanDisplay = $"{EInboundProtocol.mixed}:{AppManager.Instance.GetLocalPort(port)}";
         }
         else
         {
-            InboundLanDisplay = $"{ResUI.LabLAN}:{Global.None}";
+            InboundLanDisplay = Global.None;
         }
         await Task.CompletedTask;
     }

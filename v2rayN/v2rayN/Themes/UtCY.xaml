@@ -25,9 +25,9 @@
     <SolidColorBrush x:Key="Ut.TextMuted" Color="#566973" />
     <SolidColorBrush x:Key="Ut.Scroll" Color="#B7C4CA" />
     <SolidColorBrush x:Key="Ut.SwitchOff" Color="#7F9199" />
-    <SolidColorBrush x:Key="Ut.Good" Color="#177A4C" />
-    <SolidColorBrush x:Key="Ut.Slow" Color="#9A5F0B" />
-    <SolidColorBrush x:Key="Ut.Failed" Color="#C23B37" />
+    <SolidColorBrush x:Key="Ut.Good" Color="#0F6638" />
+    <SolidColorBrush x:Key="Ut.Slow" Color="#7D4B05" />
+    <SolidColorBrush x:Key="Ut.Failed" Color="#A82A2C" />
     <SolidColorBrush x:Key="Ut.Accent" Color="#0A768C" />
     <SolidColorBrush x:Key="Ut.AccentText" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Ut.AccentSoft" Color="#220A768C" />
@@ -869,7 +869,8 @@
     <conv:DelayLevelConverter x:Key="DelayLevelConverter" />
     <Style x:Key="UtDelayText" TargetType="{x:Type TextBlock}">
         <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{DynamicResource Ut.Failed}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ut.TextMuted}" />
+        <Setter Property="FontWeight" Value="Bold" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Good">
                 <Setter Property="Foreground" Value="{DynamicResource Ut.Good}" />
@@ -877,10 +878,79 @@
             <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Slow">
                 <Setter Property="Foreground" Value="{DynamicResource Ut.Slow}" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type DataGridRow}}}" Value="True">
-                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Failed">
+                <Setter Property="Foreground" Value="{DynamicResource Ut.Failed}" />
             </DataTrigger>
         </Style.Triggers>
+    </Style>
+
+    <!--
+        The ping in a list of servers: a small badge like the one in the bar at the top. It has its own background,
+        so its colour can be read on a selected row too, whatever the colour of the theme is.
+    -->
+    <Style
+        x:Key="UtDelayBadgeText"
+        BasedOn="{StaticResource UtDelayText}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource StdFontSize1}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="None">
+                <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
+                <Setter Property="FontWeight" Value="Regular" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="None" />
+                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type DataGridRow}}}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource Ut.AccentText}" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="UtDelayCell"
+        BasedOn="{StaticResource UtDataGridCell}"
+        TargetType="{x:Type DataGridCell}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridCell}">
+                    <Border Padding="4,0" Background="{TemplateBinding Background}">
+                        <Grid
+                            MinWidth="54"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                            <Border
+                                x:Name="Base"
+                                Background="{DynamicResource Ut.Window}"
+                                CornerRadius="8" />
+                            <Border
+                                x:Name="Tint"
+                                CornerRadius="8"
+                                Opacity="0.16" />
+                            <ContentPresenter
+                                Margin="8,2"
+                                VerticalAlignment="Center"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Good">
+                            <Setter TargetName="Tint" Property="Background" Value="{DynamicResource Ut.Good}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Slow">
+                            <Setter TargetName="Tint" Property="Background" Value="{DynamicResource Ut.Slow}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="Failed">
+                            <Setter TargetName="Tint" Property="Background" Value="{DynamicResource Ut.Failed}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Delay, Converter={StaticResource DelayLevelConverter}}" Value="None">
+                            <Setter TargetName="Base" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!--  Shows a switch of the item, it is changed in the window of the item  -->

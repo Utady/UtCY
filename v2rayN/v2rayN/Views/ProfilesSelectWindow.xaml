@@ -148,7 +148,8 @@
                             ExName="Delay"
                             Header="{x:Static resx:ResUI.LvTestDelay}"
                             HeaderStyle="{StaticResource UtDataGridColumnHeaderCenter}"
-                            ElementStyle="{StaticResource UtDelayText}"
+                            CellStyle="{StaticResource UtDelayCell}"
+                            ElementStyle="{StaticResource UtDelayBadgeText}"
                             SortMemberPath="Delay" />
                         <base:MyDGTextColumn
                             Width="100"

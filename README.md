@@ -12,7 +12,8 @@ here and not to them.
 ## What is different from v2rayN
 
 - **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
-  the top. That bar is dark green while TUN is on, and the ping is a large coloured badge in it.
+  the top. That bar is dark green while TUN is on, and the ping is a large coloured badge in it. In
+  the list the ping of each server has a small one, easy to read in every theme and on the selected server too.
 - **Kill Switch.** Choose the apps that must never connect without the VPN. If it drops, they get no internet until it
   is back. See [below](#kill-switch).
 - **Named subscriptions.** Paste a subscription link and give it a name right there, or leave the name empty.
@@ -27,6 +28,9 @@ here and not to them.
   Netherlands and a chat app one in Germany, while everything else stays on the main server.
 - **Servers in groups.** The All list is grouped by subscription, and servers without one are under No Sub.
   Each group is a drawer that can be closed and moved up or down, and UtCY remembers which ones were closed.
+  The tab of a single subscription looks the same. Right-click a subscription to update only that one, with or without the proxy.
+- **A list that fits the window.** The columns adapt to the width of the window, so the name, type and ping of a server
+  are always in view. In a small window the less important columns step aside.
 - **Safer updates.** A new core is downloaded, compared with its published hash and tried with your configuration before
   it replaces the old one. If anything fails, the old one stays. Rule files are checked one by one.
 - **Less memory in the tray.** See the numbers below.
@@ -45,6 +49,7 @@ Only the promotion link was removed from the menu.
 
 1. Download `UtCY-Setup-x64.exe` (not `UtCY-Update-x64.exe`, which only updates an installed UtCY) from [Releases](https://github.com/Utady/UtCY/releases/latest).
 2. Run it. It installs for your user account and does not need administrator rights.
+   If an older UtCY is installed, it is found and replaced. Your servers and settings stay.
 
 You need 64-bit Windows 10 (1809) or later. TUN asks for administrator rights when you turn it on.
 

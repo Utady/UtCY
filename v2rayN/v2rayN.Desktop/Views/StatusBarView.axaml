@@ -25,9 +25,15 @@
                 Margin="{StaticResource MarginLr8}"
                 VerticalAlignment="Center"
                 DockPanel.Dock="Left">
-                <TextBlock x:Name="txtInboundDisplay" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static resx:ResUI.LabLocal}" />
+                    <TextBlock x:Name="txtInboundDisplay" />
+                </StackPanel>
                 <Border Margin="1" />
-                <TextBlock x:Name="txtInboundLanDisplay" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static resx:ResUI.LabLAN}" />
+                    <TextBlock x:Name="txtInboundLanDisplay" />
+                </StackPanel>
             </StackPanel>
 
             <StackPanel

@@ -87,6 +87,23 @@ begin
   Result := FileExists(ExpandConstant('{app}\bin\mihomo\mihomo-windows-amd64-v1.exe'));
 end;
 
+// Says what happens to the version that is there
+procedure InitializeWizard;
+var
+  Old, Text: String;
+begin
+  if not RegQueryStringValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\'
+    + ExpandConstant('{#SetupSetting("AppId")}') + '_is1', 'DisplayVersion', Old) then
+    exit;
+  if Old = '{#AppVersion}' then
+    Text := 'UtCY {#AppVersion} is installed already. Setup will install it again.'
+  else
+    Text := 'UtCY ' + Old + ' was found on this computer. Setup will replace it with version {#AppVersion}.';
+  WizardForm.WelcomeLabel2.Caption := Text + #13#10 + #13#10
+    + 'Your servers, subscriptions and settings stay as they are. Files that only the old version needed are deleted.' + #13#10 + #13#10
+    + 'Click Next to continue, or Cancel to exit Setup.';
+end;
+
 // A running exe cannot be opened for writing.
 function IsLocked(const FileName: String): Boolean;
 var

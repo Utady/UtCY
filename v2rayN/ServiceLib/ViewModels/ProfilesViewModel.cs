@@ -12,6 +12,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public EventChannel<RxVoid> ReloadRequested { get; } = new();
     public EventChannel<RxVoid> RefreshServersRequested { get; } = new();
+    public EventChannel<(string SubId, bool ViaProxy)> SubscriptionUpdateRequested { get; } = new();
 
     #region private prop
 
@@ -20,6 +21,9 @@ public partial class ProfilesViewModel : MyReactiveObject
     private SpeedtestService? _speedtestService;
     private string? _pendingSelectIndexId;
     private readonly Dictionary<string, ServerGroupModel> _groups = new();
+
+    // The tab of one subscription has its own group: it starts open and is not remembered
+    private ServerGroupModel? _tabGroup;
 
     #endregion private prop
 
@@ -34,6 +38,9 @@ public partial class ProfilesViewModel : MyReactiveObject
     /// </summary>
     [Reactive]
     public partial bool IsGrouped { get; set; }
+
+    [Reactive]
+    public partial bool HasSeveralGroups { get; set; }
 
     [Reactive]
     public partial ProfileItemModel SelectedProfile { get; set; }
@@ -359,6 +366,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     private async Task SubSelectedChangedAsync()
     {
         _config.SubIndexId = SelectedSub?.Id;
+        _tabGroup = null;
 
         await RefreshServers();
 
@@ -406,7 +414,8 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     private async Task<List<ProfileItemModel>> ApplyGroups(List<ProfileItemModel> lstModel)
     {
-        var subItems = _config.SubIndexId.IsNullOrEmpty() ? await AppManager.Instance.SubItems() ?? [] : [];
+        var tabId = _config.SubIndexId;
+        var subItems = (await AppManager.Instance.SubItems() ?? []).Where(t => tabId.IsNullOrEmpty() || t.Id == tabId).ToList();
         IsGrouped = subItems.Count > 0;
         if (!IsGrouped)
         {
@@ -414,6 +423,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             {
                 lstModel[i].RowNumber = i + 1;
             }
+            HasSeveralGroups = false;
             return lstModel;
         }
 
@@ -423,17 +433,14 @@ public partial class ProfilesViewModel : MyReactiveObject
         var visible = ServerGroupHandler.GetOrder(subItems, _config.UiItem.NoSubGroupSort)
             .Where(byGroup.Contains)
             .ToList();
+        HasSeveralGroups = visible.Count > 1;
 
         var result = new List<ProfileItemModel>(lstModel.Count);
         for (var i = 0; i < visible.Count; i++)
         {
             var id = visible[i];
-            if (!_groups.TryGetValue(id, out var group))
-            {
-                group = new() { Id = id, IsExpanded = _config.UiItem.CollapsedGroups?.Contains(id) != true };
-                _groups[id] = group;
-                group.WhenAnyValue(t => t.IsExpanded).Skip(1).SubscribeAsync(async _ => await SaveGroupState());
-            }
+            var group = tabId.IsNullOrEmpty() ? GetGroup(id) : GetTabGroup(id);
+            group.CanUpdate = subItems.Any(t => t.Id == id && t.Url.IsNotEmpty());
             group.Name = names.GetValueOrDefault(id) ?? ResUI.GroupNoSub;
             group.CanMoveUp = i > 0;
             group.CanMoveDown = i < visible.Count - 1;
@@ -447,6 +454,32 @@ public partial class ProfilesViewModel : MyReactiveObject
             }
         }
         return result;
+    }
+
+    private ServerGroupModel GetGroup(string id)
+    {
+        if (!_groups.TryGetValue(id, out var group))
+        {
+            group = new() { Id = id, IsExpanded = _config.UiItem.CollapsedGroups?.Contains(id) != true };
+            _groups[id] = group;
+            group.WhenAnyValue(t => t.IsExpanded).Skip(1).SubscribeAsync(async _ => await SaveGroupState());
+        }
+        return group;
+    }
+
+    private ServerGroupModel GetTabGroup(string id)
+    {
+        if (_tabGroup?.Id != id)
+        {
+            _tabGroup = new() { Id = id, IsExpanded = true };
+        }
+        return _tabGroup;
+    }
+
+    /// <param name="subId">Empty for all subscriptions</param>
+    public void UpdateSubscription(string subId, bool viaProxy)
+    {
+        SubscriptionUpdateRequested.Publish((subId, viaProxy));
     }
 
     public async Task MoveGroup(ServerGroupModel? group, bool up)

@@ -20,12 +20,12 @@ internal static class UtPalette
     private static readonly Shades _dark = new(
         true, "#0F1518", "#0B1012", "#161E22", "#26323A", "#1E292E",
         "#E6EDF0", "#93A5AE", "#2BB9D1", "#03222A",
-        "#5E717B", "#3A4A53", "#4CC38A", "#E2A03F", "#F0716B");
+        "#5E717B", "#3A4A53", "#5AD69A", "#F2B04D", "#FF8780");
 
     private static readonly Shades _light = new(
         false, "#F3F6F7", "#E8EEF0", "#FFFFFF", "#D8E1E4", "#DFE8EB",
         "#14232A", "#566973", "#0A768C", "#FFFFFF",
-        "#7F9199", "#B7C4CA", "#177A4C", "#9A5F0B", "#C23B37");
+        "#7F9199", "#B7C4CA", "#0F6638", "#7D4B05", "#A82A2C");
 
     private static readonly Dictionary<string, Shades> _themes = new()
     {
@@ -35,27 +35,27 @@ internal static class UtPalette
         [nameof(ETheme.NavyOrange)] = new(
             true, "#0B1733", "#081127", "#11214A", "#263B70", "#1C3063",
             "#EDF2FC", "#A3B4D6", "#FF8C1A", "#0B1733",
-            "#6479A8", "#3A5189", "#4ADE9B", "#FFD54A", "#FF7B86"),
+            "#6479A8", "#3A5189", "#5CEBAA", "#FFD54A", "#FF8C96"),
         [nameof(ETheme.Violet)] = new(
             true, "#15111F", "#100C19", "#1D172B", "#352B4C", "#2A2140",
             "#EFEAF8", "#AFA3C6", "#B18CFF", "#1A0B33",
-            "#70628F", "#4A3E66", "#4CC38A", "#E9B04A", "#F77C82"),
+            "#70628F", "#4A3E66", "#5AD69A", "#E9B04A", "#FF8E94"),
         [nameof(ETheme.Emerald)] = new(
             true, "#0D1612", "#09100D", "#14201A", "#263A30", "#1D2E25",
             "#E7F1EB", "#98AEA2", "#34D399", "#04251A",
-            "#54705F", "#375045", "#7BD88F", "#E7B04B", "#F47C74"),
+            "#54705F", "#375045", "#8BE49E", "#E7B04B", "#FF8C84"),
         [nameof(ETheme.Ruby)] = new(
             true, "#180F13", "#120A0D", "#22161B", "#40282F", "#332027",
             "#F7EAED", "#C2A2AA", "#FF5C7A", "#2B0410",
-            "#8A6272", "#5A3D46", "#5CCB8F", "#EDC24E", "#FF9A6B"),
+            "#8A6272", "#5A3D46", "#6BDB9E", "#EDC24E", "#FF9A6B"),
         [nameof(ETheme.Sky)] = new(
             false, "#F2F6FC", "#E4ECF8", "#FFFFFF", "#D3DEEE", "#E3ECF9",
             "#14223A", "#54657F", "#1F62D6", "#FFFFFF",
-            "#7C8EAB", "#B4C2D8", "#177A4C", "#9A5F0B", "#C23B37"),
+            "#7C8EAB", "#B4C2D8", "#0F6638", "#7D4B05", "#A82A2C"),
         [nameof(ETheme.Sand)] = new(
             false, "#FBF6EE", "#F3EADB", "#FFFDF9", "#E6DAC6", "#F3E8D6",
             "#2B2115", "#6E5F4B", "#B8500A", "#FFFFFF",
-            "#968468", "#CDBDA4", "#1F7848", "#8A6100", "#BC3344"),
+            "#968468", "#CDBDA4", "#13653A", "#735100", "#A3263A"),
     };
 
     /// <summary>

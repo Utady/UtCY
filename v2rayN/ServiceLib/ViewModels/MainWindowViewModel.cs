@@ -356,6 +356,11 @@ public partial class MainWindowViewModel : MyReactiveObject
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeAsync(async indexId => await ProfilesViewModel.SetDefaultServer(indexId));
 
+        ProfilesViewModel.SubscriptionUpdateRequested
+            .AsObservable()
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SubscribeAsync(async t => await UpdateSubscriptionProcess(t.SubId, t.ViaProxy));
+
         StatusBarViewModel.SubscriptionsUpdateRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -404,7 +409,10 @@ public partial class MainWindowViewModel : MyReactiveObject
         await Task.CompletedTask;
     }
 
-    private async Task UpdateTaskHandler(bool success, string msg)
+    private Task UpdateTaskHandler(bool success, string msg) => UpdateTaskHandler(success, msg, _config.SubIndexId);
+
+    /// <param name="subId">The updated subscription, empty for all</param>
+    private async Task UpdateTaskHandler(bool success, string msg, string? subId)
     {
         NoticeManager.Instance.SendMessageEx(msg);
         if (success)
@@ -412,16 +420,16 @@ public partial class MainWindowViewModel : MyReactiveObject
             var indexIdOld = _config.IndexId;
             await RefreshServersDispatcherAsync();
 
-            // If indexId changed or subIndexId is empty, directly reload.
-            if (indexIdOld != _config.IndexId || _config.SubIndexId.IsNullOrEmpty())
+            // If indexId changed or everything was updated, directly reload.
+            if (indexIdOld != _config.IndexId || subId.IsNullOrEmpty())
             {
                 await Reload();
             }
             else
             {
-                // The activity config belongs to the current group.
+                // The activity config belongs to the updated group.
                 var profile = await AppManager.Instance.GetProfileItem(_config.IndexId);
-                if (profile != null && profile.Subid == _config.SubIndexId)
+                if (profile != null && profile.Subid == subId)
                 {
                     await Reload();
                 }
@@ -671,7 +679,23 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     public async Task UpdateSubscriptionProcess(string subId, bool blProxy)
     {
-        await Task.Run(async () => await SubscriptionHandler.UpdateProcess(_config, subId, blProxy, UpdateTaskHandler));
+        // The log can be hidden, so the start and the result are shown as a notice too
+        var started = false;
+        var result = string.Empty;
+        await Task.Run(async () => await SubscriptionHandler.UpdateProcess(_config, subId, blProxy, async (success, msg) =>
+        {
+            if (!started)
+            {
+                started = true;
+                NoticeManager.Instance.Enqueue(msg);
+            }
+            if (subId.IsNullOrEmpty() || msg.Contains("->"))
+            {
+                result = msg;
+            }
+            await UpdateTaskHandler(success, msg, subId);
+        }));
+        NoticeManager.Instance.Enqueue(result);
     }
 
     #endregion Subscription
