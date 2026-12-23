@@ -20,4 +20,6 @@ A problem that is also in v2rayN, Xray, sing-box or mihomo should be reported th
 - UtCY lives in a folder that your Windows user can write to, like v2rayN. When it runs as administrator, for TUN or at
   the start of Windows, a harmful program that already runs under your user could replace files there and get the same
   rights. Do not let UtCY start with Windows as administrator on a computer you do not trust.
+- An update "with proxy" of a subscription, a core or the rule files is tried without the proxy when that does not answer,
+  so that you can still get new servers. The other side then sees your own address.
 - The servers and the subscription links are saved in `guiConfigs` without encryption. Do not share this folder.
