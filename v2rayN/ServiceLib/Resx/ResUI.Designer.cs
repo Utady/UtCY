@@ -5761,7 +5761,7 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
-        ///   查找类似 Already in the list: {0} 的本地化字符串。
+        ///   查找类似 This link is already saved in: {0} 的本地化字符串。
         /// </summary>
         public static string MsgSubExists {
             get {
@@ -5901,6 +5901,15 @@ namespace ServiceLib.Resx {
         public static string KillSwitchConnect {
             get {
                 return ResourceManager.GetString("KillSwitchConnect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Did you want another subscription there? Then edit its link. You can also add this link once more. 的本地化字符串。
+        /// </summary>
+        public static string SubExistsTip {
+            get {
+                return ResourceManager.GetString("SubExistsTip", resourceCulture);
             }
         }
         

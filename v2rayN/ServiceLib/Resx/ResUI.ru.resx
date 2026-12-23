@@ -2005,7 +2005,7 @@
     <value>Имя (необязательно)</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>Уже есть в списке: {0}</value>
+    <value>Эта ссылка уже сохранена в: {0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -2051,6 +2051,9 @@
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>Подключить VPN</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>Там должна быть другая ссылка? Тогда измените её. Эту ссылку можно добавить и ещё раз.</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Нет ответа</value>

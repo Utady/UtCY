@@ -1912,7 +1912,7 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>Ad (məcburi deyil)</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>Artıq siyahıdadır: {0}</value>
+    <value>Bu keçid artıq burada saxlanılıb: {0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -1958,6 +1958,9 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>VPN-ə qoşul</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>Orada başqa abunəlik olmalı idi? Onda onun keçidini düzəldin. Bu keçidi yenidən də əlavə edə bilərsiniz.</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Cavab yoxdur</value>

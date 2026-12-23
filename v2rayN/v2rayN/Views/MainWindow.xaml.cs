@@ -229,6 +229,11 @@ public partial class MainWindow
     {
         if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
         {
+            // Held down a little longer, the key would do the same again and again
+            if (e.IsRepeat)
+            {
+                return;
+            }
             switch (e.Key)
             {
                 case Key.V:

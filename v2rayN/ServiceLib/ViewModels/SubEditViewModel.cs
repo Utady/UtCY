@@ -4,6 +4,8 @@ public partial class SubEditViewModel : MyReactiveObject, ICloseable
 {
     public event EventHandler? RequestClose;
 
+    private readonly string? _oldUrl;
+
     [Reactive]
     public partial SubItem SelectedSource { get; set; }
 
@@ -45,6 +47,7 @@ public partial class SubEditViewModel : MyReactiveObject, ICloseable
             await SaveSubAsync();
         });
 
+        _oldUrl = subItem.Url;
         SelectedSource = subItem.Id.IsNullOrEmpty() ? subItem : JsonUtils.DeepCopy(subItem);
         CustomCoreType = SelectedSource.CustomCoreType?.ToString() ?? string.Empty;
         PrevProfile = SelectedSource.PrevProfile;
@@ -87,9 +90,14 @@ public partial class SubEditViewModel : MyReactiveObject, ICloseable
         SelectedSource.PrevProfile = PrevProfile;
         SelectedSource.NextProfile = NextProfile;
 
+        // Easily pasted into the wrong subscription, and hard to notice later
+        var sameLink = url.IsNullOrEmpty() || url == _oldUrl
+            ? []
+            : (await AppManager.Instance.SubItems() ?? []).Where(t => t.Url == url && t.Id != SelectedSource.Id).Select(t => t.Remarks).ToList();
+
         if (await ConfigHandler.AddSubItem(_config, SelectedSource) == 0)
         {
-            NoticeManager.Instance.Enqueue(ResUI.OperationSuccess);
+            NoticeManager.Instance.Enqueue(sameLink.Count > 0 ? string.Format(ResUI.MsgSubExists, string.Join(", ", sameLink)) : ResUI.OperationSuccess);
             RequestClose?.Invoke(this, EventArgs.Empty);
         }
         else

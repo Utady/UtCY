@@ -2003,7 +2003,7 @@
     <value>名稱（選填）</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>清單中已存在：{0}</value>
+    <value>此連結已儲存在：{0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -2049,6 +2049,9 @@
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>連線 VPN</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>那裡應該是另一個連結？請編輯它。您也可以再次新增此連結。</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>無回應</value>

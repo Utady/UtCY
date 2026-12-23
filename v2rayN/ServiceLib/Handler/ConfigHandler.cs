@@ -2177,12 +2177,12 @@ public static class ConfigHandler
     /// </summary>
     /// <param name="config">Current configuration</param>
     /// <param name="url">Subscription URL</param>
+    /// <param name="again">Also add it when another subscription has the same URL</param>
     /// <returns>0 if successful, -1 if failed</returns>
-    public static async Task<int> AddSubItem(Config config, string url, string? name = null)
+    public static async Task<int> AddSubItem(Config config, string url, string? name = null, bool again = false)
     {
         //already exists
-        var count = await SQLiteHelper.Instance.TableAsync<SubItem>().CountAsync(e => e.Url == url);
-        if (count > 0)
+        if (!again && await SQLiteHelper.Instance.TableAsync<SubItem>().CountAsync(e => e.Url == url) > 0)
         {
             return 0;
         }

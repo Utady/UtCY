@@ -1783,7 +1783,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>Név (nem kötelező)</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>Már szerepel a listában: {0}</value>
+    <value>Ez a link már mentve van itt: {0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -1829,6 +1829,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>VPN csatlakoztatása</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>Másik linknek kellene ott lennie? Akkor szerkessze. Ezt a linket újra is hozzáadhatja.</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Nincs válasz</value>

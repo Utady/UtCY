@@ -11,10 +11,10 @@ public class SubNameViewModel : MyReactiveObject, ICloseable
 
     public ReactiveCommand<RxVoid, RxVoid> SaveCmd { get; }
 
-    public SubNameViewModel(IEnumerable<string> urls)
+    public SubNameViewModel(IEnumerable<SubLinkItem> links)
     {
         _config = AppManager.Instance.Config;
-        Items = urls.Select(t => new SubLinkItem(t)).ToList();
+        Items = links.ToList();
         SaveCmd = ReactiveCommand.Create(() => RequestClose?.Invoke(this, EventArgs.Empty));
     }
 }

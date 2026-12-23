@@ -1867,7 +1867,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>Nom (facultatif)</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>Déjà dans la liste : {0}</value>
+    <value>Ce lien est déjà enregistré dans : {0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -1913,6 +1913,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>Connecter le VPN</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>Un autre lien devrait s’y trouver ? Modifiez-le. Vous pouvez aussi ajouter ce lien une nouvelle fois.</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Pas de réponse</value>

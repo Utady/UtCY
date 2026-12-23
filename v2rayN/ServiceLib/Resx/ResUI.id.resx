@@ -1807,7 +1807,7 @@ Tindakan "Ambil sertifikat" mungkin gagal jika sertifikat self-signed digunakan 
     <value>Nama (opsional)</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>Sudah ada dalam daftar: {0}</value>
+    <value>Tautan ini sudah tersimpan di: {0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -1853,6 +1853,9 @@ Tindakan "Ambil sertifikat" mungkin gagal jika sertifikat self-signed digunakan 
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>Sambungkan VPN</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>Seharusnya tautan lain di sana? Ubah tautannya. Anda juga dapat menambahkan tautan ini sekali lagi.</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>Tidak ada respons</value>

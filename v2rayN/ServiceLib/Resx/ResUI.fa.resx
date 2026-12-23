@@ -1873,7 +1873,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>اسم (اختیاری)</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>این اشتراک از قبل اضافه شده است: {0}</value>
+    <value>این لینک از قبل در این اشتراک ذخیره شده است: {0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -1919,6 +1919,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>وصل کردن VPN</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>اگر آنجا باید لینک دیگری باشد، لینک آن را ویرایش کنید. می‌توانید این لینک را دوباره هم اضافه کنید.</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>بدون پاسخ</value>

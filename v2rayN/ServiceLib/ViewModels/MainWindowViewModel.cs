@@ -567,6 +567,8 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
     }
 
+    private bool _isAddingLinks;
+
     /// <summary>
     /// Adds servers and subscription links. The names of new links can be entered first.
     /// </summary>
@@ -579,26 +581,42 @@ public partial class MainWindowViewModel : MyReactiveObject
             return await ConfigHandler.AddBatchServers(_config, text, _config.SubIndexId, false);
         }
 
+        // The window for the names is open already
+        if (_isAddingLinks)
+        {
+            return null;
+        }
+        _isAddingLinks = true;
+        try
+        {
+            return await ImportLinksAsync(links, rest);
+        }
+        finally
+        {
+            _isAddingLinks = false;
+        }
+    }
+
+    private async Task<int?> ImportLinksAsync(List<string> links, string rest)
+    {
         var count = 0;
         var known = (await AppManager.Instance.SubItems() ?? []).ToLookup(t => t.Url, t => t.Remarks);
-        var newLinks = links.Where(t => !known.Contains(t)).ToList();
-        if (newLinks.Count == 0)
+        // A link that is there already can be saved under the wrong name, so say where it is and leave the choice to the user
+        var items = links.Where(t => !known.Contains(t)).Select(t => new SubLinkItem(t)).ToList();
+        if (items.Count == 0)
         {
-            NoticeManager.Instance.Enqueue(string.Format(ResUI.MsgSubExists, string.Join(", ", links.Select(t => known[t].First()))));
+            items = links.Select(t => new SubLinkItem(t, string.Join(", ", known[t]))).ToList();
         }
-        else
+        var names = new SubNameViewModel(items);
+        if (await AppManager.Instance.WindowDialog.ShowDialogAsync(names))
         {
-            var names = new SubNameViewModel(newLinks);
-            if (await AppManager.Instance.WindowDialog.ShowDialogAsync(names))
+            foreach (var item in names.Items)
             {
-                foreach (var item in names.Items)
-                {
-                    count += await ConfigHandler.AddSubItem(_config, item.Url, item.Name) == 0 ? 1 : 0;
-                }
-                if (count == 0)
-                {
-                    return 0;
-                }
+                count += await ConfigHandler.AddSubItem(_config, item.Url, item.Name, item.IsSaved) == 0 ? 1 : 0;
+            }
+            if (count == 0)
+            {
+                return 0;
             }
         }
 

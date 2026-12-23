@@ -2011,7 +2011,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>Name (optional)</value>
   </data>
   <data name="MsgSubExists" xml:space="preserve">
-    <value>Already in the list: {0}</value>
+    <value>This link is already saved in: {0}</value>
   </data>
   <data name="menuKillSwitch" xml:space="preserve">
     <value>Kill Switch</value>
@@ -2057,6 +2057,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="KillSwitchConnect" xml:space="preserve">
     <value>Connect VPN</value>
+  </data>
+  <data name="SubExistsTip" xml:space="preserve">
+    <value>Did you want another subscription there? Then edit its link. You can also add this link once more.</value>
   </data>
   <data name="PingNoAnswer" xml:space="preserve">
     <value>No answer</value>

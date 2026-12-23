@@ -50,4 +50,15 @@ public class SubscriptionLinkTests
     {
         await SubscriptionHandler.GetLinkName(url).Should().BeEqualTo(name);
     }
+
+    [Test]
+    public async Task SavedLink_ShouldSayWhereItIs()
+    {
+        await new SubLinkItem(Link).IsSaved.Should().BeFalse();
+
+        var item = new SubLinkItem($"{Link}#Name", "DE");
+        await item.IsSaved.Should().BeTrue();
+        await item.SavedNote.Should().Contain("DE");
+        await item.Name.Should().BeEqualTo("Name");
+    }
 }

@@ -19,6 +19,9 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+    </Window.Resources>
     <DockPanel Margin="20,16">
         <StackPanel
             Margin="0,18,0,0"
@@ -66,6 +69,22 @@
                                     Text="{Binding Url, Mode=OneTime}"
                                     TextTrimming="CharacterEllipsis" />
                             </DockPanel>
+                            <StackPanel
+                                Margin="2,0,0,10"
+                                Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisConverter}}">
+                                <TextBlock
+                                    FontSize="{DynamicResource StdFontSize}"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource Ut.Slow}"
+                                    Text="{Binding SavedNote, Mode=OneTime}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,2,0,0"
+                                    FontSize="{DynamicResource StdFontSize}"
+                                    Foreground="{DynamicResource Ut.TextMuted}"
+                                    Text="{x:Static resx:ResUI.SubExistsTip}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
                             <TextBox
                                 materialDesign:HintAssist.Hint="{x:Static resx:ResUI.SubNameHint}"
                                 AutomationProperties.Name="{x:Static resx:ResUI.SubNameHint}"
