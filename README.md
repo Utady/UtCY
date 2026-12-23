@@ -28,7 +28,7 @@ here and not to them.
   Netherlands and a chat app one in Germany, while everything else stays on the main server.
 - **Servers in groups.** The All list is grouped by subscription, and servers without one are under No Sub.
   Each group is a drawer that can be closed and moved up or down, and UtCY remembers which ones were closed.
-  The tab of a single subscription looks the same. Right-click a subscription to update only that one, with or without the proxy.
+  The tab of a single subscription looks the same. Right-click a subscription to edit it, or to update only that one with or without the proxy.
 - **A list that fits the window.** The columns adapt to the width of the window, so the name, type and ping of a server
   are always in view. In a small window the less important columns step aside.
 - **Safer updates.** A new core is downloaded, compared with its published hash and tried with your configuration before

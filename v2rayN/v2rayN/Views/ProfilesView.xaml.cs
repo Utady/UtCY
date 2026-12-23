@@ -244,13 +244,20 @@ public partial class ProfilesView
             CollectionViewGroup { Name: ServerGroupModel group } => (group.Id, group.CanUpdate),
             _ => ("", false),
         };
+        // Not for "All" and "No Sub"
+        var canEdit = id.Length > 0;
         // The menu of the servers would open instead
-        e.Handled = !canUpdate;
-        if (sender is not FrameworkElement { ContextMenu: { } menu } || !canUpdate)
+        e.Handled = !canUpdate && !canEdit;
+        if (sender is not FrameworkElement { ContextMenu: { } menu } || e.Handled)
         {
             return;
         }
         menu.Tag = id;
+        bool[] visible = [canUpdate, canUpdate, canUpdate && canEdit, canEdit];
+        for (var i = 0; i < visible.Length; i++)
+        {
+            ((UIElement)menu.Items[i]).Visibility = visible[i] ? Visibility.Visible : Visibility.Collapsed;
+        }
         ((MenuItem)menu.Items[0]).Header = id.Length > 0 ? ResUI.menuSubGroupUpdateViaProxy : ResUI.menuSubUpdateViaProxy;
         ((MenuItem)menu.Items[1]).Header = id.Length > 0 ? ResUI.menuSubGroupUpdate : ResUI.menuSubUpdate;
     }
@@ -264,6 +271,14 @@ public partial class ProfilesView
         if ((sender as MenuItem)?.Parent is ContextMenu { Tag: string id })
         {
             ViewModel?.UpdateSubscription(id, viaProxy);
+        }
+    }
+
+    private void SubEdit_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as MenuItem)?.Parent is ContextMenu { Tag: string id })
+        {
+            ViewModel?.EditSubAsync(id).ContinueWith(_ => { });
         }
     }
 

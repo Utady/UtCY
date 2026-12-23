@@ -55,6 +55,11 @@
                 Height="{StaticResource MenuItemHeight}"
                 Click="SubUpdate_Click"
                 Header="{x:Static resx:ResUI.menuSubGroupUpdate}" />
+            <Separator />
+            <MenuItem
+                Height="{StaticResource MenuItemHeight}"
+                Click="SubEdit_Click"
+                Header="{x:Static resx:ResUI.menuSubEdit}" />
         </ContextMenu>
     </UserControl.Resources>
     <Grid>

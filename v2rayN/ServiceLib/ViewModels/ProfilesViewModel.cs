@@ -259,11 +259,11 @@ public partial class ProfilesViewModel : MyReactiveObject
         //Subscription
         AddSubCmd = ReactiveCommand.CreateFromTask(async () =>
         {
-            await EditSubAsync(true);
+            await EditSubAsync(null);
         });
         EditSubCmd = ReactiveCommand.CreateFromTask(async () =>
         {
-            await EditSubAsync(false);
+            await EditSubAsync(_config.SubIndexId ?? string.Empty);
         });
         DeleteSubCmd = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -1007,20 +1007,13 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     #region Subscription
 
-    private async Task EditSubAsync(bool blNew)
+    /// <param name="subId">Null for a new one</param>
+    public async Task EditSubAsync(string? subId)
     {
-        SubItem item;
-        if (blNew)
+        var item = subId is null ? new() : await AppManager.Instance.GetSubItem(subId);
+        if (item is null)
         {
-            item = new();
-        }
-        else
-        {
-            item = await AppManager.Instance.GetSubItem(_config.SubIndexId);
-            if (item is null)
-            {
-                return;
-            }
+            return;
         }
         var subEditViewModel = new SubEditViewModel(item);
         if (await AppManager.Instance.WindowDialog.ShowDialogAsync(subEditViewModel) == true)
