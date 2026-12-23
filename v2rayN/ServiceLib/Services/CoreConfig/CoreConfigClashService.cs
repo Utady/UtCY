@@ -126,6 +126,10 @@ public class CoreConfigClashService(Config config, bool isTunEnabled)
                 Logging.SaveLog($"{_tag}-Mixin", ex);
             }
 
+            //secret, the one of the subscription is gone already
+            AppManager.Instance.SetClashApiSecret(fileContent.GetValueOrDefault("secret")?.ToString());
+            fileContent["secret"] = AppManager.Instance.ClashApiSecret;
+
             // Mihomo parses plain values such as 815458e4 as floats, so quote REALITY short IDs.
             var originalRealityShortIds = new List<(Dictionary<object, object> RealityOptions, string ShortId)>();
             if (fileContent.GetValueOrDefault("proxies") is List<object> proxies)

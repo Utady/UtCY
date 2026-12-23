@@ -48,6 +48,8 @@ try {
     foreach ($entry in $zip.Entries) {
         if ($entry.FullName -notmatch '^v2rayN-windows-64[\\/](bin[\\/].+[^\\/])$') { continue }
         $relative = $Matches[1]
+        # Belongs to Progress Software, and nothing says that others may pass it on
+        if ((Split-Path $relative -Leaf) -eq 'EnableLoopback.exe') { continue }
         if ($relative -match '\.\.' -or $relative -notmatch '\.(exe|dll|dat|srs|mmdb|metadb)$') { throw "Unexpected file in the bundle: $relative" }
         $target = Join-Path $stage $relative
         New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
@@ -61,6 +63,7 @@ foreach ($needed in 'app\UtCY.exe', 'app\UtCY.dll', 'runtime\coreclr.dll', 'bin\
 }
 Copy-Item "$root\LICENSE", "$root\THIRD-PARTY.md" $app
 Copy-Item "$root\licenses" $app -Recurse
+& "$PSScriptRoot\write-licenses.ps1" -Deps "$app\UtCY.deps.json" -Bin "$stage\bin" -Version $version -Out "$app\licenses"
 
 # The next installer deletes the files of this list that it does not have itself
 $files = foreach ($folder in $app, $runtime) { Get-ChildItem $folder -Recurse -File | ForEach-Object { $_.FullName.Substring($folder.Length + 1) } }

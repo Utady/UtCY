@@ -71,6 +71,7 @@ public class Global
     public const string StreamSecurityReality = "reality";
     public const string Loopback = "127.0.0.1";
     public const string InboundAPIProtocol = "dokodemo-door";
+    public const string LoopbackToolUrl = "https://www.telerik.com/fiddler/add-ons";
     public const string HttpProtocol = "http://";
     public const string HttpsProtocol = "https://";
     public const string SocksProtocol = "socks://";

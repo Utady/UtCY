@@ -30,6 +30,21 @@ public sealed class AppManager
         }
     }
 
+    /// <summary>
+    /// Password of the local control port of sing-box and mihomo, a new one at every start. The port is only open to
+    /// this computer, but without a password every website in the browser could read and change the settings there.
+    /// </summary>
+    public string ClashApiSecret { get; private set; } = _ownClashApiSecret;
+
+    // The letters in front keep YAML from taking it for a number
+    private static readonly string _ownClashApiSecret = $"ut{Convert.ToHexString(RandomNumberGenerator.GetBytes(24))}";
+
+    /// <param name="secret">The one the user has set in the Mixin, for example for a dashboard, or null</param>
+    public void SetClashApiSecret(string? secret)
+    {
+        ClashApiSecret = secret.NullIfEmpty() ?? _ownClashApiSecret;
+    }
+
     public string LinuxSudoPwd { get; set; }
 
     public bool ShowInTaskbar { get; set; }

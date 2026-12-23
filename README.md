@@ -1,6 +1,6 @@
 <p align="center"><img src="v2rayN/v2rayN/Resources/Logo.png" width="96" alt="UtCY logo"></p>
 <h1 align="center">UtCY</h1>
-<p align="center">A Windows client for Xray, sing-box and mihomo, with everything v2rayN does and a new interface.</p>
+<p align="center">A Windows client for Xray, sing-box and mihomo, with the features of v2rayN and a new interface.</p>
 <p align="center"><a href="https://github.com/Utady/UtCY/releases/latest"><b>Download the installer</b></a> · <a href="#فارسی">فارسی</a></p>
 
 ![UtCY, dark theme](docs/dark.png)
@@ -12,8 +12,8 @@ here and not to them.
 ## What is different from v2rayN
 
 - **New interface.** Menus are in a sidebar, and the active server, TUN, system proxy, routing and speed are together at
-  the top. That bar is dark green while TUN is on, and the ping is a large coloured badge in it. In
-  the list the ping of each server has a small one, easy to read in every theme and on the selected server too.
+  the top. That bar is dark green while TUN is on, and the ping is a large coloured badge in it. In the list each server
+  has a smaller badge, easy to read in every theme and on the selected server too.
 - **Kill Switch.** Choose the apps that must never connect without the VPN. If it drops, they get no internet until it
   is back. See [below](#kill-switch).
 - **Named subscriptions.** Paste a subscription link and give it a name right there, or leave the name empty.
@@ -33,12 +33,15 @@ here and not to them.
   are always in view. In a small window the less important columns step aside.
 - **Safer updates.** A new core is downloaded, compared with its published hash and tried with your configuration before
   it replaces the old one. If anything fails, the old one stays. Rule files are checked one by one.
+- **A closed control port.** The local port that controls sing-box and mihomo needs a password that is new at every start,
+  so a website open in the browser cannot read or change the settings of the core.
 - **Less memory in the tray.** See the numbers below.
 - **One installer, small updates.** Cores and rule files are included in the installer. Later updates replace only the
   files of the app itself (about 11 MB instead of more than 100 MB), and keep your servers, settings, cores and rule files.
 
 The protocols, subscriptions, routing, DNS, policy groups, speed tests, hotkeys and backups are the ones from v2rayN.
-Only the promotion link was removed from the menu.
+Only two things are missing: the promotion link in the menu, and the closed-source tool that lets Store apps use a local
+proxy. The menu entry for it opens the page of its maker.
 
 | | |
 | --- | --- |
@@ -113,7 +116,12 @@ The Linux and macOS project of v2rayN is still in the source tree, but UtCY does
 
 ## License
 
-[GPL-3.0](LICENSE), like v2rayN. Included programs are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+[GPL-3.0](LICENSE), like v2rayN. Included programs are listed in [THIRD-PARTY.md](THIRD-PARTY.md). UtCY comes without any
+warranty. Please follow the laws of the place you are in when you use it.
+
+## Security
+
+Please report a security problem [in private](SECURITY.md), not as an issue.
 
 ---
 
@@ -123,7 +131,7 @@ The Linux and macOS project of v2rayN is still in the source tree, but UtCY does
 
 UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. همهٔ قابلیت‌های v2rayN را دارد و رابط کاربری آن از نو طراحی شده است.
 
-این برنامه نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
+این برنامه رایگان و بدون هیچ ضمانتی است و مسئولیت استفادهٔ قانونی از آن با کاربر است. UtCY نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
 **تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، Kill Switch (اگر VPN قطع شود، برنامه‌های انتخابی اینترنت ندارند)، نام‌گذاری اشتراک هنگام Paste، نمایش بزرگ و رنگی پینگ، پنهان کردن لاگ با یک تیک، آپدیت‌های کم‌حجم (حدود ۱۱ مگابایت)، و یک فایل نصب که همه‌چیز داخل آن است.
 

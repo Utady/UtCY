@@ -22,7 +22,8 @@ public class HttpClientHelper
         this.httpClient = httpClient;
     }
 
-    public async Task<string?> TryGetAsync(string url, CancellationToken cancellationToken = default)
+    /// <param name="bearer">Password for the control port of a core</param>
+    public async Task<string?> TryGetAsync(string url, CancellationToken cancellationToken = default, string? bearer = null)
     {
         if (url.IsNullOrEmpty())
         {
@@ -31,7 +32,7 @@ public class HttpClientHelper
 
         try
         {
-            var response = await httpClient.GetAsync(url, cancellationToken);
+            using var response = await SendAsync(HttpMethod.Get, url, null, bearer, cancellationToken);
             return await response.Content.ReadAsStringAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -53,26 +54,36 @@ public class HttpClientHelper
         return await httpClient.GetStringAsync(url);
     }
 
-    public async Task PutAsync(string url, Dictionary<string, string> headers)
+    public async Task PutAsync(string url, Dictionary<string, string> headers, string? bearer = null)
     {
         var jsonContent = JsonUtils.Serialize(headers);
         var content = new StringContent(jsonContent, Encoding.UTF8, MediaTypeNames.Application.Json);
 
-        await httpClient.PutAsync(url, content);
+        using var response = await SendAsync(HttpMethod.Put, url, content, bearer);
     }
 
-    public async Task PatchAsync(string url, Dictionary<string, string> headers)
+    public async Task PatchAsync(string url, Dictionary<string, string> headers, string? bearer = null)
     {
         var myContent = JsonUtils.Serialize(headers);
         var buffer = Encoding.UTF8.GetBytes(myContent);
         var byteContent = new ByteArrayContent(buffer);
         byteContent.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
-        await httpClient.PatchAsync(url, byteContent);
+        using var response = await SendAsync(HttpMethod.Patch, url, byteContent, bearer);
     }
 
-    public async Task DeleteAsync(string url)
+    public async Task DeleteAsync(string url, string? bearer = null)
     {
-        await httpClient.DeleteAsync(url);
+        using var response = await SendAsync(HttpMethod.Delete, url, null, bearer);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, HttpContent? content, string? bearer, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(method, url) { Content = content };
+        if (bearer.IsNotEmpty())
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        }
+        return await httpClient.SendAsync(request, cancellationToken);
     }
 }

@@ -1,0 +1,12 @@
+# Packages that do not bring their licence as a file: name pattern | text in this folder | copyright
+CliWrap | MIT | 2017-2026 Oleksii Holub
+H.* | MIT | 2020 havendv
+MaterialDesign* | MIT | James Willock, Mulholland Software and Contributors
+Microsoft.Extensions.* | MIT | .NET Foundation and Contributors
+Microsoft.Xaml.Behaviors.Wpf | MIT | 2015 Microsoft
+NLog | NLog |
+Repobot.SQLite.Unofficial | Unlicense |
+SQLitePCLRaw.* | Apache-2.0 | Copyright 2014-2026 SourceGear, LLC
+TaskScheduler | MIT | 2003-2010 David Hall
+YamlDotNet | MIT | 2008-2014 Antoine Aubry and contributors
+ZXing.Net* | Apache-2.0 | Copyright Michael Jahn and the ZXing authors

@@ -262,7 +262,9 @@ public partial class MainWindow
 
     private void MenuSettingsSetUWP_Click(object sender, RoutedEventArgs e)
     {
-        ProcUtils.ProcessStart(Utils.GetBinPath("EnableLoopback.exe"));
+        // The tool belongs to Progress Software and does not come with UtCY. Older versions have brought it, and it can be put there.
+        var tool = Utils.GetBinPath("EnableLoopback.exe");
+        ProcUtils.ProcessStart(File.Exists(tool) ? tool : Global.LoopbackToolUrl);
     }
 
     public async Task AddServerViaClipboardAsync()
