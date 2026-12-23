@@ -816,34 +816,39 @@ public class Utils
     /// <summary>
     /// A local port that is free for TCP and UDP and not in <paramref name="taken" />
     /// </summary>
-    public static int GetFreeLocalPort(ICollection<int> taken)
+    /// <param name="taken"></param>
+    /// <param name="tryPort">For tests: gets a port, or 0 for any, and returns the free one or 0</param>
+    /// <returns>0 if there is none</returns>
+    public static int GetFreeLocalPort(ICollection<int> taken, Func<int, int>? tryPort = null)
     {
-        for (var i = 0; i < 50; i++)
+        tryPort ??= TryLocalPort;
+        for (var i = 0; i < 200; i++)
         {
-            try
+            // Windows gives one port after the other. Hyper-V and others keep hundreds of them in a row for themselves,
+            // often only for UDP, so do not stay in the same place.
+            var port = tryPort(i < 5 ? 0 : Random.Shared.Next(20000, 60000));
+            if (port > 0 && !taken.Contains(port))
             {
-                TcpListener l = new(IPAddress.Loopback, 0);
-                l.Start();
-                try
-                {
-                    var port = ((IPEndPoint)l.LocalEndpoint).Port;
-                    if (taken.Contains(port))
-                    {
-                        continue;
-                    }
-                    using UdpClient udp = new(new IPEndPoint(IPAddress.Loopback, port));
-                    return port;
-                }
-                finally
-                {
-                    l.Stop();
-                }
-            }
-            catch (SocketException)
-            {
+                return port;
             }
         }
         return 0;
+    }
+
+    private static int TryLocalPort(int port)
+    {
+        try
+        {
+            using TcpListener tcp = new(IPAddress.Loopback, port);
+            tcp.Start();
+            port = ((IPEndPoint)tcp.LocalEndpoint).Port;
+            using UdpClient udp = new(new IPEndPoint(IPAddress.Loopback, port));
+            return port;
+        }
+        catch (SocketException)
+        {
+            return 0;
+        }
     }
 
     public static int GetFreePort(int defaultPort)
