@@ -2,6 +2,16 @@ namespace ServiceLib.Services.CoreConfig;
 
 public partial class CoreConfigSingboxService
 {
+    // Windows itself gives up after about 11 seconds, and a slow server must not be taken for a dead one
+    private const string _remoteDnsTimeout = "4s";
+
+    // For each one when they are asked one after another, and how many of them fit into that time
+    private const string _remoteDnsTimeoutInTurn = "3s";
+    private const int _maxRemoteDnsInTurn = 3;
+
+    // The provider may answer something else than the server, so its answer must not stay for long
+    private const int _directDnsFallbackTtl = 30;
+
     private void GenDns()
     {
         try
@@ -183,18 +193,18 @@ public partial class CoreConfigSingboxService
             }
         }
 
-        _coreConfig.dns.rules.AddRange([
-            new Rule4Sbox
-            {
-                server = Global.SingboxRemoteDNSTag,
-                clash_mode = nameof(ERuleMode.Global),
-            },
-            new Rule4Sbox
-            {
-                server = Global.SingboxDirectDNSTag,
-                clash_mode = nameof(ERuleMode.Direct),
-            },
-        ]);
+        var hasFallback = NeedsDirectDnsFallback();
+        var globalRule = new Rule4Sbox
+        {
+            server = Global.SingboxRemoteDNSTag,
+            clash_mode = nameof(ERuleMode.Global),
+        };
+        _coreConfig.dns.rules.AddRange(hasFallback ? BuildFallbackRules(globalRule, "global") : [globalRule]);
+        _coreConfig.dns.rules.Add(new()
+        {
+            server = Global.SingboxDirectDNSTag,
+            clash_mode = nameof(ERuleMode.Direct),
+        });
 
         foreach (var kvp in Utils.ParseHostsToDictionary(simpleDnsItem.Hosts))
         {
@@ -313,7 +323,8 @@ public partial class CoreConfigSingboxService
         var directDnsList = _coreConfig.dns.servers
             .Where(s => s.tag?.StartsWith(Global.SingboxDirectDNSTagPrefix) == true).ToList();
         var remoteDnsList = _coreConfig.dns.servers
-            .Where(s => s.tag?.StartsWith(Global.SingboxRemoteDNSTagPrefix) == true).ToList();
+            .Where(s => s.tag?.StartsWith(Global.SingboxRemoteDNSTagPrefix) == true)
+            .Take(hasFallback && simpleDnsItem.ParallelQuery != true ? _maxRemoteDnsInTurn : int.MaxValue).ToList();
 
         var rules = JsonUtils.Deserialize<List<RulesItem>>(routing.RuleSet) ?? [];
         var expectedIPCidr = new HashSet<string>();
@@ -421,7 +432,7 @@ public partial class CoreConfigSingboxService
                             fallbackRemoteRule.speculative = true;
                         }
                     }
-                    _coreConfig.dns.rules.AddRange(fallbackRemoteRuleList);
+                    AddRemoteRules(rule4ExpectedIPs, fallbackRemoteRuleList);
                 }
             }
             else if (item.OutboundTag == Global.BlockTag)
@@ -522,9 +533,27 @@ public partial class CoreConfigSingboxService
             return simpleDnsItem.ParallelQuery == true ? BuildParallelRules(rule, item, dnsList) : BuildSerialRules(rule, item, dnsList);
         }
 
+        void AddRemoteRules(Rule4Sbox rule, List<Rule4Sbox> ruleList)
+        {
+            if (hasFallback)
+            {
+                var isInTurn = simpleDnsItem.ParallelQuery != true && remoteDnsList.Count > 1;
+                foreach (var evaluateRule in ruleList.Where(t => t.action == "evaluate"))
+                {
+                    evaluateRule.timeout = isInTurn ? _remoteDnsTimeoutInTurn : _remoteDnsTimeout;
+                }
+                ruleList.Add(BuildDirectFallbackRule(rule));
+            }
+            _coreConfig.dns.rules.AddRange(ruleList);
+        }
+
         void AddRules(Rule4Sbox rule, RulesItem item, List<Server4Sbox> dnsList)
         {
-            if (dnsList.Count == 1)
+            if (hasFallback && dnsList == remoteDnsList && dnsList.Count > 0)
+            {
+                AddRemoteRules(rule, BuildMultiRules(rule, item, dnsList));
+            }
+            else if (dnsList.Count == 1)
             {
                 rule.server = dnsList.First().tag;
                 _coreConfig.dns.rules.Add(rule);
@@ -535,6 +564,36 @@ public partial class CoreConfigSingboxService
                 _coreConfig.dns.rules.AddRange(ruleList);
             }
         }
+    }
+
+    /// <summary>
+    /// ByPass: apps that connect directly must also find names while the VPN server is down. Windows asks for most
+    /// names through a system service, so a question cannot be tied to such an app. That is why all names that the
+    /// server does not answer in time are asked directly then. While it answers, nothing is asked directly.
+    /// </summary>
+    private bool NeedsDirectDnsFallback()
+    {
+        return context.IsTunEnabled
+            && (AppRouteHandler.GetSteps(_config.TunModeItem).Exists(t => t.Route == null)
+                || TunDirectProcessUtils.GetActiveItems(_config.TunModeItem, EAppRuleMode.OnlySelected).Count > 0);
+    }
+
+    private static List<Rule4Sbox> BuildFallbackRules(Rule4Sbox rule, string id)
+    {
+        var evaluateRule = JsonUtils.DeepCopy(rule);
+        evaluateRule.action = "evaluate";
+        evaluateRule.tag = $"{rule.server}-{id}";
+        evaluateRule.timeout = _remoteDnsTimeout;
+        return [evaluateRule, new() { match_response = evaluateRule.tag, action = "respond" }, BuildDirectFallbackRule(rule)];
+    }
+
+    private static Rule4Sbox BuildDirectFallbackRule(Rule4Sbox rule)
+    {
+        var directRule = JsonUtils.DeepCopy(rule);
+        directRule.server = Global.SingboxDirectDNSTag;
+        directRule.disable_cache = true;
+        directRule.rewrite_ttl = _directDnsFallbackTtl;
+        return directRule;
     }
 
     private void GenMinimizedDns()

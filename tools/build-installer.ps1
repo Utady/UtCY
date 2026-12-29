@@ -1,11 +1,14 @@
 <#
   Builds UtCY-Setup-x64.exe (everything) and UtCY-Update-x64.exe (only what changes from version to version).
   -CoreBundle  v2rayN-windows-64.zip from https://github.com/2dust/v2rayN-core-bin (Xray, sing-box, mihomo, rule files)
+  -Cores       optional: folder with newer cores, the zip files of their own releases on GitHub as they are:
+               Xray-windows-64.zip, sing-box-*-windows-amd64.zip, mihomo-windows-amd64-v1-v*.zip
   -Iscc        path of ISCC.exe from Inno Setup
 #>
 param(
     [Parameter(Mandatory)][string]$CoreBundle,
     [Parameter(Mandatory)][string]$Iscc,
+    [string]$Cores,
     [string]$Out = (Join-Path $PSScriptRoot '..\artifacts')
 )
 $ErrorActionPreference = 'Stop'
@@ -57,6 +60,26 @@ try {
     }
 }
 finally { $zip.Dispose() }
+
+# The bundle can be behind the releases of the cores
+if ($Cores) {
+    foreach ($core in @(
+            @{ Zip = 'Xray-windows-64.zip'; Files = @{ 'xray.exe' = 'xray\xray.exe'; 'wintun.dll' = 'xray\wintun.dll' } },
+            @{ Zip = 'sing-box-*-windows-amd64.zip'; Files = @{ 'sing-box.exe' = 'sing_box\sing-box.exe'; 'libcronet.dll' = 'sing_box\libcronet.dll' } },
+            @{ Zip = 'mihomo-windows-amd64-v1-v*.zip'; Files = @{ 'mihomo-windows-amd64-v1.exe' = 'mihomo\mihomo.exe' } })) {
+        $found = @(Get-ChildItem (Join-Path $Cores $core.Zip))
+        if ($found.Count -ne 1) { throw "Expected one $($core.Zip) in $Cores, found $($found.Count)" }
+        $zip = [IO.Compression.ZipFile]::OpenRead($found[0].FullName)
+        try {
+            foreach ($name in $core.Files.Keys) {
+                $entry = @($zip.Entries | Where-Object Name -eq $name)
+                if ($entry.Count -ne 1) { throw "$name is not in $($found[0].Name)" }
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry[0], "$stage\bin\$($core.Files[$name])", $true)
+            }
+        }
+        finally { $zip.Dispose() }
+    }
+}
 
 foreach ($needed in 'app\UtCY.exe', 'app\UtCY.dll', 'runtime\coreclr.dll', 'bin\xray\xray.exe', 'bin\xray\wintun.dll', 'bin\sing_box\sing-box.exe', 'bin\mihomo\mihomo.exe', 'bin\geoip.dat', 'bin\geosite.dat') {
     if (-not (Test-Path "$stage\$needed")) { throw "Missing: $needed" }

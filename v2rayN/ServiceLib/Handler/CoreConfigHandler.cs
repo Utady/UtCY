@@ -93,6 +93,13 @@ public static class CoreConfigHandler
                 return ret;
             }
 
+            // Only the copy. The file of the user stays as it is.
+            if (AppManager.Instance.GetCoreType(node, node.ConfigType) == ECoreType.Xray
+                && XrayOutboundFormat.Update(await File.ReadAllTextAsync(fileName)) is { } updated)
+            {
+                await File.WriteAllTextAsync(fileName, updated);
+            }
+
             ret.Msg = string.Format(ResUI.SuccessfulConfiguration, "");
             ret.Success = true;
             return await Task.FromResult(ret);

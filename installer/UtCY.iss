@@ -65,6 +65,10 @@ Source: "{#Stage}\runtime\*"; DestDir: "{app}"; Flags: ignoreversion recursesubd
 Source: "{#Stage}\bin\*"; DestDir: "{app}\bin"; Excludes: "\mihomo\*"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
 ; The update of mihomo inside the app brings an exe with another name.
 Source: "{#Stage}\bin\mihomo\*"; DestDir: "{app}\bin\mihomo"; Flags: onlyifdoesntexist; Check: not HasNewerMihomo
+; Except a core that is still the one of an older installer. Nobody has chosen that one, so it is replaced.
+Source: "{#Stage}\bin\xray\*"; DestDir: "{app}\bin\xray"; Flags: ignoreversion; Check: IsOldCore('xray\xray.exe')
+Source: "{#Stage}\bin\sing_box\*"; DestDir: "{app}\bin\sing_box"; Flags: ignoreversion; Check: IsOldCore('sing_box\sing-box.exe')
+Source: "{#Stage}\bin\mihomo\*"; DestDir: "{app}\bin\mihomo"; Flags: ignoreversion; Check: (not HasNewerMihomo) and IsOldCore('mihomo\mihomo.exe')
 #endif
 
 [Icons]
@@ -86,6 +90,38 @@ function HasNewerMihomo: Boolean;
 begin
   Result := FileExists(ExpandConstant('{app}\bin\mihomo\mihomo-windows-amd64-v1.exe'));
 end;
+
+#ifndef UpdateOnly
+var
+  OldCores: TStringList;
+
+// Whether the installed core came with an older installer. Asked before the first file is copied, because the
+// answer for a file must not change when the exe beside it has been replaced already.
+procedure FindOldCores;
+var
+  Names: TArrayOfString;
+  Hash: String;
+  I: Integer;
+begin
+  OldCores := TStringList.Create;
+  Names := ['xray\xray.exe', 'sing_box\sing-box.exe', 'mihomo\mihomo.exe'];
+  for I := 0 to GetArrayLength(Names) - 1 do
+    if FileExists(ExpandConstant('{app}\bin\') + Names[I]) then
+    begin
+      Hash := GetSHA256OfFile(ExpandConstant('{app}\bin\') + Names[I]);
+      // 1.0.0 to 1.0.10: Xray 26.11.9, sing-box 1.14.3, mihomo 1.19.29. Add the ones of a release when it gets newer cores.
+      if (Hash = '1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185')
+        or (Hash = '5c19bb3f8c12d4e85b3d47fe63123a7624b314b58dd7a8e32f51004f1c4d2faf')
+        or (Hash = '4316ff91fecec2fca9acb5612d7400ba228c069ffd325b1f17f46f1d4ef7e0cd') then
+        OldCores.Add(Names[I]);
+    end;
+end;
+
+function IsOldCore(const Name: String): Boolean;
+begin
+  Result := (OldCores <> nil) and (OldCores.IndexOf(Name) >= 0);
+end;
+#endif
 
 // Says what happens to the version that is there
 procedure InitializeWizard;
@@ -223,7 +259,12 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then
+  begin
     LoadStringsFromFile(ExpandConstant('{app}\files.txt'), OldFiles);
+#ifndef UpdateOnly
+    FindOldCores;
+#endif
+  end;
   if CurStep = ssPostInstall then
   begin
     Installed := True;

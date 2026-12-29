@@ -232,19 +232,26 @@ public partial class CoreConfigV2rayService
     {
         try
         {
-            outbound.mux.enabled = false;
-            outbound.mux.concurrency = -1;
-
+            outbound.mux = null;
             if (enabledTCP)
             {
-                outbound.mux.enabled = true;
-                outbound.mux.concurrency = _config.Mux4RayItem.Concurrency;
+                outbound.mux = new() { enabled = true, concurrency = _config.Mux4RayItem.Concurrency };
             }
             else if (enabledUDP)
             {
-                outbound.mux.enabled = true;
-                outbound.mux.xudpConcurrency = _config.Mux4RayItem.XudpConcurrency;
-                outbound.mux.xudpProxyUDP443 = _config.Mux4RayItem.XudpProxyUDP443;
+                outbound.mux = new()
+                {
+                    enabled = true,
+                    concurrency = -1,
+                    xudpConcurrency = _config.Mux4RayItem.XudpConcurrency,
+                    xudpProxyUDP443 = _config.Mux4RayItem.XudpProxyUDP443,
+                };
+            }
+
+            if (outbound.mux is { } mux)
+            {
+                // Every version of Xray ignores the one that it does not know
+                outbound.settings.multiplex = XrayOutboundFormat.GetMultiplex(mux.concurrency, mux.xudpConcurrency, mux.xudpProxyUDP443);
             }
         }
         catch (Exception ex)

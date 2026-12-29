@@ -24,6 +24,7 @@ here and not to them.
   format if it is available. You can change it under Theme.
 - **ByPass.** A page of its own for per-app rules, with two modes: the apps you pick skip the VPN, or only the
   apps you pick use it. Add installed or running apps, a program file, a name, or a whole game folder.
+  With TUN on, the apps that skip the VPN [stay online when its server is down](#bypass-while-the-server-is-down).
 - **A server for each app.** On the ByPass page an app can also use a server of its own, for example the browser one in the
   Netherlands and a chat app one in Germany, while everything else stays on the main server.
 - **Servers in groups.** The All list is grouped by subscription, and servers without one are under No Sub.
@@ -88,6 +89,18 @@ To remove the rules without UtCY, run this as administrator:
 netsh advfirewall firewall delete rule name="UtCY Kill Switch"
 ```
 
+## ByPass while the server is down
+
+An app that skips the VPN connects directly, but it also has to look up names such as `example.com`. Windows does that for
+most apps in one service of its own, so UtCY cannot see which app a question comes from, and sends all of them through the
+VPN server. If the server gives no answer within a few seconds, UtCY asks your direct DNS server instead.
+
+- The apps in the ByPass list stay online. All other apps still connect only through the VPN, so they wait for the server.
+- During that time your direct DNS server can see the names that any app looks up, also the ones of apps that use the VPN
+  or the Kill Switch. While the VPN server answers, it sees none of them.
+- This works with the sing-box TUN, which is the default (*Legacy TUN Protect*). It is off when no app skips the VPN, and
+  when you have written the DNS settings of sing-box yourself.
+
 ## Memory
 
 Measured with the same 500 servers and settings, hardware acceleration off (the default), and Xray running. Private
@@ -112,6 +125,8 @@ cd UtCY
 ./tools/build-installer.ps1 -CoreBundle C:\path\to\v2rayN-windows-64.zip -Iscc "C:\path\to\ISCC.exe"
 ```
 
+The bundle can be behind the cores. `-Cores` takes a folder with the zip files of their own releases, see the script.
+
 The Linux and macOS project of v2rayN is still in the source tree, but UtCY does not build or test it.
 
 ## License
@@ -133,7 +148,7 @@ UtCY یک کلاینت ویندوز برای Xray، sing-box و mihomo است. �
 
 این برنامه رایگان و بدون هیچ ضمانتی است و مسئولیت استفادهٔ قانونی از آن با کاربر است. UtCY نسخهٔ تغییریافتهٔ [v2rayN](https://github.com/2dust/v2rayN) 7.25.6 است و پروژه‌ای جداست. سازندگان v2rayN در نگهداری آن نقشی ندارند، پس مشکلات UtCY را همین‌جا گزارش کنید.
 
-**تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند) و امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، Kill Switch (اگر VPN قطع شود، برنامه‌های انتخابی اینترنت ندارند)، نام‌گذاری اشتراک هنگام Paste، نمایش بزرگ و رنگی پینگ، پنهان کردن لاگ با یک تیک، آپدیت‌های کم‌حجم (حدود ۱۱ مگابایت)، و یک فایل نصب که همه‌چیز داخل آن است.
+**تفاوت‌ها:** رابط جدید با هشت تم رنگی (از جمله سرمه‌ای + نارنجی)، چیدمان راست‌به‌چپ برای فارسی، صفحهٔ «ByPass» با دو حالت (برنامه‌های انتخابی از VPN رد نشوند، یا فقط همان‌ها از VPN استفاده کنند)، وصل ماندن برنامه‌های ByPass وقتی سرور VPN قطع است، امکان انتخاب سرور جدا برای هر برنامه، دسته‌بندی سرورها بر اساس اشتراک، مصرف حافظهٔ کمتر وقتی برنامه کنار ساعت است، Kill Switch (اگر VPN قطع شود، برنامه‌های انتخابی اینترنت ندارند)، نام‌گذاری اشتراک هنگام Paste، نمایش بزرگ و رنگی پینگ، پنهان کردن لاگ با یک تیک، آپدیت‌های کم‌حجم (حدود ۱۱ مگابایت)، و یک فایل نصب که همه‌چیز داخل آن است.
 
 **نصب:** فایل `UtCY-Setup-x64.exe` را از [صفحهٔ انتشار](https://github.com/Utady/UtCY/releases/latest) بگیرید و اجرا کنید. چون فایل امضای دیجیتال پولی ندارد، ممکن است ویندوز هشدار بدهد. در این صورت *More info* و بعد *Run anyway* را بزنید.
 

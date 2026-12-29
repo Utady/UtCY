@@ -102,6 +102,7 @@ public class Rule4Sbox
     public string? tag { get; set; }
     public bool? race { get; set; }
     public bool? speculative { get; set; }
+    public string? timeout { get; set; }
 }
 
 [Serializable]

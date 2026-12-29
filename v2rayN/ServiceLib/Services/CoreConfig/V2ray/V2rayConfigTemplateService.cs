@@ -39,6 +39,7 @@ public partial class CoreConfigV2rayService
             customOutboundContent = customOutboundContent.Replace("{{detour}}", outboundDetour);
             customOutboundContent = customOutboundContent.Replace("{{interface}}", outboundBindInterface);
             var customOutboundObj = JsonUtils.ParseJson(customOutboundContent) as JsonObject;
+            XrayOutboundFormat.Update(customOutboundObj);
 
             if (!containTagPlaceholder)
             {
@@ -190,9 +191,7 @@ public partial class CoreConfigV2rayService
             else if (!fullConfigTemplate.ProxyDetour.IsNullOrEmpty()
                 && (outbound["streamSettings"]?["sockopt"]?["dialerProxy"].ToString().IsNullOrEmpty() ?? true))
             {
-                var outboundAddress = outbound["settings"]?["servers"]?.AsArray()?.FirstOrDefault()?["address"]?.ToString()
-                    ?? outbound["settings"]?["vnext"]?.AsArray()?.FirstOrDefault()?["address"]?.ToString()
-                    ?? string.Empty;
+                var outboundAddress = outbound["settings"]?["address"]?.ToString() ?? string.Empty;
                 if (!Utils.IsPrivateNetwork(outboundAddress))
                 {
                     //FillDialerProxy(outbound, fullConfigTemplate.ProxyDetour);
@@ -213,7 +212,9 @@ public partial class CoreConfigV2rayService
         {
             foreach (var outbound in templateOutbounds)
             {
-                customOutboundsNode.Add(outbound?.DeepClone());
+                var templateOutbound = outbound?.DeepClone();
+                XrayOutboundFormat.Update(templateOutbound as JsonObject);
+                customOutboundsNode.Add(templateOutbound);
             }
         }
 
